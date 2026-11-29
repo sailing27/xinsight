@@ -76,7 +76,7 @@ async function main() {
 
   if (total) {
     document.getElementById('masthead-sub').textContent =
-      `AI 前沿每日精选 · 自 ${reports[reports.length-1].date} 起 · 共 ${total} 期`;
+      `AI 前沿每日精选 · 共 ${total} 期`;
     const r = reports[0];
     document.getElementById('latest-issue').textContent = `第 ${total} 期 · 最新`;
     const a = document.getElementById('latest-link');
