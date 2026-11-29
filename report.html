@@ -161,8 +161,8 @@ function renderPaper(s, idx) {
   const q = s.quality || {};
   let qTags = '';
   if (q.isTopVenue) qTags += `<span style="${OUTLINE_TAG}">顶会</span>`;
-  if (q.hasNotableAuthor) qTags += `<span style="${OUTLINE_TAG}">知名学者</span>`;
-  if (q.hasNotableInstitution) qTags += `<span style="${OUTLINE_TAG}">知名机构</span>`;
+  if (q.hasNotableAuthor || (q.notableAuthors||[]).length) qTags += `<span style="${OUTLINE_TAG}">知名学者</span>`;
+  if (q.hasNotableInstitution || (q.notableInstitutions||[]).length) qTags += `<span style="${OUTLINE_TAG}">知名机构</span>`;
   if (q.citationCount > 0) qTags += `<span style="${OUTLINE_TAG}">引用 ${q.citationCount}</span>`;
   const abstract = summary.abstract || '详细内容请查看原文';
   return `<div class="section"><div class="paper-header">
