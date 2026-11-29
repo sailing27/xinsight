@@ -190,11 +190,11 @@ async function main() {
   let d = params.get('d');
   try {
     if (!d) {
-      const idx = await (await fetch('data/index.json')).json();
+      const idx = await (await fetch('data/index.json', {cache: 'no-cache'})).json();
       d = idx.reports[0].date;
     }
     const url = `reports/${d.slice(0,7)}/${d}.json`;
-    const data = await (await fetch(url)).json();
+    const data = await (await fetch(url, {cache: 'no-cache'})).json();
     const meta = data.meta || {};
 
     document.title = `${meta.title || ''} | 技术洞察`;
