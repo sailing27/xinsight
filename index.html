@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://fonts.loli.net">
     <link rel="stylesheet" href="https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;600;900&display=swap">
-    <title>技术洞察 · 大模型训练与推理</title>
+    <title>AI 技术洞察</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         html { font-size: 15px; }
@@ -48,8 +48,8 @@
 <body>
 <div class="wrap">
     <header class="masthead">
-        <h1>技 术 洞 察</h1>
-        <div class="sub" id="masthead-sub">大模型训练与推理 · 每日一期</div>
+        <h1>AI 技 术 洞 察</h1>
+        <div class="sub" id="masthead-sub">大模型训推 · 自动驾驶 · 具身智能 · 每日精选</div>
     </header>
     <section class="latest" id="latest" style="display:none;">
         <div class="issue" id="latest-issue"></div>
@@ -76,7 +76,7 @@ async function main() {
 
   if (total) {
     document.getElementById('masthead-sub').textContent =
-      `大模型训练与推理 · 自 ${reports[reports.length-1].date} 起 · 共 ${total} 期`;
+      `AI 前沿每日精选 · 自 ${reports[reports.length-1].date} 起 · 共 ${total} 期`;
     const r = reports[0];
     document.getElementById('latest-issue').textContent = `第 ${total} 期 · 最新`;
     const a = document.getElementById('latest-link');
