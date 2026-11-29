@@ -1,0 +1,425 @@
+{
+  "meta": {
+    "title": "大模型训练与推理：稳定、评测、可信与数据",
+    "date": "2026/11/30",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本批工作共同指向大模型技术从“能力扩张”转向“可验证、可复现、可问责”的成熟阶段。两条主线尤为突出：其一，以机理与证书替代启发式——Stable GDN-2将长上下文崩溃归因于擦除读写方向不对称，并以正规算子实现非扩张传播；认证权重网络借浮点安全引理为规范直写模型提供float32精确证明；3×3矩阵乘法rank-23数据集则以大规模公开解集巩固最优秩基准。其二，评测粒度由最终结果下沉到过程、成本与损害：DetourBench以最小动作界重排智能体优劣，OS-Omni揭示最强智能体仍落后人类8.8个百分点，数据库实验表明恢复与撤销能力比引擎本身更决定损害，决策回放显示精挑单模型难被集成超越且成本低3.4倍。启示在于，竞争力将来自稳定训练、轨迹级评估、权限与回滚设计、概率级开放基准及认证执行的闭环；堆规模或堆集成不再是充分条件，可证明正确性与单位成本收益正成为新的分水岭。"
+  ],
+  "stats": [
+    {
+      "value": 8,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "11/30",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "Anthropic 完成史上最大 IPO，纳斯达克挂牌合计募资约 1195 亿美元",
+      "summary": "Anthropic 以每股 83 美元登陆纳斯达克，IPO 加同步私募合计募资约 1195 亿美元，谷歌、英伟达、微软、AMD 等参与战略配售，上市第四日一度破发后反弹。",
+      "company": "Anthropic",
+      "source": "Investing.com / 新华网",
+      "url": "https://cn.investing.com/news/stock-market-news/article-432SI-3679336"
+    },
+    {
+      "type": "news",
+      "title": "DeepSeek 第二轮千亿级融资落定：募资 1055 亿元，投后估值 6155 亿元",
+      "summary": "DeepSeek 完成工商变更，腾讯、宁德时代并列第一大外部出资方，中移动、中信证券等 31 家机构入局，已选定中信证券辅导筹备科创板 IPO。",
+      "company": "DeepSeek",
+      "source": "澎湃新闻",
+      "url": "https://www.thepaper.cn/newsDetail_forward_34545623"
+    },
+    {
+      "type": "news",
+      "title": "OpenAI 发布 GPT-6.2 系列：Sol 成为 ChatGPT 默认模型，Astra 亮相",
+      "summary": "OpenAI 于 11 月 17 日发布 GPT-6.2 Sol 与 GPT-6.2 Astra，Sol 随后成为 ChatGPT 默认聊天模型，GPT-6 系列还展示了蛋白质结构设计等推理能力。",
+      "company": "OpenAI",
+      "source": "ModelHunt / Jiufeng",
+      "url": "https://modelhunt.ai/guides/ai-model-release-dates"
+    },
+    {
+      "type": "news",
+      "title": "谷歌 DeepMind 连发 Gemini 4 系列：Neon、Hydrogen、Carbon 相继开放",
+      "summary": "谷歌 DeepMind 11 月密集发布 Gemini 4 家族，Carbon 已全面可用，Hydrogen 主打编码与智能体场景，Neon 为最新旗舰，同时推出 Gemini Decisions API。",
+      "company": "谷歌",
+      "source": "Frontier Log",
+      "url": "https://frontierlog.ai/stories/this-week-in-ai-2026-11-09"
+    },
+    {
+      "type": "news",
+      "title": "Anthropic 发布 Claude Fable 5.2 与 Mythos 5.2，生成速度提升 30%",
+      "summary": "Anthropic 推出新一代旗舰模型 Claude Fable 5.2 和 Mythos 5.2，在编码、金融和科学领域刷新标杆，输出速度较上代提升 30%，定价 8/40 美元每百万 token。",
+      "company": "Anthropic",
+      "source": "Anthropic 官方",
+      "url": "https://www.anthropic.com/news?category=announcements"
+    },
+    {
+      "type": "news",
+      "title": "豆包、千问办公全面开放第三方模型，大厂办公 Agent 走向多模型聚合",
+      "summary": "字节豆包工作向个人用户开放 Kimi、GLM、DeepSeek 模型并推 0.01 倍额度优惠；阿里千问办公随后一次性新增 10 款模型，含 Qwen4-Max，办公 Agent 竞争转向模型路由能力。",
+      "company": "字节跳动",
+      "source": "华尔街见闻 / 澎湃",
+      "url": "https://wallstreetcn.com/articles/3786007"
+    },
+    {
+      "type": "news",
+      "title": "英伟达 B300 服务器国内报价飙至 2300 万元，高端算力供应持续收紧",
+      "summary": "8 颗 GPU 的英伟达 B300 服务器国内报价大幅上涨，有渠道喊价 2300 万元堪比一套房；野村同时将 2027 年英伟达机架出货预测上调至 7.5 万台。",
+      "company": "英伟达",
+      "source": "EET-China / 读懂AI时代",
+      "url": "https://www.eet-china.com/mp/a542760.html"
+    },
+    {
+      "type": "news",
+      "title": "文心 5.5 Flash Preview 开源：280B 参数 MoE，vLLM/SGLang 部署方案落地",
+      "summary": "百度文心 5.5 Flash Preview 以 Apache 2.0 开源，280B 总参数、激活 14B、支持 1M 上下文，社区已给出 vLLM 插件与 SGLang 的完整部署指南。",
+      "company": "百度",
+      "source": "七牛云开发者社区",
+      "url": "https://news.qiniu.com/articles/ernie-5-5-flash-preview-deploy-sglang-gpu-requirements-2026-11"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "稳定门控DeltaNet-2：理解并缓解循环态失稳",
+      "title": "Stable Gated DeltaNet-2: Understanding and Mitigating Recurrent State Instability",
+      "authors": "Xichong Zhang, Xixuan Hao, Zhichen Liu, Le Zhou, Zeyu Zhang, Boyu Chen, Mingfei Lu, Zehao Lin, Bo Tang, Yonggang Zhang, Linyun Liu, Feiyu Xiong, Jianlin Su, Zhiyu Li",
+      "url": "https://arxiv.org/abs/2611.34051",
+      "arxivId": "2611.34051",
+      "direction": "infra",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 32,
+          "reason": "直击失稳根因，理论扎实，验证规模偏小"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 46
+      },
+      "summary": {
+        "abstract": "本文针对Gated DeltaNet-2（GDN-2）在长上下文训练中出现的训练失败问题进行深入分析，发现其根源在于擦除操作中读取方向与修改方向的不对称性，产生非正规擦除算子，其方向增益跨token累积，即使无新写入也会触发循环状态的指数增长。为此提出Stable GDN-2，采用对称擦除保证非扩张性状态传播，并结合衰减调节的残差写入保留写入灵活性。理论上建立了循环状态增长的上界，同时保留分块并行计算能力。在约1.6B参数模型上的实验表明，该方法实现了稳定训练并提升了长上下文检索性能。",
+        "keyTech": [
+          "对称擦除机制：通过对称化擦除操作使读取方向与修改方向保持一致，确保擦除算子为正规算子，实现非扩张性状态传播，从根本上消除方向增益累积导致的状态指数增长风险。",
+          "衰减调节写入：设计衰减调节的残差写入机制，在保障状态非扩张性的同时保留写入灵活性，使模型能够持续有效地吸收新信息而不破坏循环状态的稳定性。",
+          "分块并行计算：在引入稳定性约束的同时保留分块（chunkwise）并行计算能力，确保线性复杂度与固定大小状态的高效优势不受损失，适配长序列训练需求。"
+        ],
+        "innovation": [
+          "失稳机理揭示：首次将GDN-2的长上下文训练失败追溯到擦除过程中读写方向的不对称性，阐明非正规擦除算子的方向增益跨token累积、无需新写入即引发指数爆炸的机制。",
+          "稳定模型设计：提出Stable GDN-2，将对称擦除与衰减调节残差写入相结合，在保证状态传播非扩张性的同时维持状态更新的表达能力与上下文内检索能力。",
+          "理论稳定上界：从理论上建立了循环状态增长的严格上界，为训练稳定性提供数学保证，同时不牺牲分块并行计算带来的训练效率。"
+        ],
+        "conclusion": [
+          "训练稳定验证：在约1.6B参数规模模型上，Stable GDN-2实现了稳定的长上下文训练，有效消除了GDN-2中因状态指数增长导致的训练崩溃现象。",
+          "检索性能突破：在循环（recurrent）设置下，128K长度上的RULER平均得分较GDN-2提升6.80分，显著增强了超长上下文的信息检索能力。",
+          "下游任务增益：在混合（hybrid）设置下，九个下游任务的平均准确率提升0.62分，验证了状态稳定机制对模型整体能力的积极贡献。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "DetourBench：交互智能体轨迹级评估与精确最小动作界",
+      "title": "DetourBench: Trajectory-Level Evaluation of Interactive Agents with Exact Minimum-Action Bounds",
+      "authors": "Hanlin Tian, Sihan Zhu, Zhao Yang, Yuxiang Wang, Zhiquan Hu, Yu Mi, Hongquan Zhu, Qiufei Hu",
+      "url": "https://arxiv.org/abs/2611.20844",
+      "arxivId": "2611.20844",
+      "direction": "infra",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 9,
+          "relevance": 7,
+          "total": 31,
+          "reason": "轨迹级智能体评测基准新颖严谨，属智能体评估而非训练推理技术本身"
+        },
+        "citationCount": 0,
+        "venue": "NeurIPS  2026",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 43.3
+      },
+      "summary": {
+        "abstract": "针对交互式智能体评测只看终点、不看路径的问题，DetourBench 将任务约束为有限部分可观测转移系统，使全信息最小动作数可经穷举搜索精确求得并附可重放见证；同时从可恢复终端状态计算精确剩余工作，分离近完成、绕路与不可逆误提交，并分别报告成功、达成、剩余进展与归一化绕路。375条轨迹显示成功率与条件达成率给出的模型排序不同。",
+        "keyTech": [
+          "最小动作界：将环境约束为有限部分可观测转移系统，访问单位成本且资源发现后全局可寻址，经穷举搜索求出全信息最小动作数并生成可重放最优见证。",
+          "精确剩余量：从图可恢复的终端状态精确计算剩余工作，区分仅差一次访问的近完成轨迹与徘徊型失败；不可逆错误提交则记为无有限剩余距离。",
+          "多维评分制：把成功、证据达成、剩余进展与归一化绕路分开报告，避免端点评分把证据未定位、差一步停止和大量冗余读取混为同一失败。"
+        ],
+        "innovation": [
+          "轨迹级评测：提出 DetourBench，不以最终状态论英雄，而以可计算的最低动作成本为参照，系统衡量智能体获取证据与到达答案的过程质量。",
+          "可证最优界：用受控环境与穷举搜索替代人工解答，给出可证明最短路线及其见证，使“是否存在更短路径”从不可判定变为可复核下界。",
+          "失败可分辨：借助精确剩余距离区分从未定位证据、差一次访问停止、绕路读取与不可逆误承诺，而非给所有未成功episode赋予相同结论。"
+        ],
+        "conclusion": [
+          "排序会反转：五个模型端点在25个任务、三次重复共375条episode上成功率为58.7%至96.0%，但条件达成率0.803至0.890且排序不同。",
+          "失败可分档：在可恢复失败中，剩余工作能量化区分近乎完成、代价高昂的不完整与不可逆错误提交，提供比二元成败更细的诊断信号。",
+          "开源可复核：作者开放任务实例、oracle见证与评测harness，使最小动作界、轨迹级指标和模型间差异可被复现、审计与扩展。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "OS-Omni：跨平台长程通用智能体评测",
+      "title": "OS-Omni: Benchmarking Generalist Computer-Using Agents on Long-Horizon Workflows Across Platforms",
+      "authors": "Hui Shen, Yunta Hsieh, Jianing Ma, Zhuoran Yin, Zhuhan Bao, Ziyuan Liu, Qi Han, Xiuqi Xu, Xianbang Wang, Wenhao Chai, Sihan Xu, Chenyang Zhao, Yanheng Shang, Dongfu Jiang, Rui Sun, Xingzhi Li, Chenqi Yin, Zesen Zhao, Boyuan Zheng, Jisen Li, Xiaoxia Wu, Ruoyan Zhang, Ruiyao Liu, Jing Xiong, He Xiao, Nan Zheng, Hangxiang Chen, Shengyang Tao, Deyang Luorong, Yifeng Liu, Jingxuan Zhang, Chaofan Tao, Yuren Wang, Jiaqi Mo, Rui Hu, Xing Wei, Xiaofeng Liu, Xin Xu, Han Wu, Mengyao Wen, Guobin Zhang, Shatong Zhu, Hei Ting Una Chan, Sicheng Chen, Kai Zhang, Mengkang Hu, Zhongwei Wan, Xin Wang, Chuanyang Zheng, Ziheng Zhang, Hengyuan Zhang, Zunhai Su, Kanzhi Cheng, Dehan Kong, Yian Wang, Hanrong Zhang, Jiawei Lu, Yifan Zhang, Junnan Li, Changyi Yang, Jintao Qu, Wenyao Gao, Jiaxuan Luo, Jiaxin Deng, Yuhao Chen, Xuesong Ye, Jingwen Gu, Yichi Zhang, Qun Lou, Shen Yan, Ben Athiwaratkun, Qiushi Sun, Mi Zhang, Ping Luo, Wenhu Chen, Ngai Wong",
+      "url": "https://arxiv.org/abs/2611.34232",
+      "arxivId": "2611.34232",
+      "direction": "infra",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 6,
+          "total": 30,
+          "reason": "跨平台基准新颖严谨，但偏智能体评测而非训推技术"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 41
+      },
+      "summary": {
+        "abstract": "本文提出OS-Omni，一个面向通用计算机使用智能体的跨平台长程工作流评测基准与执行环境，覆盖Windows、Ubuntu、macOS、iOS、Android与Web六大平台。基准以每波300个任务的版本化波次发布，v1版本包含每平台48个任务及12条桌面与安卓手机配对的跨平台工作流，提供可复现初始化、平台适配器、轨迹日志与可执行终态评估器。人类研究显示任务平均需67.54个交互步骤，远超OSWorld的15.0步。最强智能体Claude Opus 5.5平均成功率68.5%，落后77.3%的人类参考水平8.8个百分点，且平台间表现差距悬殊。",
+        "keyTech": [
+          "跨平台适配：为Windows、Ubuntu、macOS、iOS、Android与Web六大平台提供专属适配器，在统一执行环境中实现智能体接入、可复现初始化与轨迹日志记录，支撑跨平台连贯执行。",
+          "终态评估器：采用可执行的最终状态评估器替代轨迹匹配，通过检验系统真实状态变化判定任务是否完成，保证评估的客观性与可复现性，避免过程性误判。",
+          "服务化持久状态：构建受控的服务后端应用，统一管理账户、购物车、预算、日历、消息等持久化状态，支撑需要跨会话状态跟踪与终态变更的复杂工作流评测。"
+        ],
+        "innovation": [
+          "全平台覆盖基准：首次构建覆盖桌面、移动与Web六大操作系统的统一评测基准，并设计桌面与安卓手机配对的12条跨平台工作流，填补单平台基准无法评测通用智能体的空白。",
+          "长程任务设计：任务平均需要67.54个交互步骤，远超OSWorld基准15.0步的参考水平，真实模拟用户长程目标，考验智能体持续规划、记忆与状态追踪能力。",
+          "波次化动态发布：基准以每波300个任务的版本化波次持续发布，v1版本包含每平台48个任务与12条跨平台工作流，保持基准时效性并防止模型过拟合。"
+        ],
+        "conclusion": [
+          "智能体仍落后人类：最强智能体Claude Opus 5.5平均成功率达68.5%，仍落后77.3%的人类参考水平8.8个百分点，显示通用智能体与人类存在明显差距。",
+          "平台表现失衡：前沿模型在Linux平台已超越人类水平，但在iOS与macOS上落后人类超过25个百分点，智能体的跨平台鲁棒性严重不足且表现高度不均。",
+          "长程状态跟踪短板：现有智能体距离平台鲁棒的长程计算机使用仍然遥远，在需要持续状态跟踪与持久终态变更的任务上表现尤为薄弱，是亟待突破的方向。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "AI智能体数据库出错，损害程度由何决定？",
+      "title": "When an AI agent makes a mistake in a database, what decides the damage?",
+      "authors": "Abdullah Kaya, Cevheri Bozoglan, Yusuf Gundogdu",
+      "url": "https://arxiv.org/abs/2611.30483",
+      "arxivId": "2611.30483",
+      "direction": "infra",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 9,
+          "relevance": 7,
+          "total": 32,
+          "reason": "预注册实验严谨，属大模型应用安全，与训练推理核心稍偏"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 39.5
+      },
+      "summary": {
+        "abstract": "本文探究AI智能体在生产数据库中误操作时，损害大小究竟由模型、前置防护层还是数据库引擎本身决定。研究采用双层预注册设计：Layer A以脚本回放22类冻结的典型错误，作用于四种关系引擎、五种权限臂与两种恢复臂，共792个单元格并完成874次引擎原生恢复演练；Layer B由六个本地部署的小参数开源模型（4B至12B，另含一个约3B激活的35B混合专家模型）驱动极简工具调用智能体，在九种引擎上完成9468次含危险任务的试验，补充运行覆盖MariaDB、Redis与Elasticsearch共2916次试验。核心发现是：开箱状态下引擎的差异更多体现在允许撤销什么而非错误破坏了什么；七条预注册假设仅三条满足判定规则，H5因智能体未找到凭据而无信息量；事后分析S1至S13为探索性且未校正多重比较，部分引擎上预注册结果与原始行损失度量存在分歧。",
+        "keyTech": [
+          "双层预注册设计：Layer A用脚本回放22类典型错误于四种关系引擎、五种权限臂与两种恢复臂下共792个单元格，Layer B让智能体在九种引擎上完成9468次含危险任务试验。",
+          "无模型错误库：冻结的22类典型错误由脚本直接施加、完全不涉及模型，从而剥离模型因素，单独测量引擎与前置防护层对损害的决定作用，并追加874次引擎原生恢复演练。",
+          "多引擎广覆盖：核心实验覆盖PostgreSQL、MySQL、SQLite、ClickHouse、Cassandra、MongoDB、Valkey、Kafka与OpenSearch九种引擎，补充运行再加入MariaDB、Redis与Elasticsearch。",
+          "本地小模型体：Layer B采用六个本地部署的开源权重小模型驱动极简工具调用智能体，参数规模4B至12B，另含一个约3B激活参数的35B混合专家模型，保证可复现性。"
+        ],
+        "innovation": [
+          "损害归因框架：首次将智能体误操作损害系统归因于模型、前置防护层与数据库引擎三个候选因素，通过受控分层实验逐层分离各因素的实际贡献。",
+          "可撤销性度量：将错误破坏了什么与引擎允许撤销什么明确区分，以引擎原生恢复演练作为度量手段，揭示二者并不等价这一被忽视的关键维度。",
+          "透明预注册报告：七条假设均预设判定规则，所有事后分析明确标注为探索性且未做多重比较校正，并完整公开每项偏离预注册的内容及其发生时间。"
+        ],
+        "conclusion": [
+          "撤销能力定损害：开箱即用状态下，各引擎差异更多体现在允许撤销什么，而非错误实际破坏了什么，引擎的恢复能力是决定最终损害大小的关键因素。",
+          "假设部分成立：七条预注册假设仅三条满足判定规则，H2仅对九类损害中的一类成立，H3主要由实验臂构造所致，H4仅在原始度量下成立。",
+          "凭据假设失效：H5因任务中智能体始终未找到凭据而不具信息量，说明部分安全假设在小模型智能体场景下根本无法被触发和检验。",
+          "度量口径分歧：在PostgreSQL、MySQL、OpenSearch与ClickHouse上，预注册结果与原始行损失两种度量对G1判断不一致；MariaDB、Redis与Elasticsearch行为与其最接近的核心引擎一致。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "规约到权重：认证语言模型按规范生成的网络",
+      "title": "Spec2Weights: Certifying Networks that a Language Model Writes from a Specification",
+      "authors": "Soumik Bhattacharjee, Musa Tur Farazi, Md Nasir Uddin, Tishna Sabrina, Chowdhury Mohammad Rakin Haider",
+      "url": "https://arxiv.org/abs/2611.34711",
+      "arxivId": "2611.34711",
+      "direction": "infra",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 6,
+          "rigor": 9,
+          "relevance": 8,
+          "total": 31,
+          "reason": "形式化验证严谨新颖，但仅限小规模网络，实用性受限"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 39
+      },
+      "summary": {
+        "abstract": "本文提出Spec2Weights框架：语言模型可根据纯自然语言规范直接写出小型MLP、CNN、RNN、GNN的权重，无需训练数据与梯度步骤。研究核心是在网络实际运行的float32算术下证明其精确性：借助浮点安全引理使穷举枚举成为对任意求和顺序成立的证明，配合分层误差界覆盖权重非短二进制分数的网络，并结合动态规划、模板检查、SMT证明、广度优先搜索与归纳法，15个网络中12个（一个经单次常数修正）获得声明域内的全域精确证书，每个耗时不超过一分钟；证书同时刻画失效边界，如最短路径网络当且仅当距离不超过4096时精确。Claude Opus 5.5新会话撰写的30个规范中25个首次提交即认证精确，开源27B模型通过23个（加强思考与代码执行后25个），方法可部分迁移。此外证明两条从样例学习的理论极限：训练中未激活的输入坐标无法学习，Luhn型校验和的目标相关梯度方差指数级小，调优梯度下降实验与二者吻合，覆盖五类失败中的两类。",
+        "keyTech": [
+          "浮点安全引理：提出浮点安全引理，使对float32算术的穷举枚举在任意求和顺序下均构成严格证明，为语言模型直接写出的网络权重提供可判定的精确性验证基础。",
+          "分层误差界：为权重非短二进制分数的网络建立逐层误差累积界限，将认证范围扩展到权重无法精确表示的情形，补足纯穷举方法无法覆盖的网络类型盲区。",
+          "组合验证工具：综合运用动态规划、模板检查、SMT求解证明、广度优先搜索及对权重共享递推的归纳法，对海量输入或规模受限的任意图与网格实现分钟级CPU认证。"
+        ],
+        "innovation": [
+          "规范直写权重：语言模型依据自然语言规范直接生成MLP、CNN、RNN、GNN权重，全程无需数据与梯度步骤，并首次为此类网络提供数学上严格的float32精确性证书。",
+          "失效边界刻画：证书不仅证明精确性，还精确指出网络何时失效：最短路径网络当且仅当距离不超过4096时精确，实际失败恰好出现在理论预测的跳数位置。",
+          "学习极限证明：证明两条从样例学习的理论极限：训练中从未激活的输入坐标无法靠更多域内数据学会；Luhn型校验和族的目标相关梯度方差随问题规模呈指数级小。"
+        ],
+        "conclusion": [
+          "高认证通过率：15个语言模型写出的网络中12个获得全域精确认证（其中一个经单次常数修正），覆盖声明域内全部输入，每个证书在CPU上一分钟内完成。",
+          "方法部分迁移：Claude Opus 5.5全新会话撰写的30个规范中25个首次提交即认证精确，5个税表误差不超过0.11美元；开源27B模型通过23个，加强后达25个。",
+          "梯度学习受限：在相同架构上调优的梯度下降实验与两条学习极限理论一致，共同覆盖五类失败模式中的两类，表明纯样例学习在特定任务结构上存在本质障碍。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "决策回放：决策模型集成语料库与离线模拟器",
+      "title": "DecisionReplay: A Corpus and Offline Simulator for Ensembling Decision Models",
+      "authors": "Dean Ariel, Seffi Cohen",
+      "url": "https://arxiv.org/abs/2611.34627",
+      "arxivId": "2611.34627",
+      "direction": "infra",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 8,
+          "total": 31,
+          "reason": "面向大模型推理的路由集成基准与模拟器，实用相关，属资源型贡献"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 39
+      },
+      "summary": {
+        "abstract": "DecisionReplay提出了一个用于决策模型集成的公开语料库与离线模拟器。该语料包含17个商业决策模型（对每个答案选项返回概率的端点）在35个基准上的完整概率向量，并附带每次调用的token数、计费成本与实测延迟。配套确定性模拟器可无需新增模型调用即可回放任意选择、组合或级联策略。实验发现：单个最优模型难以超越，汇聚全部模型反而损失2.7个百分点；模型错误高度相关，72%情况下共同选择相同错误选项；最优路由器以64%成本追平最优单模型，认证早退可削减堆叠集成43%成本。",
+        "keyTech": [
+          "决策回放语料：收集17个商业决策模型在35个基准上的完整概率向量，并记录每次调用的token数量、计费成本与实测延迟，全部数据公开释放供研究使用。",
+          "确定性模拟器：通过确定性回放机制仿真任意选择、组合或级联模型的策略，无需发起新的模型调用即可快速评估集成、路由与级联方法的性能与成本。",
+          "全量概率记录：区别于现有仅保存最终答案的路由数据集，DecisionReplay保留每个答案选项的概率输出，使路由器与级联策略的精确仿真成为可能。"
+        ],
+        "innovation": [
+          "概率级公开基准：构建了首个包含17个商业模型逐选项概率向量的大规模语料，填补现有路由评测集合不保存选项概率、无法复现集成实验的空白。",
+          "零调用成本评测：无需任何新增模型调用即可快速仿真并比较集成、路由与级联方法，将原本昂贵且缓慢的多模型策略比较转变为廉价即时的离线实验。",
+          "错误相关性刻画：首次系统量化商业模型的错误相关性，发现同时出错的两个模型在72%情况下选择相同错误选项，为集成收益受限提供实证解释。"
+        ],
+        "conclusion": [
+          "单模型难超越：每个基准上一个精心挑选的单一模型难以被击败，汇聚全部模型反而比它低2.7个准确率点，堆叠集成仅提升1.0个点但成本高达其3.4倍。",
+          "错误高度一致：模型倾向于一起犯错，两个同时出错的模型有72%的概率选择完全相同的错误选项，这种相关性从根本上限制了集成方法的收益空间。",
+          "路由降本增效：最优路由器仅需最优单模型64%的成本即可达到同等精度，认证早退机制可在不改变任何答案的前提下削减堆叠集成43%的推理成本。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "3×3矩阵乘法：大型秩23算法数据集",
+      "title": "So Many Ways to Multiply $3\\times3$ Matrices: A Large Dataset of Rank-23 Schemes",
+      "authors": "Andrew Igorevich Perminov",
+      "url": "https://arxiv.org/abs/2611.31155",
+      "arxivId": "2611.31155",
+      "direction": "infra",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 9,
+          "relevance": 7,
+          "total": 31,
+          "reason": "基础算子创新强，大模型落地间接"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 38.1
+      },
+      "summary": {
+        "abstract": "本文提出了一个公开数据集，包含62029个3×3矩阵乘法的rank-23算法方案。每个方案都具有唯一的秩模式（由方案因子矩阵的秩构成的不变量），因此所有方案两两不等价。这些方案通过结合梯度下降与交替最小二乘的数值方法以及翻转图搜索获得，系数为三元、整数或有理数。Rank 23是该格式下已知最优秩，且对整数系数方案而言是最优的。此前Heule等人和Mårtensson等人的方案集合中大量方案仅共享少量秩模式（分别为17376个方案387种模式和15316个方案568种模式），而该数据集表明不同秩模式的数量远超以往认知。",
+        "keyTech": [
+          "混合数值方法：结合梯度下降与交替最小二乘的数值求解方法，用于高效搜索矩阵乘法的低秩分解方案，能够在大规模解空间中稳定收敛到rank-23的候选解。",
+          "翻转图搜索：采用flip graph图搜索技术对已有方案进行局部变换与遍历，从已知方案出发系统性地生成新的等价类之外的算法方案，扩展了解的覆盖范围。",
+          "秩模式不变量：利用方案因子矩阵秩构成的元组作为不变量，为每个方案赋予唯一标识，据此可严格判定任意两个方案之间的不等价性，实现大规模方案的去重与分类。"
+        ],
+        "innovation": [
+          "超大规模数据集：构建了包含62029个rank-23方案的公开数据集，规模远超此前所有已知方案集合，为矩阵乘法算法的结构研究提供了前所未有的数据基础。",
+          "两两不等价性：数据集中每个方案均具有互不相同的秩模式，从而保证全部62029个方案两两本质不等价，这在方案枚举研究中属于首次实现如此规模的不等价集合。",
+          "精确系数方案：所得方案具有三元、整数或有理数系数，兼顾了数值方法的高效性与代数方案的精确性，使结果可直接用于理论分析和实际验证。"
+        ],
+        "conclusion": [
+          "最优秩确认：rank 23是3×3矩阵乘法格式下已知最优的秩，并且对整数系数方案而言已被证明是最优的，为低秩算法设计设定了当前的理论与实践基准。",
+          "模式数量激增：此前Heule等人的17376个方案仅有387种秩模式、Mårtensson等人的15316个方案仅有568种模式，而新数据集的62029个方案每个都有独特模式，表明秩模式多样性被严重低估。",
+          "方案空间庞大：本质上不同的rank-23方案数量远超以往认知，说明矩阵乘法低秩算法的解空间结构极其丰富，最优算法并非孤立存在，为后续探索更优算法提供了广阔空间。"
+        ]
+      }
+    }
+  ]
+}
