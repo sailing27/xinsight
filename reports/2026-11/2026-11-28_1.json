@@ -31,13 +31,13 @@
     {
       "type": "banner",
       "icon": "🏭",
-      "title": "工业界大厂动向",
+      "title": "大厂动向",
       "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
     },
     {
       "type": "banner",
       "icon": "📚",
-      "title": "学术界论文精析",
+      "title": "论文精选",
       "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
     },
     {
