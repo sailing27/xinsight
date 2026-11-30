@@ -129,6 +129,8 @@ function renderBanner(s) {
 function renderNews(s, idx) {
   const companyTag = s.company ? `<span style="${COMPANY_TAG}float:right;margin-left:10px;">${esc(s.company)}</span>` : '';
   const srcLink = s.url ? ` ｜ <a href="${esc(s.url)}" target="_blank" style="color:#a4342a;text-decoration:none;">查看原文</a>` : '';
+  const d = s.pubDate ? new Date(s.pubDate) : null;
+  const dateStr = (d && !isNaN(d)) ? `${d.getMonth()+1}月${d.getDate()}日 · ` : '';
   const titleHtml = s.url
     ? `<a href="${esc(s.url)}" target="_blank" style="color:#23211c;text-decoration:none;">${esc(s.title)}</a>`
     : `<span style="color:#23211c;">${esc(s.title)}</span>`;
@@ -141,7 +143,7 @@ function renderNews(s, idx) {
       </div>
     </div>
     <div style="${BODY_TEXT}margin:8px 0;">${esc(s.summary)}</div>
-    <div style="font-size:.75rem;color:#8d8578;letter-spacing:.05em;">来源：${esc(s.source || '公开报道')}${srcLink}</div>
+    <div style="font-size:.75rem;color:#8d8578;letter-spacing:.05em;">来源：${dateStr}${esc(s.source || '公开报道')}${srcLink}</div>
   </div></div>`;
 }
 
