@@ -1,0 +1,442 @@
+{
+  "meta": {
+    "title": "大模型训练推理优化与系统评测进展",
+    "date": "2026/12/1",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本批论文围绕大模型\"效率革命\"与\"能力跃迁\"两大主线展开，共性方向有三：一是全链路效率优化，MoE稀疏激活、三值量化、激活引导的低秩投影分别从架构、位宽、显存维度压缩成本，使7B模型强化学习可在单张消费级显卡完成，首token协同起草亦显著提升推理接受长度；二是自适应细粒度机制成为性能增益关键，MoE辅助损失与置信度引导的谱展平合并均以\"因模块制宜\"取代一刀切策略；三是评测范式升级，科研入学考试与权重空间编程基准证实前沿智能体已能在多数开放式研究"
+  ],
+  "stats": [
+    {
+      "value": 10,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/1",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "阿里发布 Qwen-Audio-3.1-Live 全双工实时语音模型：边听边说边办事",
+      "summary": "阿里正式发布 Qwen-Audio-3.1-Live，采用双流交错架构支持全双工实时通话，前台持续倾听回应、后台模型负责推理与工具调用，已上线千问平台并开放 API。",
+      "company": "阿里",
+      "source": "IT之家",
+      "url": "https://www.ithome.com/1/034/426.htm"
+    },
+    {
+      "type": "news",
+      "title": "字节跳动 Seed Audio 1.5 正式发布：全模态参考、音频分轨，单次最长6分钟",
+      "summary": "字节 Seed 团队发布新一代音频创作模型 Seed Audio 1.5，新增视频模态参考、音频要素分轨输出，支持30多个语种跨语种翻配，面向专业生产场景。",
+      "company": "字节跳动",
+      "source": "字节跳动Seed官方",
+      "url": "https://seed.bytedance.com/zh/seedaudio1_5"
+    },
+    {
+      "type": "news",
+      "title": "Anthropic Claude Mythos 5.2 与 Claude Opus 5.5 上线 AWS GovCloud（美国）",
+      "summary": "Anthropic 两款新模型正式在 AWS GovCloud 美国区域上线，面向政府与合规敏感工作负载提供大模型云服务。",
+      "company": "Anthropic",
+      "source": "财联社",
+      "url": "https://m.cls.cn/detail/2548741"
+    },
+    {
+      "type": "news",
+      "title": "华为云 openPangu-2.1-Pro 正式上线，openPangu-2.0-Flash/Pro 正式下线",
+      "summary": "华为云 MaaS 平台完成模型换代：openPangu-2.1-Pro 围绕 Agent 开发、AI 编码和推理优化升级，通过关键算子与推理链路优化大幅提升吞吐，输入0.8元/百万tokens。",
+      "company": "华为云",
+      "source": "IT之家",
+      "url": "https://www.ithome.com/1/034/637.htm"
+    },
+    {
+      "type": "news",
+      "title": "阿里 Qwen4-Max API 输出速度提升至每秒100+ tokens，价格不变",
+      "summary": "阿里宣布 Qwen4-Max API 输出速度提升至每秒100以上 tokens，该模型采用2.4万亿参数 MoE 架构，原生支持视觉理解与100万 Token 上下文窗口。",
+      "company": "阿里",
+      "source": "IT之家",
+      "url": "https://www.ithome.com/"
+    },
+    {
+      "type": "news",
+      "title": "AWS SageMaker AI 推出欧盟AI法案合规的LLM微调FLOPs追踪方案",
+      "summary": "AWS 官方博客介绍在 SageMaker AI 上使用开源 Fine-Tuning FLOPs Meter 工具追踪微调算力，一个配置开关即可判断合规状态并生成可审计文档。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/navigating-eu-ai-act-requirements-for-llm-fine-tuning-on-amazon-sagemaker-ai/"
+    },
+    {
+      "type": "news",
+      "title": "中国电信天翼云与无问芯穹合资公司揭牌，以国产推理引擎夯实国产AI算力底座",
+      "summary": "天翼云与无问芯穹成立合资公司，加速布局国产化推理服务赛道，推动国产推理引擎与国产算力协同落地。",
+      "company": "中国电信",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/11/513872.html"
+    },
+    {
+      "type": "news",
+      "title": "OpenAI 提出共享AI安全标准起点：确保人类始终掌控未来",
+      "summary": "OpenAI 官方博客提出一套共享AI安全标准提案，旨在随着模型能力增强确保人类保持对AI系统的控制权。",
+      "company": "OpenAI",
+      "source": "OpenAI 官方博客",
+      "url": "https://openai.com/index/people-must-remain-in-control-of-the-future"
+    },
+    {
+      "type": "news",
+      "title": "百川智能携手国家超算济南中心，省级医疗AI公共服务平台迎来核心循证底座模型",
+      "summary": "百川智能与国家超算济南中心合作，为覆盖山东全省各级医疗卫生机构的省级医疗人工智能公共服务平台提供核心循证底座模型。",
+      "company": "百川智能",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/11/513915.html"
+    },
+    {
+      "type": "news",
+      "title": "Google DeepMind 自曝7周连发4款 Gemini 4 模型：靠AI自我迭代，75%代码由AI编写",
+      "summary": "Google DeepMind 负责人 Koray Kavukcuoglu 透露，公司采用递归自我改进策略，5周内连发 Gemini 4 系列四款模型，大部分内部软件代码由机器生成，Gemini 4 Neon 上线后 OpenRouter 平台 API 调用支出已超越 OpenAI。",
+      "company": "Google DeepMind",
+      "source": "商传媒/yam",
+      "url": "https://n.yam.com/Article/20261130771883"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "AliceAI基础-80B-A3B-基座",
+      "title": "AliceAI-Foundation-80B-A3B-Base",
+      "authors": "Nikolay Skachkov, Ekaterina Redina, Maksim Konoplev, Evgenii Uskov, Veronika Zykova, Ivan Tsarikov, Artemii Zakharov, Mariia Godunova, Dmitrii Lunin, Maria Nikiforova, Valerii Levanov, Anton Kalsin, Daniil Panteleev, Alexey Gerasev, Ilia Kopytin, Yermek Kapushev, Egor Liakhov, Irina Lialikova, Tatiana Taekina, Anastasia Volotova, Assol Kubaeva, Kirill Alekseev, Pavel Otlivanchik, Mukhammadfirdavs Kosimov, Vladislav Negodin, Ivan Vinogradov, Anton Andriushchenko, Maksim Nikitin, Daniil Sukhoi, Alexander Mazitov, Maksim Abraham, Philip Zmushko, Maksim Ignatov, Ivan Sapozhkov, Timofey Byzov, Edgar Shmavonian",
+      "url": "https://arxiv.org/abs/2611.34529",
+      "arxivId": "2611.34529",
+      "direction": "infra",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 9,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 35,
+          "reason": "开源MoE基座模型，训练技术详实，高度切题"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": true,
+        "notableAuthors": [],
+        "notableInstitutions": [
+          "MIT"
+        ],
+        "weightedScore": 47.1
+      },
+      "summary": {
+        "abstract": "本文介绍了由Yandex从零训练并以Apache 2.0协议开源的混合专家语言模型AliceAI-Foundation-80B-A3B-Base，总参数800亿、每token激活约30亿。模型结合Kimi Delta Attention与全注意力，采用注意力残差结构并以Muon优化器训练，历经17.5万亿token通用预训练、两个上下文扩展阶段及专门的推理与智能体训练阶段。论文详述了数据管线、评测协议、架构消融与缩放定律实验，并提出MoE辅助损失稳定训练。模型在零样本推理、编程及俄语事实知识评测中领先同规模开源基座模型，并超越多个更大规模的模型。",
+        "keyTech": [
+          "混合专家架构：模型采用MoE设计，总参数800亿，每token仅激活约30亿参数，在保持大模型能力的同时显著降低推理计算开销。",
+          "混合注意力机制：结合Kimi Delta Attention与全注意力机制，并引入注意力残差结构，兼顾长上下文处理效率与序列建模能力。",
+          "Muon优化训练：采用Muon优化器从零训练模型，并通过系统的缩放定律实验预测最优学习率，指导大规模训练配置。",
+          "多阶段训练流程：训练包含17.5万亿token通用预训练、两个上下文扩展阶段，以及专门面向推理与智能体交互的训练阶段。"
+        ],
+        "innovation": [
+          "MoE辅助损失：发现留出训练损失难以作为下游性能的可靠代理，提出在MoE输出上施加辅助损失，使模型在预测学习率下稳定训练。",
+          "智能体轨迹预训练：在预训练阶段引入智能体交互轨迹数据，经监督微调后显著提升模型在智能体基准测试上的表现。",
+          "俄语评测基准：发布WikiWebFacts与HardMultiQA两个俄语事实知识基准及评测协议，分别考察百科短问答与高难度事实问答能力。"
+        ],
+        "conclusion": [
+          "推理性能领先：零样本推理评测中，模型在IMO-AnswerBench达88.7% pass@8，LiveCodeBench v5-v6达82.9% pass@8，领先同规模开源基座模型。",
+          "超越更大模型：俄语基准上模型得分86.5%与67.9%，优于总参284B的DeepSeek-V4-Flash-Base和120B的Nemotron-3-Super-120B-Base。",
+          "领域数据有效：领域特定的数据选择与增强有效提升模型的事实知识、数学和编程能力，验证了数据管线设计的价值。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "DMTP：基于MTP的更优块起草首词元",
+      "title": "DMTP: A Better First Token for Block Drafting via MTP",
+      "authors": "Yuhao Shen, Jianuo Huang, Yi Zhang, Yang Xu, Hao Yu, Xin Wang, Yucheng Li, Huiqiang Jiang, Xi Lin, Di Liu, Jun Zhang, Tianyu Liu, Bo Zheng, Dayiheng Liu, Jianwei Zhang, Cong Wang",
+      "url": "https://arxiv.org/abs/2611.37561",
+      "arxivId": "2611.37561",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 9,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 35,
+          "reason": "MTP与块草拟协同创新，实测提速显著，紧扣主题"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 46.5
+      },
+      "summary": {
+        "abstract": "DMTP是一种协同投机解码框架，针对并行块草稿器首token被拒导致整块作废、原生MTP多步推理存在串行延迟的问题，由原生MTP生成每个草稿块的首token，并通过轻量残差将MTP隐状态注入DFlash以并行生成剩余内容，兼具MTP的首token精度与DFlash的并行效率，在Qwen3.6-27B等多个模型上接受长度与吞吐量均显著超越现有方法。",
+        "keyTech": [
+          "协同起草框架：由原生MTP模块发起每个草稿块并负责首token生成，DFlash随后并行生成剩余续写内容，兼顾首token预测精度与块级并行起草效率。",
+          "隐状态残差注入：将MTP的隐状态以轻量残差方式注入首token的嵌入表示中，使DFlash能够充分利用MTP的额外预测信息，提升后续token的草稿质量。",
+          "条件化并行起草：以确定的首token作为条件进行并行起草，将剩余块整体前移一步，利用具体上下文使后续token的预测难度显著降低。"
+        ],
+        "innovation": [
+          "首token难题破解：针对块草稿中首token被拒导致整块作废的核心痛点，借助MTP的首token高准确率与分布外泛化能力从根源上加以解决。",
+          "精度效率融合：将MTP的串行精度优势与DFlash的并行效率优势有机结合，同时规避了原生MTP扩展至多步推理时产生的串行延迟问题。",
+          "优化正交互补：DMTP与现有MTP及DFlash优化技术相互正交，可通过检查点适配与联合微调进一步叠加性能收益，具备良好的可扩展性。"
+        ],
+        "conclusion": [
+          "接受长度领先：在长短上下文基准上持续优于DFlash与DFlash2，长上下文工作负载下接受长度相比DFlash2最高提升35.64%。",
+          "服务吞吐提升：在真实工作负载服务场景下，DMTP相比DFlash带来17.10%至23.75%的吞吐量提升，端到端推理加速效果显著。",
+          "多模型泛化性：在Qwen3.6-27B、Qwen3.6-35B-A3B与Qwen3.8-Next-120B等不同规模模型上，几乎所有负载均超越原生MTP。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "Ternix：共享缩放的三值语言模型学习与部署",
+      "title": "Ternix: Learning and Deploying Ternary Language Models with Shared Scaling",
+      "authors": "Guoxiang Xu, Guozhen Ji, Qi Sun, Cheng Zhuo",
+      "url": "https://arxiv.org/abs/2611.36480",
+      "arxivId": "2611.36480",
+      "direction": "infra",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 9,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 35,
+          "reason": "三值量化+共享缩放与CPU推理优化，紧扣大模型训练推理主题，实测充分"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 45.3
+      },
+      "summary": {
+        "abstract": "本文提出Ternix-9B，一种面向CPU边缘部署的三值语言模型。该模型通过在线蒸馏从Qwen3.5-9B联合学习三值连接及共享的组缩放与源缩放，并结合紧凑权重编码、查表计算和并行调度提升CPU推理效率。在七项基准和九款x86/ARM CPU上评估显示，模型以2.53 GB权重文件取得50.16%平均分（教师模型的76.9%），在Intel Core Ultra 5上解码速度达32.19 tokens/s，在Apple M6上达51.85 tokens/s。",
+        "keyTech": [
+          "三值量化学习：通过在线蒸馏从Qwen3.5-9B联合学习三值连接，将全部文本参数压缩为-1、0、+1三值表示，大幅降低存储与乘法计算开销。",
+          "查表计算优化：采用紧凑权重编码与查找表计算替代传统乘加运算，结合并行调度策略，显著提升CPU端推理吞吐，适配x86与ARM多平台。",
+          "在线知识蒸馏：以BF16精度的Qwen3.5-9B作为教师模型进行在线蒸馏，在量化训练过程中同步迁移知识，最大限度保留原模型能力。"
+        ],
+        "innovation": [
+          "共享缩放机制：提出跨所有文本参数共享组缩放与源缩放的设计，显著减少量化附加参数开销，使三值模型在极低比特下仍维持较高精度。",
+          "端侧协同设计：将量化学习、缩放共享与推理优化联合设计，训练与部署一体化贯通，兼顾精度保持与CPU硬件执行效率的双重目标。",
+          "纯CPU部署流：面向无专用GPU的边缘设备构建完整CPU推理流水线，整合编码、查表与调度优化，实现9B级模型在笔记本上流畅运行。"
+        ],
+        "conclusion": [
+          "精度保持出色：Ternix-9B在七项完整基准上取得50.16%平均分，达到BF16教师模型76.9%的性能水平，验证了超低位宽量化的可行性。",
+          "体积大幅压缩：模型CPU执行权重文件仅2.53 GB，相比9B规模BF16模型压缩逾八成，使大模型可在内存受限的普通边缘设备部署。",
+          "推理速度达标：在Intel Core Ultra 5笔记本上解码达32.19 tokens/s，在Apple M6上达51.85 tokens/s，跨九款x86与ARM CPU表现稳定。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "PocketRL：单张RTX 5090强化学习训练7B语言模型",
+      "title": "PocketRL: Training a 7B Language Model with Reinforcement Learning on One RTX 5090",
+      "authors": "Stephen Chung, Wenyu Du",
+      "url": "https://arxiv.org/abs/2611.37942",
+      "arxivId": "2611.37942",
+      "direction": "infra",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 9,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 35,
+          "reason": "显存优化创新显著，开源低成本，紧扣主题"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 45
+      },
+      "summary": {
+        "abstract": "PocketRL面向RLVR显存瓶颈，提出在单张RTX 5090训练7B、四卡训练27B且无需CPU offload的低成本代码库。其核心是以输入激活QR基投影梯度与优化器状态，并为16位权重增加半字节舍入残差，训练与推理共用16位权重。整体降低7B训练显存84%，7B模型8小时内、4.71美元完成训练，成本不足同类9%，27B单步成本降逾77%。",
+        "keyTech": [
+          "激活基投影：基于每层输入激活经QR分解拟合小基，再把梯度与优化器状态投影到该子空间，较低秩随机投影保留更多有效更新方向。",
+          "残差位校正：用FP16权重配合每权重半个字节的舍入残差，优化器更新先补偿累积舍入误差再写回，避免Adam小步更新被截断吞没。",
+          "同权推理：训练与采样推理共用同一份16位权重，不额外保存高精度副本或做CPU offload，从源头降低显存占用与通信等待。"
+        ],
+        "innovation": [
+          "激活引导投影：提出ActGRA，以各层输入激活QR分解构造投影基，替代随机低秩基，使梯度与优化器状态压缩后仍保留主要更新信号。",
+          "半字节残差：在16位权重旁仅增加半个字节记录舍入误差，等效提升可更新精度，既阻止微小参数变化丢失，又不显著增加显存。",
+          "训推同源：将可训练低精度权重直接用于rollout与奖励评估推理，取消训练推理双份权重与CPU换入换出，简化流水线并再省显存。"
+        ],
+        "conclusion": [
+          "显存大降：在7B模型上整体训练显存下降84%，无需CPU offload即可在单张RTX 5090完成RLVR训练，显著降低实验门槛。",
+          "成本极低：竞争级7B模型单次训练少于8小时、成本约4.71美元，低于同类模型9%，证明高端RLVR可平民化复现。",
+          "规模可扩：27B模型在四张RTX 5090上训练，单步成本较相似代码库降低超77%，显示方法可扩展到更大模型并保持高效。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "专家置信度引导LoRA合并：边际感知谱适配",
+      "title": "Let Expert Confidence Guide LoRA Merging: Margin-Aware Spectral Adaptation",
+      "authors": "Alexandre Molohio, Gabriel Azpitarte, Zakaria El Ouahidi, Weiyue Li, Yan Luo, Mengyu Wang",
+      "url": "https://arxiv.org/abs/2611.37767",
+      "arxivId": "2611.37767",
+      "direction": "infra",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 9,
+          "total": 32,
+          "reason": "置信度自适应谱展平新颖，无需训练实用，跨视觉语言验证"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 41
+      },
+      "summary": {
+        "abstract": "本文研究LoRA专家模型合并中的干扰问题。现有方法通过展平各LoRA权重谱来降低干扰，但会削弱专家已学到的知识。作者发现展平强度应适配专家置信度：低置信专家适合完全展平，高置信专家应保留更多谱信息。基于此提出MASAR方法，用边际（专家前两大类别分数之差）度量置信度，仅需每任务一个无标签样本，并结合LoRA权重中的输入方向信息，实现无需标签、训练和超参搜索的闭式合并。在CLIP ViT-B/32上超越最佳无标签基线7个百分点以上，甚至超过有标签调优的合并，在ViT-L/14和Llama-3-8B任务上也取得最佳无标签平均性能。",
+        "keyTech": [
+          "谱展平合并：通过对各LoRA权重谱进行展平来降低多专家合并时的相互干扰，但统一展平会削弱专家已学到的任务知识，需自适应调节展平强度。",
+          "边际置信度量：以专家前两大类别分数之差（margin）定义置信度，仅需每个任务一个无标签样本即可计算，作为设定展平程度的依据。",
+          "方向信息互补：针对单个样本覆盖输入方向有限的问题，结合LoRA权重中编码的输入方向进行补充，形成完整可靠的谱适配估计。"
+        ],
+        "innovation": [
+          "置信引导展平：首次揭示谱展平应随专家置信度自适应调整，低置信专家完全展平合并效果最佳，高置信专家保留更多谱成分更有利。",
+          "单样本无监督：每任务仅需一个无标签样本即可估计置信度并确定展平量，全过程无需标签、无需训练、无需超参数搜索。",
+          "闭式合并方案：MASAR给出闭式解的合并公式，能适配不同置信水平下训练的专家，克服统一展平方法无法区分专家的局限。"
+        ],
+        "conclusion": [
+          "大幅超越基线：在CLIP ViT-B/32上，MASAR超过最佳无标签基线7个准确率点以上，性能提升显著且稳定。",
+          "超越标签调优：MASAR在无标签条件下甚至优于使用标注数据调参得到的合并结果，大幅降低实际部署成本。",
+          "多任务泛化强：在CLIP ViT-L/14及Llama-3-8B语言任务上均取得最佳无标签平均性能，验证了方法的广泛适用性。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "REE：AI智能体科学研究入学考试",
+      "title": "REE: A Scientific Research Entrance Exam for AI Agents",
+      "authors": "Zeqi Zhou, Minghao Liu, Jiarui Liu, Qingcheng Zeng, Rui Yang, Tianyu Liu, Zetao Yang, Wenqiang Zu, Enduo Zhao, Heng-Jui Chang, Lun-Hsin Kuo, Meng-Fu Chen, Haokai Zhao, Weijia Zhang, Jen-Tse Huang, Stephen Huang, Eli Cheung, Zhijing Jin, Mona Diab, Weihao Xuan",
+      "url": "https://arxiv.org/abs/2611.34646",
+      "arxivId": "2611.34646",
+      "direction": "infra",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 7,
+          "relevance": 8,
+          "total": 30,
+          "reason": "科研智能体评测基准，相关但非训练推理核心"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 39.5
+      },
+      "summary": {
+        "abstract": "本文提出REE（Research Entrance Exam），一个用于评估AI智能体科学研究能力的基准测试。该基准包含100个开放式研究问题，覆盖五大科学领域和23个研究方向，所有问题均源自各领域活跃研究前沿并经领域专家逐一审核。任务采用迭代改进模式：智能体需在最长12小时内改进一个可运行的初始方案，并在统一量表上与同等条件下评估的专家方案进行对比评分。实验表明，四个前沿智能体中的Claude Opus 5.5和GPT-6.1 Sol分别在86%和81%的问题上超越专家方案，且平均在两小时内即实现超越，其最优方案多为对领域既有方法的定制化调整或组合。REE为评估自主科学研究提供了统一框架，兼顾改进幅度与研究过程。",
+        "keyTech": [
+          "迭代改进机制：智能体在最长12小时内持续优化可运行的初始方案，通过反复实验逐步提升解的质量，模拟真实科研中的迭代探索过程。",
+          "统一评分框架：将智能体产出的方案与既定专家方案在可比实验条件下置于同一量表评分，实现跨领域、跨问题的公平可比标准化衡量。",
+          "专家审核流程：全部100个问题均源自各领域活跃研究前沿，并由领域专家逐一审核把关，确保问题的高质量与科学严谨性。"
+        ],
+        "innovation": [
+          "科研入学考试：首次以入学考试形式构建AI科研能力基准，覆盖五大科学领域与23个研究方向共100个开放式研究问题，定位独特。",
+          "开放任务设计：问题均为无固定答案的开放式研究任务，重点考察智能体在既有可行方法基础上持续实验与改进的真实科研能力。",
+          "过程结果兼顾：基准不仅衡量智能体相对专家方法的改进幅度，还完整记录并分析其研究过程，提供统一的自主科研评估框架。"
+        ],
+        "conclusion": [
+          "超越专家水平：四个前沿智能体中，Claude Opus 5.5与GPT-6.1 Sol分别在86%和81%的问题上超越专家方案，覆盖全部五大领域。",
+          "快速达成优势：两个领先智能体平均在运行开始后的两小时内即已超越专家方案，展现出高效的科研迭代速度与持续优化改进能力。",
+          "方法改进策略：智能体的最优方案绝大多数是对领域既有成熟方法进行定制化调整或有机组合，而非提出全新方法，反映其方法整合能力。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "权重空间编程的泛化性、可解释性与局限性",
+      "title": "Generalization, Explainability and Limitation of Weight-Space Programming",
+      "authors": "Ali Sharifi-Zarchi, Amir Bahmani",
+      "url": "https://arxiv.org/abs/2611.37841",
+      "arxivId": "2611.37841",
+      "direction": "infra",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 8,
+          "total": 31,
+          "reason": "权重空间编程评测基准新颖，实验设计严谨，与大模型推理能力高度相关"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 39
+      },
+      "summary": {
+        "abstract": "本文研究大语言模型直接操作神经网络权重（权重空间编程）的能力是真实能力还是仅源于对常见架构的熟悉。作者提出WEBench基准，包含210个任务、56个任务族，覆盖10类网络创建、修改与分析操作，刻意采用小型网络以排除规模因素，并通过单因子变化硬化任务。在智能体设置下评测GPT-6-Astra，其在1461个计分实例中通过1218个（83%），并泛化到罕见正弦/三角波单元和百万步序列。多数成功可用中国剩余定理等人类可核查的技术解释，但模型在全部10类中均有失败，失败几乎均因答案依赖不可见的真实数据且模型未检验错误假设。",
+        "keyTech": [
+          "权重空间编程：大语言模型直接读取并操作神经网络权重，完成网络的创建、修改与分析，无需实际运行网络即可从权重推导其行为与输出答案。",
+          "WEBench基准：构建含210个任务、56个任务族、覆盖10类操作的评测基准，刻意采用小型网络使失败不能归因于规模，每族至少含3个不同网络上的实例。",
+          "单因子硬化法：每个任务族每次仅改变一个设计因子进行加压测试，精确定位通过率下降的临界点；评测采用智能体设置，最多90轮回复和50次网络运行。"
+        ],
+        "innovation": [
+          "系统泛化评测：首次大规模检验权重空间编程对全新网络的泛化能力，涵盖罕见正弦与三角波单元及百万步序列，弥补以往仅有少量常见架构实验证据的不足。",
+          "可解释成功分析：证明多数成功可由人类可跟随并核查的技术解释，如中国剩余定理、从存储统计量求解协方差及精确数学证明，使能力来源透明可信。",
+          "失败归因框架：对失败案例进行系统归因，发现几乎所有失败发生在权重为训练所得且答案依赖模型不可见的真实数据时，模型按未经检验的错误假设行事。"
+        ],
+        "conclusion": [
+          "真实能力验证：Astra在1461个计分实例中通过1218个（83%），并通过全部448个仅由权重决定答案的实例，显示其具备真实能力而非仅熟悉常见架构。",
+          "泛化存在上限：Astra在全部10个类别中均有失败，其中8类里多数实例未通过，表明其权重空间编程的泛化存在清晰且系统的上限，能力并非普遍适用。",
+          "失效模式明确：失败几乎均源于权重经学习得到且答案依赖不可见真实数据的任务，且模型在未做任何可暴露错误的检验情况下按错误假设采取行动。"
+        ]
+      }
+    }
+  ]
+}
