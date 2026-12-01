@@ -36,15 +36,6 @@
     },
     {
       "type": "news",
-      "title": "DeepSeek 一口气发布两款正式版模型：V3.2 与 V3.2-Speciale",
-      "summary": "DeepSeek-V3.2 主打推理能力与输出长度平衡，号称具备 GPT-5 级别性能，强化 Agent 能力；Speciale 为长思考增强版并结合 DeepSeek-Math-V2 定理证明能力，取得 4 项金牌级成绩，官方网页、App 和 API 已切换为 V3.2。",
-      "company": "DeepSeek",
-      "source": "财联社",
-      "url": "https://cls.cn/detail/2216533",
-      "pubDate": "2026-12-01T08:00:00+08:00"
-    },
-    {
-      "type": "news",
       "title": "字节豆包手机助手重大升级：以系统级服务切入手机操作系统",
       "summary": "字节跳动豆包 AI 助手以系统级权限越过超级 App 护城河，已与中兴努比亚推出搭载豆包助手的工程样机，并推进与多家手机厂商的生态合作，试图重新定义“AI 手机”。",
       "company": "字节跳动",
