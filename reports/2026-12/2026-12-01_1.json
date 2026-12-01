@@ -1,0 +1,461 @@
+{
+  "meta": {
+    "title": "大模型高效训练与可信推理技术前沿进展",
+    "date": "2026/12/1",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本轮洞察显示，大模型优化正从规模扩张转向可部署的精确效率：非扩展门控连分数前馈在不增隐藏维度下替代MLP/GLU/MoE专家；激活加权DP码本将MoE压至约2比特仍近无损，并证明长链崩溃主因是无法终止而非知识丢失；视觉声明级核查与450万工具调用偏好对，则把监督信号下沉到步骤与选择。共同趋势是以机制诊断替代经验修补：视觉搜索停滞源于失败后的空转rollout，持久探索将困难题准确率由50%提至66%；跨服务沙箱基准与“流税”评估进一步揭示，开源对闭源工具使用仍约52%对70%，且离线能力保留不等于行为可信。启示是，未来门槛为可终止、可核查、可复现；应将评估内生于训练回路，用证据决定降比特、改结构或补偏好数据，而非单纯堆参数与算力。"
+  ],
+  "stats": [
+    {
+      "value": 10,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/1",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "DeepSeek 一口气发布两款正式版模型：V3.2 与 V3.2-Speciale",
+      "summary": "DeepSeek-V3.2 主打推理能力与输出长度平衡，号称具备 GPT-5 级别性能，强化 Agent 能力；Speciale 为长思考增强版并结合 DeepSeek-Math-V2 定理证明能力，取得 4 项金牌级成绩，官方网页、App 和 API 已切换为 V3.2。",
+      "company": "DeepSeek",
+      "source": "财联社",
+      "url": "https://cls.cn/detail/2216533",
+      "pubDate": "2026-12-01T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "字节豆包手机助手重大升级：以系统级服务切入手机操作系统",
+      "summary": "字节跳动豆包 AI 助手以系统级权限越过超级 App 护城河，已与中兴努比亚推出搭载豆包助手的工程样机，并推进与多家手机厂商的生态合作，试图重新定义“AI 手机”。",
+      "company": "字节跳动",
+      "source": "36氪",
+      "url": "https://m.36kr.com/p/3589741980352776",
+      "pubDate": "2026-12-01T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "Google DeepMind 自曝连发4款 Gemini 4 模型：靠AI自我迭代，75%代码由AI编写",
+      "summary": "Google DeepMind 负责人透露公司采用递归自我改进策略连发 Gemini 4 系列四款模型，大部分内部软件代码由机器生成，Gemini 4 Neon 上线后 OpenRouter 平台 API 调用支出已超越 OpenAI。",
+      "company": "Google DeepMind",
+      "source": "商传媒/yam",
+      "url": "https://n.yam.com/Article/20261130771883",
+      "pubDate": "2026-11-30T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "阿里发布 Qwen-Audio-3.1-Live 全双工实时语音模型：边听边说边办事",
+      "summary": "阿里正式发布 Qwen-Audio-3.1-Live，采用双流交错架构支持全双工实时通话，前台持续倾听回应、后台模型负责推理与工具调用，已上线千问平台并开放 API。",
+      "company": "阿里",
+      "source": "IT之家",
+      "url": "https://www.ithome.com/1/034/426.htm",
+      "pubDate": "2026-11-30T14:48:12+08:00"
+    },
+    {
+      "type": "news",
+      "title": "阿里 Qwen4-Max API 输出速度提升至每秒100+ tokens，价格不变",
+      "summary": "阿里宣布 Qwen4-Max API 输出速度提升至每秒100以上 tokens，该模型采用2.4万亿参数 MoE 架构，原生支持视觉理解与100万 Token 上下文窗口。",
+      "company": "阿里",
+      "source": "IT之家",
+      "url": "https://www.ithome.com/",
+      "pubDate": "2026-11-30T18:43:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "字节跳动 Seed Audio 1.5 正式发布：全模态参考、音频分轨，单次最长6分钟",
+      "summary": "字节 Seed 团队发布新一代音频创作模型 Seed Audio 1.5，新增视频模态参考、音频要素分轨输出，支持30多个语种跨语种翻配，已接入剪映、即梦，API即将登陆火山引擎。",
+      "company": "字节跳动",
+      "source": "字节跳动Seed官方",
+      "url": "https://seed.bytedance.com/zh/seedaudio1_5",
+      "pubDate": "2026-11-30T10:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "Anthropic Claude Mythos 5.2 与 Claude Opus 5.5 上线 AWS GovCloud（美国）",
+      "summary": "Anthropic 两款新模型正式在 AWS GovCloud 美国区域上线，面向政府与合规敏感工作负载提供大模型云服务。",
+      "company": "Anthropic",
+      "source": "财联社",
+      "url": "https://m.cls.cn/detail/2548741",
+      "pubDate": "2026-11-30T22:07:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "华为云 openPangu-2.1-Pro 正式上线，openPangu-2.0-Flash/Pro 正式下线",
+      "summary": "华为云 MaaS 平台完成模型换代：openPangu-2.1-Pro 围绕 Agent 开发、AI 编码和推理优化升级，通过关键算子与推理链路优化大幅提升吞吐，输入0.8元/百万tokens。",
+      "company": "华为云",
+      "source": "IT之家",
+      "url": "https://www.ithome.com/1/034/637.htm",
+      "pubDate": "2026-11-30T18:02:40+08:00"
+    },
+    {
+      "type": "news",
+      "title": "英伟达宣布在以色列建设AI基础设施，2030年前部署逾20万颗芯片",
+      "summary": "英伟达宣布未来四年向以色列AI数据中心供应超过20万颗AI芯片，Crusoe、Nebius等四家云服务商将分阶段部署Blackwell和Rubin系列芯片，整个项目预计耗资数十亿美元。",
+      "company": "英伟达",
+      "source": "财联社",
+      "url": "https://news.qq.com/rain/a/20261201A03KAR00",
+      "pubDate": "2026-12-01T04:47:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS SageMaker AI 推出欧盟AI法案合规的LLM微调FLOPs追踪方案",
+      "summary": "AWS 官方博客介绍在 SageMaker AI 上使用开源 Fine-Tuning FLOPs Meter 工具追踪大模型微调算力消耗，一个配置开关即可判断合规状态并生成可审计文档，帮助云用户满足欧盟 AI 法案要求。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/navigating-eu-ai-act-requirements-for-llm-fine-tuning-on-amazon-sagemaker-ai/",
+      "pubDate": "2026-11-30T18:55:54+00:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "语言模型前馈层的非扩展门控连分数架构",
+      "title": "Non-Expanding Gated Continued Fraction Architecture for Feedforward Layers in Language Models",
+      "authors": "Amit Dhurandhar, Vijil Chenthamarakshan, Karthikeyan Natesan Ramamurthy, Dennis Wei, Rahul Nair",
+      "url": "https://arxiv.org/abs/2611.26835",
+      "arxivId": "2611.26835",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 7,
+          "rigor": 7,
+          "relevance": 9,
+          "total": 30,
+          "reason": "连分数FFN替代架构，跨多模型验证，训练更稳",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "NeurIPS  2026",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": true,
+        "notableAuthors": [],
+        "notableInstitutions": [
+          "MIT"
+        ],
+        "weightedScore": 46.5
+      },
+      "summary": {
+        "abstract": "本文重新思考用于语言模型通道混合的连分式神经网络架构，目标是提升性能并简化其接入标准预训练流程。作者提出非扩展门控连分式组件以替换GPT-2、Llama-3、Mamba-2与MoE中的MLP、GLU或专家前馈层，并用对数与指数重新实现除法非线性。实验显示该架构性能相当或更优、吞吐更高，且深层CoFrGeNets无需增量训练即可稳定训练。",
+        "keyTech": [
+          "非扩展门控：提出非扩展门控连分式组件替代语言模型前馈层，在不扩展隐藏维度的前提下完成通道混合，兼容MLP、GLU与MoE专家结构",
+          "对数指数除法：将连分式中的除法非线性改写为对数与指数运算，避免直接除法带来的数值不稳定，使更深CoFrGeNets可稳定训练",
+          "多架构适配：在GPT-2、Llama-3、Mamba-2与nano Llama-MoE上验证，同一组件可嵌入Transformer、状态空间模型与混合专家架构"
+        ],
+        "innovation": [
+          "非扩展设计：用非扩展门控连分式取代膨胀式前馈，保持参数高效同时提升表达力，便于替换既有语言模型中的MLP、GLU或MoE专家",
+          "稳定非线性：以对数—指数形式重新实现除法，解决深层连分式网络数值不稳问题，无需先前工作依赖的增量训练即可训练更深模型",
+          "简化预训练：将组件作为标准前馈层直接接入常规预训练流程，显著降低大模型训练实现复杂度，提升工程可用性与吞吐效率"
+        ],
+        "conclusion": [
+          "性能更优：在多种语言建模架构上，所提架构表现与先前连分式方案相当或显著更好，验证其作为通用前馈替代的竞争力",
+          "吞吐更高：相对已有CoFrGeNet架构取得更高吞吐量，说明非扩展门控与对数指数除法在效率上优于原始实现",
+          "训练更稳：重新实现的除法使深层CoFrGeNets训练稳定，免除增量训练带来的额外复杂度，更利于融入现有大模型训练栈"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "RTAQ：混合专家架构的推理终止感知量化",
+      "title": "RTAQ: Reasoning Termination Aware Quantization for Mixture of Experts Architectures",
+      "authors": "Minjae Choi, Seung-gyeom Kim, Sukmin Yun, Insu Han",
+      "url": "https://arxiv.org/abs/2611.37751",
+      "arxivId": "2611.37751",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 10,
+          "total": 33,
+          "reason": "洞察终止专家机制，低比特量化部署价值高",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 43
+      },
+      "summary": {
+        "abstract": "本文针对混合专家（MoE）推理模型在约2比特后训练量化下长链推理性能崩溃的问题，揭示其主要根源并非知识丢失，而是推理无法终止：当模型输出思考结束标记（</think>）后几乎总能完成作答，且此类回答精度接近全精度，未闭合推理轨迹造成的错误占比最高达47%（GPTQ）。研究进一步将终止决策定位到约2%在思考结束位置被持续选择的路由专家，这些专家被标准敏感度指标忽视。据此提出RTAQ三阶段权重量化管线：构建激活加权、DP最优的标量码本库；执行终止感知比特分配（终止专家固定高精度，其余背包优化）；应用网格保持重校准（GPTQ式误差补偿，单专家不足一秒）。在路由专家平均2.0比特下，RTAQ在AIME等长推理基准保持94%–98%全精度性能，单GPU显存缩减6.3倍，解码吞吐约为BF16的2倍。",
+        "keyTech": [
+          "激活加权码本：为每个专家及比特宽度构建激活加权、DP最优的标量码本库，利用动态规划优化量化网格，为极低比特权重量化奠定高精度基础",
+          "终止感知分配：将负责推理终止的关键专家固定为较高精度，其余专家在比特预算内通过背包优化分配比特，兼顾终止能力与整体量化误差",
+          "网格保持校准：采用GPTQ式误差补偿重新分配码字并缩放专家输出，保持码本网格不变，单专家重校准耗时不足一秒，效率极高"
+        ],
+        "innovation": [
+          "终止失效揭示：首次发现近2比特推理模型崩溃主因并非知识丢失而是无法终止推理，未闭合推理轨迹导致的错误占比最高达47%",
+          "终止专家识别：定位出约2%在思考结束位置被持续选中的路由专家，指出这些对终止至关重要的专家被标准敏感度指标严重忽视",
+          "三阶段管线：提出RTAQ权重量化管线，融合激活加权码本构建、终止感知比特分配与网格保持重校准三阶段，实现端到端协同优化"
+        ],
+        "conclusion": [
+          "精度近乎无损：在路由专家平均2.0比特宽度下，RTAQ在AIME等长链推理基准上保持超过94%至98%的全精度性能，显著优于现有方法",
+          "显存大幅缩减：在单GPU上，RTAQ将路由专家的显存占用缩减6.3倍，显著降低了大规模MoE模型推理部署的硬件门槛与成本",
+          "吞吐成倍提升：RTAQ使解码吞吐相对BF16基线提升约2倍，在保持长链推理能力的同时实现高效低延迟的模型服务"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "面向在策略蒸馏的逐步视觉主张验证",
+      "title": "Verifying Visual Claims Step by Step for On-Policy Distillation",
+      "authors": "Peizhen Li, Zehong Cao, Yugu Li, Jianglin Qiao, Siyi Hu, Xiao-Ming Wu, Yang Zhang",
+      "url": "https://arxiv.org/abs/2611.35321",
+      "arxivId": "2611.35321",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 7,
+          "relevance": 9,
+          "total": 31,
+          "reason": "步级视觉验证防教师误差传播，属蒸馏后训练",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 40.4
+      },
+      "summary": {
+        "abstract": "本文针对视觉语言推理中的在线策略蒸馏（OPD）问题展开研究。现有OPD方法会将教师的视觉错误（如物体属性误判、空间关系误解、场景误读）传递给学生，使错误声明成为学生中间推理步骤的监督目标。为此，作者提出视觉验证在线策略蒸馏方法VV-OPD，逐步检验图像是否支持教师推理中的每个视觉声明，并利用验证结果构建对比样本对，训练学生策略偏好基于视觉证据的推理步骤。在八个基准测试上，VV-OPD较OPD在数学推理上提升6.86分，在通用多模态推理上提升4.37分，同时分别将步骤级视觉证据错误降低3.34分和2.34分，证明了步骤级视觉验证能提升蒸馏可靠性与最终答案准确率。",
+        "keyTech": [
+          "步骤级验证：对教师推理链中的每一个视觉声明进行逐步核查，判断图像内容是否真正支持该步骤中的视觉陈述，实现细粒度的错误定位与检测。",
+          "对比样本构建：利用视觉验证的结果构建对比样本对，将视觉证据支持的正确推理步骤与缺乏图像依据的错误步骤配对，形成有效的训练监督信号。",
+          "证据偏好训练：基于对比样本训练学生策略，使其在推理时更倾向于选择扎根于视觉证据的步骤，从而抑制无依据推理的生成与传播。"
+        ],
+        "innovation": [
+          "声明级核查机制：区别于现有OPD方法仅对蒸馏信号进行重加权或重定向，首次在单个视觉声明层面进行验证，填补了个体视觉声明无人核查的空白。",
+          "错误传播阻断：通过识别教师推理中的视觉错误并阻止其成为学生的监督目标，从源头切断了教师视觉错误向学生传递的路径。",
+          "蒸馏范式升级：将视觉验证与在线策略蒸馏相结合，提出VV-OPD框架，使蒸馏过程从盲目模仿教师转向基于视觉证据的可信监督。"
+        ],
+        "conclusion": [
+          "推理性能提升：在八个基准测试中，VV-OPD相比基线OPD在数学推理任务上提升6.86分，在通用多模态推理任务上提升4.37分，效果显著。",
+          "视觉错误减少：该方法将步骤级视觉证据错误分别降低3.34分和2.34分，证明逐步验证机制能有效减少推理过程中的视觉幻觉问题。",
+          "蒸馏可靠性增强：研究表明步骤级视觉验证可减少教师错误传播，同时提高学生最终答案准确率，为更可靠的视觉语言蒸馏提供了新思路。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "TOUMAII：450万对工具调用偏好数据集及其生成器",
+      "title": "TOUMAII: A 4.5M-Pair Tool-Calling Preference Dataset and Its Source-Agnostic Generator",
+      "authors": "Moritz Pötzsch, Andrea Gentilini, Lisa Rossgoderer, Tom Osterfeld, Kesava Prasad Sanjivi Arul, Swanand Ravindra Kadhe",
+      "url": "https://arxiv.org/abs/2611.26722",
+      "arxivId": "2611.26722",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 9,
+          "total": 31,
+          "reason": "大规模工具调用DPO偏好数据集与生成管线，实用性强，实验验证较充分但方法创新一般",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "the ",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 40.4
+      },
+      "summary": {
+        "abstract": "本文针对企业级智能体工具调用场景中偏好数据极度稀缺的问题，提出了TOUMAII——一个包含约450万条经验证偏好对的大规模工具调用偏好数据集。该数据集源自Agent-Ark/Toucan-1.5M对话，涵盖多轮与单轮交互、并行与顺序函数调用。同时发布了源无关的合成数据生成流水线TOUMAII-Gen，可消费任意工具调用SFT数据集并生成包含模型真实失败模式的偏好数据。通过对3B参数模型进行DPO微调验证，性能与其他高质量工具调用偏好数据集持平，并基于ToolACE发布了第二个数据集证明流水线的源无关性，全部代码与数据已开源。",
+        "keyTech": [
+          "偏好对构建：针对SFT无法对比正确与错误调用的缺陷，将Toucan-1.5M演示数据转化为约450万条验证过的偏好对，覆盖单轮、多轮、并行与顺序调用场景。",
+          "合成生成流水线：TOUMAII-Gen消费任意工具调用SFT数据集，自动生成偏好数据集，流水线设计为源无关架构，可适配不同来源的输入数据格式。",
+          "真实失败采样：偏好对中的负样本采用模型自然产生的工具调用失败模式，而非人工构造，使错误样本更贴近真实部署中的格式错误与决策偏差。",
+          "样本质量验证：对生成的偏好对进行校验过滤，确保4.5M数据规模下每条偏好对的有效性，保障DPO训练信号的正确性与可靠性。"
+        ],
+        "innovation": [
+          "首个大规模数据：填补了工具调用领域偏好数据的空白，发布约450万条偏好对，是目前该任务上规模最大的DPO训练资源之一。",
+          "源无关生成器：TOUMAII-Gen不依赖特定数据源，通过ToolACE派生数据集的成功复现证明了流水线的通用迁移能力。",
+          "DPO范式适配：将直接偏好优化引入工具调用任务，以正确调用与可信错误调用的对比训练替代单纯模仿，直接针对细微格式错误敏感的痛点。"
+        ],
+        "conclusion": [
+          "性能达到持平：使用TOUMAII数据对3B参数模型进行DPO微调，在工具调用基准上取得了与其他高质量偏好数据集相当的性能水平。",
+          "数据有效性验证：实验表明自然失败模式的偏好对可为小参数模型提供有效训练信号，证明了合成偏好数据的可行性与实用价值。",
+          "开源生态贡献：完整发布数据集与生成代码，并基于ToolACE产出第二个偏好数据集，为社区提供了可复用、可扩展的数据构建方案。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "学会在视觉搜索中坚持",
+      "title": "Learning to Persist in Visual Search",
+      "authors": "Gabriel Sarch, Haoyang Wu, Yipeng Zhang, Linrong Cai, Katerina Fragkiadaki, Danqi Chen, Zhuang Liu",
+      "url": "https://arxiv.org/abs/2611.36436",
+      "arxivId": "2611.36436",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 7,
+          "relevance": 9,
+          "total": 31,
+          "reason": "RL后训练新方法，失败恢复即学习信号，实验充分",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 40.3
+      },
+      "summary": {
+        "abstract": "本文针对视觉语言模型在杂乱环境中进行目标搜索时，使用标准强化学习训练易在困难问题上停滞的现象展开研究。作者发现停滞根源在于模型探索失败后过早放弃，产生无学习信号的rollout。为此提出持久探索（Persistent Exploration）方法，引导模型在失败后利用先前上下文继续探索，并从失败与恢复的尝试中学习，同时学会在测试时评估是否需要进一步探索。在VisualProbe困难问题上准确率从50.0%提升至66.0%，超越同规模通用推理模型和专用视觉搜索模型，证明了失败后的坚持本身即是强大的学习信号。",
+        "keyTech": [
+          "持久探索训练：通过强化学习方法引导模型在探索失败后继续坚持探索，并利用先前尝试的上下文信息指导后续搜索，避免模型过早放弃导致学习信号缺失",
+          "失败恢复学习：更新策略使模型能够从失败的尝试和成功恢复的尝试中共同学习，将失败轨迹转化为有效学习信号，提升模型在困难任务上的表现",
+          "测试探索评估：训练模型在推理时自主评估是否需要进一步探索，动态决定是否继续深入搜索，实现测试阶段的自适应探索深度控制"
+        ],
+        "innovation": [
+          "瓶颈根因诊断：发现标准强化学习下模型性能停滞的根本原因是失败探索后过早放弃，产生无学习信号的空转rollout，为方法设计提供了关键依据",
+          "失败即信号：提出失败后的坚持本身即强大学习信号的核心理念，将传统上被丢弃的失败轨迹转化为训练资产，突破了标准强化学习的固有局限",
+          "优于独立采样：与为困难任务分配额外独立rollout的方法不同，持久探索利用先前上下文连贯地延续搜索过程，证明延续性探索显著优于独立重试"
+        ],
+        "conclusion": [
+          "准确率大提升：在困难VisualProbe问题上，持久探索训练将模型准确率从50.0%提升至66.0%，显著超越标准强化学习基线方法",
+          "超越同类模型：训练后的模型性能优于开源通用推理模型和类似规模的专用视觉搜索模型，验证了持久探索方法的有效性和实用价值",
+          "恢复能力增强：训练后的模型从失败中恢复的频率更高，过早给出自信但错误答案的倾向明显降低，整体推理行为更加稳健可靠"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "MultiVerse：可信工具使用基准",
+      "title": "MultiVerse: A Trustworthy Tool-Use Benchmark for Real-World Task Delegation under Harnesses",
+      "authors": "Sohee Yang, Selcuk Gun, Nora Kassner, Rafael Mosquera-Gómez, Minsuk Chang, Yennie Jun, Yuan Shangguan, Julie Liu, Idan Heimlich Shtacher, Michele Bevilacqua, Yang Song, Abhijit Rao, Sun Jae Lee, Eric Zhu, Chenmei Li, Palak Jain, Abhirut Gupta, Jifan Zhu, Shashi Narayan, Stephan Lee, Prateek Kolhar, Anirudha Rayasam, Xiaowei Li, Kurt Bollacker, Peter Mattson, Mor Geva, Max Bartolo, Sebastian Riedel",
+      "url": "https://arxiv.org/abs/2611.37957",
+      "arxivId": "2611.37957",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 7,
+          "total": 30,
+          "reason": "跨服务工具调用评测基准，覆盖harness对比，属评测非训练推理技术本身",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 38.6
+      },
+      "summary": {
+        "abstract": "MultiVerse是一个面向真实世界任务委派的可信工具使用基准，在自包含沙箱中模拟35个真实服务的809个工具，支持多轮用户交互、行为指令引导与跨框架比较，并能区分代理失败与基础设施、模拟器或验证器引入的错误。作者在该基准上评估了9个闭源与3个开源模型在1个裸框架和4个终端用户框架下的表现，发现最强组合成功率70.0%，29.5%的多轮尝试未向用户询问关键信息，且没有框架始终最优。",
+        "keyTech": [
+          "沙箱服务模拟：构建自包含沙箱环境，模拟35个真实世界服务的809个工具接口，为跨服务任务委派提供贴近真实且可控、可复现的工具调用环境。",
+          "多轮用户模拟：采用寡言用户模拟器开展多轮交互测试，检验代理在请求信息不完整时能否主动向用户询问缺失信息以完成任务。",
+          "多框架评测：在同一任务集上对比一个裸循环框架与Hermes、OpenClaw等四种终端用户框架，系统评估框架对模型行为与任务成功率的影响。",
+          "可信归因机制：将代理自身失败与基础设施、框架集成、用户模拟器或验证器引入的错误严格区分，保证评估结果的可信度与可靠性。"
+        ],
+        "innovation": [
+          "跨服务基准：提出面向真实任务委派的跨服务工具使用基准MultiVerse，任务包含行为指令与多轮设置，贴合真实请求不完整、有约束的特点。",
+          "行为引导测试：通过行为指令测试指令式行为引导能力，检验代理能否遵循那些改变其常规工具使用方式与沟通风格的约束性指令。",
+          "框架维度引入：首次将终端用户框架作为基准评估维度，在同一任务上比较模型在不同框架下的表现，揭示框架对代理行为的实际影响。"
+        ],
+        "conclusion": [
+          "头部组合领先：最强模型-框架组合平均成功率达70.0%，而开源权重模型组合仅为52.4%，闭源与开源模型间的性能差距明显。",
+          "澄清能力欠缺：多轮设置中29.5%的尝试在未向用户询问求解所需信息的情况下便告结束，表明代理难以主动获取用户持有的信息。",
+          "框架无最优：没有任何框架始终最优，终端用户框架平均表现与裸框架几乎一致，但特定模型-框架-设置组合存在显著增益或损失。",
+          "指令遵循差异：不同约束类型与不同模型之间的指令遵循弱点各不相同，说明行为引导能力评估需细分约束维度进行针对性分析。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "流式税：流式VLM能否取代离线母模型？",
+      "title": "Streaming Tax: Can Streaming VLMs Replace Their Offline Parents?",
+      "authors": "Zhi Yang, Junzhou Chen, Jindong Wang",
+      "url": "https://arxiv.org/abs/2611.33474",
+      "arxivId": "2611.33474",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 8,
+          "total": 30,
+          "reason": "系统评测流式VLM替代性并提出改进插件，偏评测研究",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 38.1
+      },
+      "summary": {
+        "abstract": "本文研究经流式化后训练的视觉语言模型（Streaming VLMs）能否替代其离线父模型以降低成本、提升效率。作者提出Streaming Tax评估框架，在15个基准上从理解、可信度与泛化三个维度系统评估，发现离线能力保留与实际可替代性之间存在关键差距，损失源于流式适配改变可信行为、原生协议限制历史视觉证据访问及回复不可用等，并揭示流式模型常以不作答代替真正安全拒绝，最后提出免训练插件Stream++改善流式模型的离线表现。",
+        "keyTech": [
+          "流税评估框架：提出Streaming Tax系统性评估方法，在15个基准上从理解、可信度与泛化三大维度量化流式VLM替代离线父模型时产生的性能损失。",
+          "分阶段归因：将可替代性差距分解为流式适配与原生流式协议两个阶段逐层定位退化来源，揭示历史视觉证据访问受限与回复不可用等具体失效机制。",
+          "免训练插件：设计Stream++免训练插件，无需额外训练即可增强流式VLM在离线任务上的表现，缓解流式协议带来的性能损失，提升模型可替代性。"
+        ],
+        "innovation": [
+          "替代性视角：首次系统探究流式VLM能否替代其离线父模型，将部署成本与推理效率问题转化为可量化、可复现的流税评估任务，填补研究空白。",
+          "三维评估体系：构建覆盖理解、可信度与泛化的三维评估框架，横跨15个基准，全面刻画流式化改造对模型离线能力的多维度影响及退化路径。",
+          "安全失效发现：揭示流式模型独特的安全失效模式，即对有害请求与合法请求往往均不作答，属于回避行为而非真正识别并拒绝不安全内容。"
+        ],
+        "conclusion": [
+          "能力保留差距：流式适配阶段即使离线理解能力基本保留，模型的可信行为仍可能被改变，能力保留与实际可替代性之间存在关键且被低估的差距。",
+          "协议额外损失：原生流式协议会引入进一步性能损失，部分源于对历史视觉证据访问受限以及无法交付可用回复的生成失败，加剧替代难度。",
+          "安全回避隐患：流式模型面对有害与合法请求时常常都不回应，属于回避而非真正的安全拒绝，同时带来潜在安全风险与正常可用性损失。"
+        ]
+      }
+    }
+  ]
+}
