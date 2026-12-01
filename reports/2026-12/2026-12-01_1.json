@@ -36,15 +36,6 @@
     },
     {
       "type": "news",
-      "title": "字节豆包手机助手重大升级：以系统级服务切入手机操作系统",
-      "summary": "字节跳动豆包 AI 助手以系统级权限越过超级 App 护城河，已与中兴努比亚推出搭载豆包助手的工程样机，并推进与多家手机厂商的生态合作，试图重新定义“AI 手机”。",
-      "company": "字节跳动",
-      "source": "36氪",
-      "url": "https://m.36kr.com/p/3589741980352776",
-      "pubDate": "2026-12-01T08:00:00+08:00"
-    },
-    {
-      "type": "news",
       "title": "Google DeepMind 自曝连发4款 Gemini 4 模型：靠AI自我迭代，75%代码由AI编写",
       "summary": "Google DeepMind 负责人透露公司采用递归自我改进策略连发 Gemini 4 系列四款模型，大部分内部软件代码由机器生成，Gemini 4 Neon 上线后 OpenRouter 平台 API 调用支出已超越 OpenAI。",
       "company": "Google DeepMind",
