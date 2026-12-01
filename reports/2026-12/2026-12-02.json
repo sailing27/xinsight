@@ -1,0 +1,460 @@
+{
+  "meta": {
+    "title": "大模型高效训练与推理优化技术前沿进展",
+    "date": "2026/12/2",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本期洞察聚焦大模型训练与推理的效率、一致性与严谨评估三大主线，呈现两项共性趋势：一是效率优化走向系统化，位置无关缓存、宽度自适应渐进推理、探针跨模型迁移与紧凑双塔嵌入，分别从KV复用、弹性计算、表征共享与模型统一维度压缩推理与部署成本；二是训练-推理一致性成为核心关切，Sampler Replay以状态重放弥合训练-推理失配、稳定RLVR训练，PIC统一复评则揭示长推理链下加速优势失效的现实风险。与此同时，Muon相对SGD的复杂度严格分离与Prefix-LM前缀不变性理论表明，优化器与架构研究正从经验驱动转向与矩阵结构、弹性计算对齐的严格理论刻画。对行业的启示在于：加速方案的纸面收益必须经真实服务场景检验，训练目标应对齐部署组件；对研究而言，大规模实证与批判性重审正成为甄别有效创新、推动领域稳健演进的关键范式。"
+  ],
+  "stats": [
+    {
+      "value": 10,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/2",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "英伟达 Vera Rubin 在 AWS 正式商用：EC2 P7 UltraServer 全面开放",
+      "summary": "AWS re:Invent 上宣布搭载 Vera Rubin NVL72 的 EC2 P7 实例正式 GA，面向大模型训练、推理与 Agentic AI 工作负载开放租用。",
+      "company": "英伟达",
+      "source": "NVIDIA 官方博客",
+      "url": "https://blogs.nvidia.com/blog/aws-vera-rubin-general-availability-amazon-ec2-agentic-physical-ai/",
+      "pubDate": "2026-12-01T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "亚马逊发布开源权重模型 Ergo，SGLang 实现 Day-0 推理支持",
+      "summary": "Amazon FMR 在 re:Invent 发布 1.1T 总参、55B 激活的 MoE 模型 Ergo（MXFP4/MXFP8/BF16），SGLang 当天即在 Vera Rubin/GB300 上提供推理服务，单卡吞吐最高 7.6 万 tokens/s。",
+      "company": "AWS",
+      "source": "SGLang 官方博客",
+      "url": "https://sglang.io/blog/amazon-ergo-day0-support",
+      "pubDate": "2026-12-01T09:00:00-08:00"
+    },
+    {
+      "type": "news",
+      "title": "OpenAI 与 AWS 扩大合作：企业级安全与 AI 生产落地",
+      "summary": "OpenAI 在 re:Invent 宣布与 AWS 扩大战略合作，帮助企业强化网络防御并将 AI 应用推向生产环境。",
+      "company": "OpenAI",
+      "source": "OpenAI 官方博客",
+      "url": "https://openai.com/index/openai-aws-reinvent-2026",
+      "pubDate": "2026-11-30T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "英伟达 GTC 华盛顿站：Vera Rubin 超算 2027 年将发射入轨",
+      "summary": "Ian Buck 披露与 SpaceX 合作重新设计的 Kyber Galaxy 轨道计算系统（完整 Vera Rubin NVL72），计划 2027 年发射，同时强调美国本土 AI 工厂建设提速。",
+      "company": "英伟达",
+      "source": "NVIDIA 官方博客",
+      "url": "https://blogs.nvidia.com/blog/ian-buck-gtc-dc-26/",
+      "pubDate": "2026-12-01T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "DeepSeek 开源昇腾版 DeepInfer 生产级推理代码",
+      "summary": "DeepSeek 开源其自研推理框架 DeepInfer 在华为昇腾平台上的生产级实现，已在线上承接 V4.1 Flash 大规模流量，基于 vLLM 改造并借鉴 SGLang、TensorRT-LLM。",
+      "company": "DeepSeek",
+      "source": "什么值得买",
+      "url": "https://post.smzdm.com/p/axk69eew",
+      "pubDate": "2026-12-02T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "火山引擎发布豆包语音合成模型 Seed TTS 3.0",
+      "summary": "新一代豆包 TTS 原生支持 80+ 情感控制标签、1000+ 官方音色、100+ 语种与 17 种中文方言，已在即梦、剪映上线并开放 API。",
+      "company": "字节跳动",
+      "source": "第一财经",
+      "url": "https://www.yicai.com/news/103461643.html",
+      "pubDate": "2026-12-01T12:53:53+08:00"
+    },
+    {
+      "type": "news",
+      "title": "阿里通义发布全双工实时语音模型 Qwen-Audio-3.1-Live",
+      "summary": "千问新模型支持边听边说边执行任务，语音识别、语义理解与工具调用整合于同一链路，API 已开放，面向通话级实时交互场景。",
+      "company": "阿里",
+      "source": "AI圈报/通义千问官方",
+      "url": "https://aiinking.com/article/70152",
+      "pubDate": "2026-12-01T12:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "阶跃星辰发布旗舰 Step 5：1T 参数以下号称全球第一",
+      "summary": "Step 5 主打用更少 Token 兑现更强智能，官方演示 5 元成本直出《饥饿游戏》风格宣传片，多模态生成能力大幅升级。",
+      "company": "阶跃星辰",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/514193.html",
+      "pubDate": "2026-12-01T17:39:13+08:00"
+    },
+    {
+      "type": "news",
+      "title": "百度开源 0.5B 视觉模型，号称达到 GPT-6.2 级视觉重绘能力",
+      "summary": "百度开源超小参数视觉理解模型，梗图、论文插图、CAD 工程图均可重绘并拆解编辑，主打极致性价比的多模态推理。",
+      "company": "百度",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/514133.html",
+      "pubDate": "2026-12-02T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS 推出 SageMaker 微调合规方案：一键追踪 FLOPs 应对欧盟 AI 法案",
+      "summary": "AWS 发布开源 Fine-Tuning FLOPs Meter 工具包，在 SageMaker 上微调 LLM 时自动追踪算力消耗并生成审计级合规文档。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/navigating-eu-ai-act-requirements-for-llm-fine-tuning-on-amazon-sagemaker-ai/",
+      "pubDate": "2026-11-30T08:00:00+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "起步快收尾慢：重审推理模型位置无关缓存",
+      "title": "Fast to Start, Slow to Finish: Revisiting Position-Independent Caching for Reasoning Models",
+      "authors": "Unknown",
+      "url": "https://arxiv.org/abs/2611.41720",
+      "arxivId": "2611.41720",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 9,
+          "rigor": 9,
+          "relevance": 10,
+          "total": 36,
+          "reason": "系统重评PIC缓存并提改进方案，实验严谨实用",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 46
+      },
+      "summary": {
+        "abstract": "本文重新审视位置无关缓存（PIC）在推理模型中的应用。PIC通过离线独立预填充文本块、在任意位置复用KV缓存并在线重计算少量token来降低首token延迟，但在长推理链场景下该延迟不再反映实际节省的时间。作者在4个推理模型和3个QA基准上统一复现8种PIC方法，发现20%以下重计算时现有方法精度低于完整预填充且生成更多token，部分方法服务完成时间甚至更晚。通过输出重放诊断缓存损伤机理，提出免训练三步修复方案，在多数测试组合上超越已发表方法，峰值完成率达完整预填充的1.6-2.5倍。",
+        "keyTech": [
+          "位置无关缓存：将各文本块离线独立预填充生成可编译的KV缓存，推理时在任意位置直接复用，仅需在线重计算少量token以恢复跨块注意力，显著降低首token延迟。",
+          "输出重放诊断：将完整预填充生成的输出在PIC缓存上重放，追踪缓存损伤推理能力的具体环节，发现损伤始于独立编译阶段且其位移在不同提示间高度共享。",
+          "均值位移传播：重计算的token会揭示所在文本块的偏移量，将这些token的均值变化传播至整个缓存可进一步降低损伤，构成免训练修复流程的第三步。"
+        ],
+        "innovation": [
+          "统一复现评估：在统一实现框架下系统重评8种PIC方法，覆盖4个推理模型与3个问答基准共12个组合，揭示长推理链场景下PIC加速优势失效的关键问题。",
+          "损伤机理剖析：发现PIC缓存损伤源于独立编译且位移跨提示共享，据此提出在固定文本后编译可离线抵消大部分位移，剩余部分交由在线重计算处理。",
+          "免训练三步法：将固定文本编译、在线重计算与均值位移传播组合为免训练方案，在相同20%重计算量下于10-12个组合中超越所有已发表方法。"
+        ],
+        "conclusion": [
+          "现有方法退化：20%及以下重计算时，已发表PIC方法相对完整预填充损失精度并生成更多token，其中两种方法在真实服务中完成请求甚至晚于完整预填充。",
+          "修复方案领先：所提方案在12个模型-基准组合中的10-12个超越各已发表方法，9-11个中生成token更少，H20 GPU上峰值完成率达完整预填充的1.6-2.5倍。",
+          "延迟指标局限：长推理链下首token延迟不再反映实际节省的时间，评估缓存方法应关注端到端请求完成时间与整体服务吞吐而非仅启动速度。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "采样器回放：训练采样器而非训练器",
+      "title": "Sampler Replay: Train The Sampler Not The Trainer in Reinforcement Learning with Verifiable Rewards",
+      "authors": "Unknown",
+      "url": "https://arxiv.org/abs/2611.41862",
+      "arxivId": "2611.41862",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 9,
+          "relevance": 9,
+          "total": 34,
+          "reason": "重构RLVR训练-推理失配问题，统一已有方法并有数学证明，实验充分",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 43
+      },
+      "summary": {
+        "abstract": "训练-推理失配（TIM）是降低可验证奖励强化学习（RLVR）性能的著名问题。现有方法将其视为用不完美的采样器样本训练训练器，并修正训练器梯度差异。本文重新框架化该问题，主张RLVR应训练采样器，因为测试时采样器的性能才是最终目标，训练器仅是逼近采样器真实梯度的机制。为此提出Sampler Replay算法，在训练器前向传播中重放采样器的隐藏状态、logits和路由决策。实验表明，该方法在量化（权重、激活、KV缓存）、权重扰动和陈旧性导致的严重失配下能稳定训练并超越强基线，且数学证明Score Centering是其仅重放logits的特例。",
+        "keyTech": [
+          "状态重放机制：在训练器前向传播中完整重放采样器的隐藏状态、logits与路由决策，使梯度计算更精确地逼近采样器的真实梯度",
+          "量化失配应对：针对权重、激活值及KV缓存量化引入的严重训练-推理失配，通过重放采样器实际计算状态保持训练过程稳定",
+          "离策略兼容：支持处理样本陈旧性与权重扰动带来的离策略偏差，重放机制确保旧样本的梯度估计仍然准确可靠"
+        ],
+        "innovation": [
+          "训练目标重构：颠覆传统视角，主张RLVR应训练采样器而非训练器，因测试时部署的是采样器，训练器仅为其梯度近似工具",
+          "统一理论框架：从数学上证明Sampler Replay是现有多种TIM处理技术的泛化形式，将此前被独立研究的方法统一于同一框架",
+          "特例数学证明：严格证明Score Centering是Sampler Replay的特例，即仅重放logits而不重放隐藏状态与路由决策的退化形式"
+        ],
+        "conclusion": [
+          "训练稳定性增强：在量化、权重扰动和样本陈旧性造成的严重训练-推理失配场景下，Sampler Replay均能显著稳定训练过程",
+          "性能超越基线：跨多种任务与模型规模的大量实验一致表明，Sampler Replay优于现有强基线方法，验证其有效性与通用性",
+          "梯度估计更准：重放采样器隐藏状态与路由决策使训练器前向传播复现采样器真实行为，梯度估计更贴近采样器真实梯度"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "Muon何时为何胜出：与SGD的复杂度理论分离",
+      "title": "When and Why Muon Wins: A Complexity-Theoretic Separation from SGD",
+      "authors": "Hongyi Tao, Dingzhi Yu, Difan Zou, Lijun Zhang",
+      "url": "https://arxiv.org/abs/2611.41906",
+      "arxivId": "2611.41906",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 9,
+          "relevance": 9,
+          "total": 33,
+          "reason": "Muon优化器复杂度分离理论，紧扣大模型预训练，理论与实践兼备",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 42
+      },
+      "summary": {
+        "abstract": "本文针对Muon等矩阵符号优化器在大模型预训练中表现优异但缺乏理论解释的问题，在算子范数光滑性、核范数平稳性度量及半正定矩阵约束噪声协方差的矩阵结构优化框架下，建立了Muon与SGD/SGDM的匹配上下界复杂度分离，证明SGD因欧氏更新必然承受维度惩罚，而Muon可获得最高达维度量级的加速；并通过CNN与7B规模LLM实验验证了谱集中噪声是Muon优势的关键条件。",
+        "keyTech": [
+          "矩阵结构建模：以算子范数刻画光滑性、核范数度量平稳性，使优化分析框架与神经网络参数的矩阵本质结构对齐，突破经典欧氏假设。",
+          "噪声协方差约束：用半正定矩阵界定随机梯度噪声协方差，引入谱集中度参数刻画噪声各向异性程度，为复杂度分离提供精细刻画工具。",
+          "匹配界证明技术：分别建立Muon、SGD及带动量SGD的匹配上下复杂度界，通过上下界吻合确保分离结果的紧性与严格性。",
+          "谱集中度测量：设计实验方法量化各网络层梯度噪声的谱集中程度，将理论参数与真实模型训练动态相连接。"
+        ],
+        "innovation": [
+          "复杂度严格分离：首次在矩阵结构优化框架下证明Muon相对SGD的严格复杂度分离，绕开了欧氏光滑假设下SGD已极小极大最优的根本障碍。",
+          "维度惩罚揭示：证明SGD与SGDM的欧氏更新在确定性项产生阶为√d的减速、随机项产生阶为√(d/κ)的减速，维度惩罚不可避免。",
+          "无维因子界：建立Muon不含显式维度因子的匹配复杂度上下界，从理论上解释矩阵符号更新消除维度依赖的内在机制。",
+          "理论实证闭环：将噪声谱集中度作为理论预测与实验验证的桥梁，实现'何时为何Muon更优'的可检验完整刻画。"
+        ],
+        "conclusion": [
+          "加速幅度量化：Muon相对SGD/SGDM的复杂度加速比从各向同性噪声下的常数级到谱集中噪声下的√d量级，加速幅度由噪声谱结构决定。",
+          "谱集中条件：LLM各层呈现强谱集中的梯度噪声，是Muon显著加速预训练的充分条件；谱集中度越高加速越明显。",
+          "CNN无优势：CNN各层噪声接近各向同性，实验证实此时Muon与SGD性能差距确实消失，验证了理论的预测边界。",
+          "规模可扩展性：在最高7B参数的LLM预训练及多种CNN上的大量实验确认了理论结论的实际有效性，为优化器选择提供指导原则。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "Prefix-LM：宽度自适应渐进推理",
+      "title": "Prefix-LM: Prefix-Invariant Transformers for Width-Adaptive Progressive Inference",
+      "authors": "Unknown",
+      "url": "https://arxiv.org/abs/2611.41819",
+      "arxivId": "2611.41819",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 7,
+          "relevance": 10,
+          "total": 32,
+          "reason": "提出前缀不变架构实现宽度自适应渐进推理，KV缓存共享与加速贴合主题，但仅1B规模验证",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 42
+      },
+      "summary": {
+        "abstract": "LLM自回归生成消耗大量资源，但token预测难度不一，单体式架构却对每个token分配相同计算量。渐进推理可通过早退（深度维度）或弹性网络（宽度维度）实现，但弹性网络的输出无法渐进细化。本文识别出缺失的关键属性——前缀不变性，即较小子模型的中间表示是较大模型表示的前缀，并据此提出Prefix-LM架构，通过强制块三角映射实现该性质，支持KV缓存共享与中间计算完全复用，在1B规模上验证了实用加速效果。",
+        "keyTech": [
+          "前缀不变机制：确保较小子模型的中间表示恰好是较大模型表示的前缀，使宽度维度上的表示可随计算预算增加逐步细化扩展，为渐进推理奠定基础性质。",
+          "块三角映射：通过强制块三角结构约束网络中的特征映射关系，从架构层面保证前缀不变性天然成立，使不同宽度子模型的计算结果相互兼容且无需额外对齐。",
+          "KV缓存共享：基于前缀不变性实现跨宽度子模型的KV缓存共享，小宽度子模型的中间计算结果可被更大子模型直接复用，显著降低渐进推理的重复计算开销。",
+          "宽度自适应：沿网络宽度维度按token预测难度动态选择计算预算，与沿深度方向的早退机制形成互补，实现更细粒度、更灵活的自适应计算分配。"
+        ],
+        "innovation": [
+          "属性识别创新：首次明确指出弹性网络无法实现渐进推理的根源在于缺失前缀不变性，为宽度维度的自适应计算提供了清晰的理论判据与设计目标。",
+          "架构设计创新：提出Prefix-LM，通过在Transformer中内生嵌入块三角映射，使单一模型同时包含嵌套的多宽度子模型，兼顾训练统一性与推理灵活性。",
+          "推理范式创新：突破传统弹性网络一次性输出的限制，建立宽度自适应渐进推理新范式，表示可按需逐步细化，支持资源随token难度动态伸缩。"
+        ],
+        "conclusion": [
+          "实用加速验证：在1B参数规模上的实验表明，Prefix-LM能够在真实场景下带来切实的推理加速，验证了宽度自适应渐进推理路线的工程可行性。",
+          "计算高效复用：前缀不变性使中间计算得以完全复用，不同宽度配置间不存在冗余开销，结合KV缓存共享进一步提升了整体推理效率。",
+          "基础价值确立：研究证明前缀不变性是构建自适应计算的有用基础，为未来在宽度维度开发更高效、更灵活的LLM推理系统开辟了新方向。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "先测后改：自我改进循环生成预算计算路由器",
+      "title": "Measure Then Revise: Budgeted Compute Routers From a Harness Self-Improvement Loop",
+      "authors": "Unknown",
+      "url": "https://arxiv.org/abs/2611.39968",
+      "arxivId": "2611.39968",
+      "direction": "rsi",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 7,
+          "rigor": 9,
+          "relevance": 9,
+          "total": 32,
+          "reason": "脚手架自我进化+预算感知修订，实验规模大且严谨",
+          "direction": "rsi"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 41.1
+      },
+      "summary": {
+        "abstract": "本文针对自动化harness自我改进中被忽视的泛化性、推理成本与评估噪声问题，基于75次完整循环、966个harness和超44.5万次基准对话展开系统研究。实验发现提示词指南与执行守卫对未见任务改进有限，而动态分配推理算力的Python计算路由器可跨五个提议模型泛化，但部分变体超出token预算。为此提出measure-then-revise方法，利用各推理级别的实测token消耗修订昂贵路由器而非丢弃，使预算违规显著下降、无效搜索减少，六个修订种子均取得正向保留集收益，且无需权重训练即可比肩统一中等算力基线。",
+        "keyTech": [
+          "自进化框架：围绕冻结语言模型自动修改其外围提示词与代码，通过75次完整搜索循环迭代生成966个harness变体，探索自动化改进路径",
+          "计算路由器：基于Python实现的动态推理算力分配机制，按任务需求调节推理token消耗，在五个不同提议模型上展现出稳定的跨模型泛化能力",
+          "先测后改机制：测量各推理级别的实际token消耗数据，据此定向修订超预算的昂贵路由器而非直接丢弃，在保留性能的同时满足预算约束"
+        ],
+        "innovation": [
+          "规模系统评估：在966个harness、44.5万余次基准对话的大规模实验上，系统检验自动harness改进在泛化性、推理成本与评估噪声三方面的局限",
+          "测量修订范式：提出measure-then-revise方法，利用实测token消耗数据指导路由器修订，将预算违规率显著降低并大幅减少无效搜索轮次",
+          "免训练优化：证明自动化harness进化无需任何权重训练，即可达到与统一中等推理算力基线相当的性能，为算力分配开辟新路径"
+        ],
+        "conclusion": [
+          "提示改进有限：提示词指南与执行守卫对未见任务仅带来微弱的百分点提升，表明简单提示层面的优化在泛化能力上存在明显局限",
+          "路由泛化有效：Python计算路由器可跨五个提议模型泛化，多数变体优于初始harness，但部分变体超出既定token预算限制",
+          "修订优于丢弃：六个修订种子全部取得正向保留集收益，平均提升幅度明显优于丢弃重采样策略，预算违规与无效搜索均显著下降"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "Clipstral：图像视频多语言文本嵌入模型",
+      "title": "Clipstral: Image, Video, and Multilingual Text Embedder",
+      "authors": "Unknown",
+      "url": "https://arxiv.org/abs/2611.40240",
+      "arxivId": "2611.40240",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 8,
+          "total": 32,
+          "reason": "多模态嵌入架构与大规模评测，开放实用",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 40.3
+      },
+      "summary": {
+        "abstract": "本文提出Clipstral，一个1.2B参数的开放权重双编码器，将图像、视频与多语言文本嵌入共享空间。视觉塔为支持原生分辨率与宽高比的视觉Transformer，并通过轻量级时空编码器扩展至视频模态；文本塔可嵌入任意长度的多语言文本。在覆盖37个图像视频基准、四种分辨率的统一零样本协议下，与13个最大4B参数的开放编码器对比，Clipstral是最强的图像与视频检索器，分类任务位列第二（仅次于参数量1.7-2倍的模型），精度在224-1036像素范围内保持稳定，推动精度-规模帕累托前沿。同时提出V*-classification基准，揭示高分辨率细节识别仍是开放问题。模型权重、推理代码与基准已开放发布。",
+        "keyTech": [
+          "原生分辨率：视觉塔采用视觉Transformer，支持以原生分辨率和宽高比处理图像，避免强制缩放导致的信息损失，在224至1036像素范围内均保持精度稳定。",
+          "时空联合编码：通过轻量级时空编码器将视觉能力扩展至视频模态，对全部帧的图像块标记进行联合注意力计算，以低开销实现高效的视频表征学习。",
+          "多语长文编码：文本塔支持对任意长度文本进行嵌入表示，覆盖多种语言，使模型在长标题检索与多语言检索任务上均取得领先表现。"
+        ],
+        "innovation": [
+          "统一双塔架构：构建1.2B参数的开放权重双编码器，将图像、视频与多语言文本统一嵌入共享空间，使紧凑单一模型同时擅长检索与零样本分类任务。",
+          "V*分类基准：提出V*-classification零样本基准，专门评估模型在原生高分辨率图像中识别微小细节的能力，填补细粒度视觉评测的空白。",
+          "全分辨率评测：在统一零样本协议下覆盖37个图像与视频基准、四种分辨率，与13个开放权重编码器进行系统公平对比，全面验证模型鲁棒性。"
+        ],
+        "conclusion": [
+          "检索性能领先：Clipstral是最强的图像与视频检索器，在长标题及多语言检索上领先，分类任务位列第二，仅次于参数量大1.7至2倍的模型。",
+          "分辨率鲁棒性：模型精度在224至1036像素的全部测试分辨率下保持稳定，推动图像与视频分类和检索任务的精度-规模帕累托前沿。",
+          "细节识别瓶颈：在V*-classification基准上所有受评模型在完整图像上的得分与随机水平相差均在10分以内，暴露细粒度细节识别仍是开放难题。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "训练一次迁移何处：对齐更佳未必探针迁移更佳",
+      "title": "Train Once, Transfer Where? Better Alignment Does Not Mean Better Probe Transfer",
+      "authors": "Unknown",
+      "url": "https://arxiv.org/abs/2611.41870",
+      "arxivId": "2611.41870",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 8,
+          "total": 31,
+          "reason": "跨模型安全探针迁移系统研究，零成本部署实用，实验覆盖全面",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 39
+      },
+      "summary": {
+        "abstract": "本文研究大语言模型线性探针的跨模型迁移问题：在一台模型上训练的只读探针能否借助无标签文本迁移到另一模型。作者在四个模型家族（Qwen、Gemma、Llama 3.1、OLMo 3）共六个模型、30个有向模型对上实验，发现通过600句SQuAD的Orthogonal Procrustes旋转映射，探针在输入属性任务上保留95%-99%的原生AUROC，且可折叠为单点积、零额外显存；但在行为性谄媚、间接注入和自适应规避上退化。两大发现：零超参数均值差探针迁移最佳；对齐度更高并不意味着迁移更好。多源平均可在无目标标签下弥合38%-46%差距，XSTest校准实现82%召回下仅4.8%误报。",
+        "keyTech": [
+          "正交旋转映射：使用600句SQuAD无标签文本，通过Orthogonal Procrustes旋转将探针从源模型激活空间映射至目标模型，无需目标标签即完成跨模型迁移",
+          "均值差探针：采用零超参数的difference-of-means均值偏移探针，在全部四项机制任务上迁移效果最佳，匹配或超越源模型交叉验证调参的L2逻辑回归",
+          "多源平均融合：对多个源模型迁移得到的探针进行平均，无需目标标签即可弥合38%-46%的剩余非天花板性能差距，提升迁移稳健性与实用性"
+        ],
+        "innovation": [
+          "探针免重训练：首次系统验证只读线性探针可跨四大家族六个模型迁移，探针可折叠为单点积实现零额外显存开销，大幅降低安全监控的部署成本",
+          "对齐迁移解耦：揭示更好对齐不等于更好迁移，白化旋转损害迁移，Ridge、Kernel Ridge和MLP虽在R²与余弦相似度上优于Scaled Procrustes，但迁移在2万样本内始终落后",
+          "无标签校准部署：提出held-out域内XSTest校准方案，在82%不安全召回率下仅产生4.8%误报率，为探针迁移的实际安全部署提供可行路径"
+        ],
+        "conclusion": [
+          "输入属性易迁移：hh-rlhf、XSTest、MATH-500等输入属性任务迁移后保留95%-99%的匹配原生超随机AUROC，表明此类表征在不同模型间高度共享",
+          "行为任务难迁移：行为性谄媚、4K间接注入及自适应规避任务上迁移明显退化，其中反偏置下降主要反映标签分歧而非表征空间失配",
+          "简单方法更优胜：零超参数均值差探针在所有机制任务上迁移最佳，复杂回归方法过拟合源空间几何结构，追求更高对齐度反而损害下游迁移性能"
+        ]
+      }
+    }
+  ]
+}
