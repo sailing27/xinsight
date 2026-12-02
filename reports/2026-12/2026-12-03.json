@@ -1,0 +1,417 @@
+{
+  "meta": {
+    "title": "序列长度可训练化，扩散差分激活量化",
+    "date": "2026/12/3",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本批论文共同指向大模型训练与推理\"更稳、更省、更可证\"的技术趋势。效率层面，共享值基状态压缩、序列长度可训练化与扩散Transformer差分激活量化，分别从循环状态、序列维度与误差机理切入，将压缩与量化从工程技巧升级为可堆叠、可解释的系统原语，且质量损失随模型规模增大而收窄。稳定性与理论层面，SeqSC将分数中心化提升至序列级，实现多种失配条件下的零崩溃离策略RL训练；PAC理论则首次为\"后训练能否创造能力\"划定可证明的可行性边界，推动领域由实证争论走向理论刻画。同时，扩散模型胜任评判者角色与Self-Context自主上下文管理，表明评判范式与智能体架构正被重构。整体启示在于：行业竞争焦点正从粗放扩展转向机理驱动的高效与可靠，理论边界刻画与系统级效率创新将成为下一阶段的核心竞争力。"
+  ],
+  "stats": [
+    {
+      "value": 5,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/3",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "OpenAI 发布 GPT-6.2 Cyber 网络安全专用模型",
+      "summary": "OpenAI 推出面向安全团队的 GPT-6.2 Cyber，将经 OpenAI API、Codex 及亚马逊 Bedrock 向符合条件的客户开放，并配套最高 2500 万美元 AWS 额度支持关键行业安全防御。",
+      "company": "OpenAI",
+      "source": "Lights Out / OpenAI 官方博客",
+      "url": "https://lightsoutinc.com/p/ai-news-amazon-ergo-gpt-6-2-cyber-claude-projects-2026-12-02/",
+      "pubDate": "2026-12-02T00:26:00+00:00"
+    },
+    {
+      "type": "news",
+      "title": "英伟达发布 Nemotron 4 旗舰开源模型，主攻 Coding 与 Agent",
+      "summary": "英伟达在 GTC 华盛顿大会更新旗舰开源模型 Nemotron 4，重点强化编程与智能体能力，并同步发布人形机器人与导航开放模型。",
+      "company": "英伟达",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/514331.html",
+      "pubDate": "2026-12-03T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "DeepSeek 同日发布 DeepSeek-V3.2 与 V3.2-Speciale 两个正式版模型",
+      "summary": "DeepSeek-V3.2 主打推理能力与输出长度平衡、面向日常问答与通用 Agent 场景；V3.2-Speciale 为长思考增强版，融合 DeepSeek-Math-V2 定理证明能力，网页端、App 与 API 已全量更新。",
+      "company": "DeepSeek",
+      "source": "界面新闻",
+      "url": "https://m.jiemian.com/article/13706422.html",
+      "pubDate": "2026-12-01T20:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "Fireworks AI 将 DeepSeek V4.1 Flash 极速推理端点转正式商用",
+      "summary": "Fireworks AI 宣布 DeepSeek V4.1 Flash 1017 Ultra-fast 结束预览全面开放，同权重下每秒流式输出超 1200 Token，速度近标准端点 5 倍，面向编程与语音智能体等低延迟场景。",
+      "company": "Fireworks AI",
+      "source": "Unite.AI",
+      "url": "https://unite.ai/zh-cn/fireworks-ai-takes-deepseek-v4-1-flash-1017-ultra-fast-out-of-preview",
+      "pubDate": "2026-12-02T00:00:00+00:00"
+    },
+    {
+      "type": "news",
+      "title": "智元完成数十亿元新一轮融资，估值超 600 亿元",
+      "summary": "智元机器人近期完成数十亿元新一轮融资，估值超 600 亿元，股东包括国家人工智能大基金及国泰海通等多家产业资本。",
+      "company": "智元",
+      "source": "界面新闻",
+      "url": "https://www.jiemian.com/article/15396506.html",
+      "pubDate": "2026-12-02T08:15:00+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "序列级分数中心化稳定大模型离策略强化学习",
+      "title": "Sequence-Level Score Centering Stabilizes Off-Policy LLM Reinforcement Learning",
+      "authors": "Ruixiang Zhang",
+      "url": "https://arxiv.org/abs/2612.02448",
+      "arxivId": "2612.02448",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 9,
+          "rigor": 9,
+          "relevance": 10,
+          "total": 36,
+          "reason": "序列级分数中心化解决引擎漂移，理论闭式且实验充分",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 46
+      },
+      "summary": {
+        "abstract": "本文针对LLM强化学习中rollout引擎与训练引擎数值差异导致策略梯度漂移的问题，提出序列级分数中心化方法SeqSC。现有token级分数中心化无法消除每个token对序列重要性比的偏移，SeqSC通过在每个token处减去其期望加权分数实现序列级漂移抵消，并利用均值为一的运行比上的可选停止机制使期望权重在任意前缀保持闭式解，从而对任意策略与采样器精确中心化。该方法应用于Seq-TIS、GSPO、TOPR三种序列级RL方法，在Qwen3 4B至30B模型上实现零崩溃训练，十五种失配设置下平均评估精度提升6.6至14.6分，并使MoE模型无路由重放训练的效率约提升一倍。",
+        "keyTech": [
+          "序列级中心化：针对序列级RL中每个token均会改变序列重要性比导致的残留漂移，在每个token位置减去其期望加权分数，精确抵消rollout与训练引擎差异带来的策略梯度漂移。",
+          "可选停止机制：以均值为一的运行重要性比上的可选停止替代事后边界截断，使期望权重在任意前缀处保持闭式解，保证中心化对任意策略与采样器精确成立。",
+          "免路由重放：利用单一有界重要性比加权整条回复的序列级设计，使MoE模型训练无需路由重放，SeqSC在此框架上进一步消除失配漂移，实现稳定高效的MoE后训练。"
+        ],
+        "innovation": [
+          "范式维度升级：首次将分数中心化从token级提升至序列级，指出token级SC遗漏了每个token对序列比本身的偏移，SeqSC以期望加权分数填补这一理论与方法空白。",
+          "闭式期望权重：用可选停止定理替代事后截断，使均值为一运行比的期望权重在任意前缀闭式可得，无需额外采样估计即可精确计算中心化项，对任意策略精确成立。",
+          "即插即用框架：SeqSC可无缝应用于Seq-TIS、GSPO与TOPR三种序列级RL方法，构成统一的失配鲁棒训练框架，且不引入任何额外的每步计算开销。"
+        ],
+        "conclusion": [
+          "零崩溃训练：在Qwen3 4B至30B模型上，面对量化、噪声和陈旧采样器等多种失配条件，SeqSC实现零训练崩溃，稳定性显著优于仅做token级中心化的基线方法。",
+          "精度显著提升：在十五种引擎失配设置中，SeqSC相比SC的平均评估精度分别提升14.6分（Seq-TIS）、12.7分（GSPO）与6.6分（TOPR），增益一致且显著。",
+          "训练效率倍增：在Qwen3-30B-A3B无路由重放设置下，SeqSC取得最高评估精度，达到SC同等性能所需训练步数约减少一半，且每步无额外成本，支持快速稳定的MoE后训练。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "扩散大模型作为评判者：准确性、延迟与偏见",
+      "title": "Diffusion Large Language Models as Judges: Accuracy, Latency and Biases",
+      "authors": "Mirko Casu, Sebastiano Battiato, Andrea Cavallaro",
+      "url": "https://arxiv.org/abs/2611.36705",
+      "arxivId": "2611.36705",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 8,
+          "total": 30,
+          "reason": "首评dLLM作评委并提出paradigm bias，评测严谨实用",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "EACL  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": true,
+        "notableAuthors": [],
+        "notableInstitutions": [
+          "CAS"
+        ],
+        "weightedScore": 45.1
+      },
+      "summary": {
+        "abstract": "本文首次系统评估扩散大语言模型（dLLM）作为评判模型的表现。LLM评判者常受位置、冗长等评估偏见影响，自回归模型顺序读取输入，而dLLM凭借双向注意力可并行读取全部内容，是理想的评判候选。作者提出范式偏见这一新概念，将Mercury-2、LLaDA-2.1-flash、DiffusionGemma三个扩散评判模型与三个能力匹配的自回归模型在九种评估偏见上进行对比。结果显示两范式的人类一致性统计等价，扩散模型在每对中至少同样精确与鲁棒，共享架构时速度快5-7倍；两种范式均存在自我偏好偏见。代码、评判结果与匿名标注已开源。",
+        "keyTech": [
+          "扩散评判模型：采用双向注意力机制的扩散大语言模型担任评判者，包括Mercury-2、LLaDA-2.1-flash和DiffusionGemma，与自回归评判模型进行系统对比。",
+          "九类偏见评测：系统评估位置偏见、冗长偏见等九种评估偏见，全面对比扩散与自回归两种范式评判模型在各类偏见上的表现差异。",
+          "配对能力对齐：将三个扩散评判模型与能力匹配的自回归模型两两配对比较，其中一对共享相同架构，实现严格受控的公平对比。"
+        ],
+        "innovation": [
+          "首创扩散评判：首次系统评估扩散大语言模型作为评判者在九种评估偏见下的表现，填补该研究方向空白，验证其担任评判者的可行性。",
+          "范式偏见概念：提出范式偏见新概念，即评判模型对来自自身范式（扩散或自回归）模型所生成回复表现出的偏好或贬抑倾向。",
+          "双向注意优势：扩散模型凭借双向注意力可并行读取全部输入，克服自回归模型顺序阅读的固有局限，天然更适合作为评判模型。"
+        ],
+        "conclusion": [
+          "精度统计等价：在人类判断一致性上两种范式统计等价，且每对比较中扩散评判模型至少与自回归评判模型同样精确和鲁棒。",
+          "五倍速度优势：在共享架构的配对中扩散评判模型运行速度快五至七倍，展现出显著的延迟优势，实现精度与效率兼得。",
+          "自我偏好偏差：六个评判模型中有两个给来自自身范式的回复打出更低分数，自我偏好偏见在扩散与自回归两种范式中均存在。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "基于共享值基与自适应残差压缩门控DeltaNet状态",
+      "title": "Compressing Gated DeltaNet States with a Shared Value Basis and an Adaptive Residual",
+      "authors": "Ivan Krivorotov, Egor Maximov, Aleksei Merkelov, Vasiliy Alekseev, Valentin Beliaev, Nikita Arsenin, Dmitry Bocharov, Aleksei Goncharov",
+      "url": "https://arxiv.org/abs/2612.02307",
+      "arxivId": "2612.02307",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 10,
+          "total": 32,
+          "reason": "循环状态压缩贴题，评测较实但覆盖有限",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": true,
+        "notableAuthors": [],
+        "notableInstitutions": [
+          "MIT"
+        ],
+        "weightedScore": 44
+      },
+      "summary": {
+        "abstract": "本文提出了一种压缩Gated DeltaNet循环状态矩阵的方法：在模型权重固定的条件下，校准跨层与请求共享的值基，并搭配在生成过程中自适应调整的低秩残差。每次写入最多引入一个新方向，模型在读取更新后的因子后，通过谱截断（Spectral）或单平面旋转（Plane）压缩残差。在Qwen3.5-2B上，批大小为8时持久循环存储减少11.4%；INT8打包系数后压缩率进一步提升。Spectral和Plane在RULER上仅比稠密基线低0.09和0.26分，在LongBench上差距在0.11分以内。在Qwen3.5-4B上Plane压缩循环状态后RULER仅低0.04分。批大小64时INT8 Plane在CUDA Graph重放下实现接近稠密模型的解码吞吐量。",
+        "keyTech": [
+          "共享值基校准：在模型权重固定的前提下，离线校准一个跨所有层和请求共享的值基，将循环状态投影到统一低维子空间，避免每个请求独立维护完整状态矩阵",
+          "自适应低秩残差：为共享基之外的残差信息配备低秩因子，并在生成过程中动态更新，补偿共享基无法覆盖的请求特定信息，保证表达能力",
+          "谱截断压缩：读取更新后因子，对残差矩阵执行谱截断（Spectral），保留主要奇异方向，丢弃能量较小的分量以控制秩的增长",
+          "平面旋转更新：作为谱截断的替代方案，通过单次平面旋转（Plane）完成残差压缩，计算开销更低且更利于硬件高效实现"
+        ],
+        "innovation": [
+          "混合分解架构：首创共享静态基与自适应残差相结合的混合状态分解方案，兼顾跨请求存储复用与单请求动态表达能力，突破全自适应分解的存储瓶颈",
+          "单向写入约束：设计每次写入最多引入一个新方向的更新机制，从源头限制状态复杂度增长，使压缩过程可预测、可增量执行",
+          "INT8系数打包：将分解后的系数以INT8量化存储并计入基与尺度开销，在批8场景实现相对稠密FP32状态的高倍压缩，同时维持近无损精度"
+        ],
+        "conclusion": [
+          "存储显著降低：在Qwen3.5-2B、批大小8下，共享方案比批1存储匹配的全自适应分解节省11.4%持久循环存储，且批64时INT8 Plane压缩率进一步提升",
+          "精度近乎无损：Spectral与Plane在4K提示预算下RULER分别仅低0.09和0.26分，LongBench差距0.11分内；Qwen3.5-4B上Plane的RULER仅低0.04分",
+          "高吞吐推理：批大小64时INT8 Plane在CUDA Graph重放下达到接近稠密模型的解码吞吐量，验证该方法在大批量服务场景的实际部署价值"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "序列长度压缩：大模型训练推理的可堆叠原语",
+      "title": "Shorter Sequences, Faster Models: Sequence Length Compression as a Stackable Primitive for LLM Training and Inference",
+      "authors": "Marc Neumann",
+      "url": "https://arxiv.org/abs/2612.02368",
+      "arxivId": "2612.02368",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 10,
+          "total": 33,
+          "reason": "序列压缩作为可堆叠原语，架构创新且训练推理兼得",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 43
+      },
+      "summary": {
+        "abstract": "本文针对decoder-only LLM效率优化中token数量不变导致FFN与逐token投影开销无法降低的问题，提出序列长度压缩这一可堆叠原语。仅需在嵌入层与未改动的transformer主干之间插入单个归一化-投影模块，即可预训练原生在压缩序列（含生成token）上运行的LLM；配套训练构造精确覆盖每个自回归解码状态一次，彻底消除训练-推理失配。在79M-537M受控实验中，质量随模型规模增大接近未压缩基线，压缩同时加速prefill、decode与训练，并与GQA乘性堆叠，全程无需新推理内核，吞吐实测可扩展至7B规模。",
+        "keyTech": [
+          "压缩模块设计：在嵌入层与未改动的transformer主干之间插入单个归一化-投影模块，将序列压缩后送入主干，实现模型对压缩序列的原生处理",
+          "状态精确覆盖：设计训练构造使每个自回归解码状态恰好被覆盖一次，从根本上消除训练与推理失配，保证压缩模型生成阶段行为与训练一致",
+          "极简超参配置：整个方法除压缩因子外不引入任何额外超参数，配置简洁，便于在不同模型规模与训练设置下直接迁移并稳定复现"
+        ],
+        "innovation": [
+          "长度可训练化：提出序列长度是模型可训练属性的新范式，突破仅优化每token注意力成本的局限，压缩同时缩短FFN与投影等网络所有部分",
+          "原生压缩生成：模型从预训练起即在压缩序列上原生运行，包括自回归生成的token，无需重构生成流程、独立解码器或事后压缩冻结模型",
+          "乘性堆叠原语：序列长度压缩与GQA等注意力效率方法正交，可乘性堆叠组合，作为通用效率原语放大现有优化技术的整体加速收益"
+        ],
+        "conclusion": [
+          "质量规模效应：在79M至537M参数的受控实验中，压缩模型质量差距随规模增大而缩小，537M参数时在相应压缩因子下接近未压缩基线水平",
+          "全链路同加速：序列压缩同时加速prefill、decode与训练三个阶段，与GQA堆叠产生乘性增益，1M上下文下prefill加速尤为显著",
+          "工程落地友好：方法无需任何新推理内核即可获得吞吐提升，实测加速可扩展至7B参数规模，具备直接的工程实用性与部署兼容性"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "自上下文：基于图的长程智能体上下文自管理",
+      "title": "Self-Context: Graph-Based Context Self-Management for Long-Horizon Agents",
+      "authors": "Ziheng Wang, Chengyi Yang, Renxu Bao, Zhishang Xiang, Chengsong Huang, Wenhao Li, Junnan Zhu, Delai Qiu, Yining Wang, Shengping Liu, Jinsong Su",
+      "url": "https://arxiv.org/abs/2612.01681",
+      "arxivId": "2612.01681",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 9,
+          "total": 32,
+          "reason": "图结构上下文自管理新颖实用，实验规模有限",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 42.4
+      },
+      "summary": {
+        "abstract": "本文针对长程智能体面临的上下文资源有限、上下文污染与信息相关性等核心挑战，提出Self-Context——一个基于图的即插即用框架，部署于LLM与其原生运行框架之间，使LLM能够自主接管上下文管理。该框架包含两大组件：图管理将探索尝试及其发现记录于可编辑的工作图中，实现结构化探索；历史管理通过折叠与展开机制，用摘要笔记替换交互历史并在需要时还原原始历史。在三个智能体任务上的大量实验表明，Self-Context通过保持关键发现对后续决策可用并维持探索连贯性，同时提升了任务性能与交互效率。",
+        "keyTech": [
+          "工作图管理：通过可编辑的工作图记录智能体的探索尝试及其发现，以结构化方式组织长程探索信息，支持后续决策时的检索与推理。",
+          "折叠展开机制：将交互历史折叠为摘要笔记以压缩上下文规模，需要时可展开还原原始历史，实现可逆的上下文压缩与细节保留。",
+          "即插即用架构：作为LLM与其原生运行框架之间的中间层，无需修改模型或任务流程即可灵活接入，便捷实现上下文自管理功能。"
+        ],
+        "innovation": [
+          "自主管理范式：突破现有方法仅被动保留交互历史的局限，让LLM主动接管上下文管理，自主决定信息的记录、压缩与恢复时机。",
+          "双组件协同：图管理负责结构化探索记录，历史管理负责关键交互细节的保留与恢复，二者协同兼顾信息可达性与上下文精简。",
+          "可逆压缩设计：区别于不可逆的上下文压缩方法，折叠后的摘要笔记可随时展开还原原始历史，兼顾噪声控制与关键信息不丢失。"
+        ],
+        "conclusion": [
+          "任务性能提升：在三个智能体任务上的大量实验表明，Self-Context能保持关键发现对后续决策可用，显著提升长程任务完成表现。",
+          "交互效率优化：通过维持探索连贯性并减少上下文噪声积累，智能体以更精简高效的上下文完成交互，整体交互效率明显改善。",
+          "主动管理必要：实验验证了无论上下文窗口多大都易受污染影响，主动的结构化上下文自管理是提升长程智能体能力的有效途径。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "后训练的PAC理论：可行性、复合与内化",
+      "title": "A PAC Theory of Post-Training: Feasibility, Compounding, and Internalization",
+      "authors": "Nam H. Le",
+      "url": "https://arxiv.org/abs/2612.02327",
+      "arxivId": "2612.02327",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 6,
+          "rigor": 9,
+          "relevance": 9,
+          "total": 33,
+          "reason": "后训练PAC理论，新颖严谨，实操处方偏间接",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 42
+      },
+      "summary": {
+        "abstract": "本文为大语言模型后训练（基于可验证奖励的强化学习与自我推理轨迹的迭代蒸馏）建立了缺失的PAC学习理论，回应'后训练是创造能力还是仅锐化基模型已有能力'的争论。作者将后训练建模为rollout学习者，其对任务的唯一访问是n个采样补全的群平均奖励，而群均值携带Θ(1/√n)的Hoeffding精度，这一事实统一组织了全部现象：可见性定理表明稀有度低于1/n的正确模式可在从未被采样的情况下被抹除；可行性前沿表明当n·c·p₀（c为推断预算，p₀为基策略单次成功率）越过常数时，目标从指数不可行翻转为廉价可学；并给出迭代蒸馏的复利条件与内化二分法。表格策略与小型transformer模拟精确复现理论，并揭示饱和陷阱：预算精度饱和后群相对优势消失，内化信号恰因推断循环成功而死亡。每条界均转化为可测量的训练处方。",
+        "keyTech": [
+          "PAC建模框架：将后训练形式化为rollout学习者，其对任务的唯一访问是n个采样补全的经验平均奖励，在此访问模型下定义目标的可PAC学习性。",
+          "Hoeffding精度界：群均值携带Θ(1/√n)的Hoeffding精度，这一单一统计事实统一组织了可见性、可行性前沿、蒸馏复利与内化二分法的全部现象。",
+          "可见性定理：界定任何rollout学习者可区分的内容范围，出现概率低于1/n的正确模式可能在从未被采样观测的情况下被彻底抹除。",
+          "可行性前沿：推断时计算预算c可放大可学信号，当n·c·p₀越过常数阈值时，目标恰好从指数级不可行翻转为廉价可学习。"
+        ],
+        "innovation": [
+          "首个PAC理论：为后训练是否真正创造能力的长期争论提供首个系统的学习理论刻画，将几乎纯实证的辩论提升至可证明的可行性分析层面。",
+          "内化二分法定理：证明将推断时计算编译进模型权重可证可行或不可行，其分界取决于直接策略类的表示次数，给出严格的能力内化二分刻画。",
+          "蒸馏复利条件：为基于自我推理轨迹的迭代蒸馏给出可复利条件，刻画多轮蒸馏何时能持续放大能力，并揭示饱和后信号消亡的隐藏陷阱。"
+        ],
+        "conclusion": [
+          "前沿定量吻合：表格策略与小型transformer上的模拟精确复现理论预测，定量再现可行性前沿位置，并同时验证内化二分法的可能与不可能两侧。",
+          "饱和陷阱现象：一旦预算精度饱和，群相对优势随之消失，内化所需的学习信号恰因推断循环成功而死亡，构成训练中的反直觉陷阱。",
+          "可测训练处方：每条理论界均转化为LLM训练的可测量处方，例如采样组大小n与推断预算c的组合须使n·c·p₀超过常数阈值方可学习稀有正确模式。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "Diff4Diff：扩散变换器差分激活量化",
+      "title": "Diff4Diff: Differential Activation Quantization for Diffusion Transformers",
+      "authors": "Philippe Bich, Chiara Boretti, Hyun-Min Chang, Lukas Cavigelli, Lorenz K Muller",
+      "url": "https://arxiv.org/abs/2611.36272",
+      "arxivId": "2611.36272",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 9,
+          "rigor": 8,
+          "relevance": 8,
+          "total": 33,
+          "reason": "针对CFG的DiT激活量化变换，免训练低开销，推理加速实用性强",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 41
+      },
+      "summary": {
+        "abstract": "本文针对扩散Transformer低比特激活量化导致生成质量退化的问题，指出根源在于分类器自由引导（CFG）会放大条件与无条件分支间的量化误差。为此提出Diff4Diff（D4D），一种量化器无关的激活变换方法，将成对分支激活映射为均值与差分分量，量化后再重建分支；采用固定2x2变换，无需训练、校准数据或统计量估计，全精度下数学等价。在图像、视频与3D扩散模型上结合W4A4量化器分别将LPIPS降低最高11.3%、29.6%与52.8%，端到端延迟开销低于0.3%。",
+        "keyTech": [
+          "差分激活变换：D4D将成对的条件与无条件分支激活映射为均值与差分分量，量化器对分量进行量化后再重建原始分支，精确算术下不改变全精度投影输出结果。",
+          "CFG误差定位：识别出现有量化器独立处理条件与无条件分支，而分类器自由引导会放大两者差异，量化误差在分支相减前进入两路并被引导尺度显著放大。",
+          "固定矩阵实现：采用固定的2x2变换及其逆变换，无需训练、校准数据或统计量估计，计算开销极小，兼容多种权重与激活量化器且无需高精度校正路径。"
+        ],
+        "innovation": [
+          "误差机理揭示：首次将低比特激活量化的质量退化归因于CFG分支差异被引导尺度放大这一机制，为扩散Transformer量化提供了新的分析与优化视角。",
+          "量化器无关框架：D4D是围绕线性投影施加的通用激活变换，可与现有各类W4A4量化器即插即用组合，无需高精度校正路径即可提升生成保真度。",
+          "免训练低开销：变换为固定2x2矩阵，无需训练、校准或统计估计，配合融合内核几乎不增加推理延迟，可直接集成到现有扩散模型推理管线中。"
+        ],
+        "conclusion": [
+          "图像保真提升：在图像扩散Transformer上，D4D结合现有W4A4量化器使LPIPS相对全精度输出降低最高达11.3%，显著改善生成质量。",
+          "跨模态增益显著：视频扩散模型中LPIPS降低最高29.6%，3D渲染表面法线降低最高52.8%，在图像、视频、3D三类任务上均验证有效。",
+          "部署开销极低：融合内核在W4A4图像与视频管线中引入的端到端延迟开销低于0.3%，证明方法兼具显著精度收益与实用部署价值。"
+        ]
+      }
+    }
+  ]
+}
