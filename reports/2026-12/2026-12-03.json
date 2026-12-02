@@ -54,15 +54,6 @@
     },
     {
       "type": "news",
-      "title": "DeepSeek 同日发布 DeepSeek-V3.2 与 V3.2-Speciale 两个正式版模型",
-      "summary": "DeepSeek-V3.2 主打推理能力与输出长度平衡、面向日常问答与通用 Agent 场景；V3.2-Speciale 为长思考增强版，融合 DeepSeek-Math-V2 定理证明能力，网页端、App 与 API 已全量更新。",
-      "company": "DeepSeek",
-      "source": "界面新闻",
-      "url": "https://m.jiemian.com/article/13706422.html",
-      "pubDate": "2026-12-01T20:00:00+08:00"
-    },
-    {
-      "type": "news",
       "title": "Fireworks AI 将 DeepSeek V4.1 Flash 极速推理端点转正式商用",
       "summary": "Fireworks AI 宣布 DeepSeek V4.1 Flash 1017 Ultra-fast 结束预览全面开放，同权重下每秒流式输出超 1200 Token，速度近标准端点 5 倍，面向编程与语音智能体等低延迟场景。",
       "company": "Fireworks AI",
