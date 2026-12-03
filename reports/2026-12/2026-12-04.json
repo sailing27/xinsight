@@ -1,0 +1,190 @@
+{
+  "meta": {
+    "title": "被禁的是那个句式，单纯用",
+    "date": "2026/12/4",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "核心主题是：大模型正从纯函数式前向，转向可编辑、可审计、可组合的状态化计算。两篇工作共同把“隐藏状态/副作用”提升为一等语义：Unwrite用并行影子状态在单次前向内维护跳过目标记录的副本，既免去重放法重处理后续token的成本，又补上差值法遗漏记录后续影响的缺陷，使线性注意力记忆删除匹敌完整回放；数据流研究则以异质带式范畴统一广播、参数加载、反向传播存值与随机性，证明简单函数无法刻画现代深度学习。其共同方向是以增量并行避免昂贵重算、以范畴化结构统一异质数据流并支撑可验证正确性。启示是，推理服务、模型编辑、合规遗忘与训练系统应共享同一状态语义，在效率、可删除性与行为可证明性间形成闭环，而非依赖事后工程补丁。"
+  ],
+  "stats": [
+    {
+      "value": 6,
+      "label": "工业界动态"
+    },
+    {
+      "value": 2,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/4",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "火山方舟上线智谱 GLM-5.4 API，豆包首发接入",
+      "summary": "12月2日火山方舟正式上线 GLM-5.4 API——智谱首款采用 Loop Transformer 架构的旗舰模型，新增视觉理解能力并全面提升泛 Coding 性能，将编程拓展到视频制作、游戏开发、3D 建模与机械设计领域，豆包已首发接入。",
+      "company": "智谱",
+      "source": "21财经",
+      "url": "https://m.21jingji.com/article/20261203/herald/901b9d66f91702c71996bb3bd7c9c449.html",
+      "pubDate": "2026-12-03T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "生数科技发布 Motubrain 2.0 世界模型，六项机器人操作基准五项第一",
+      "summary": "生数科技12月2日发布面向物理世界感知与行动的 Motubrain 2.0，在任务泛化、少样本学习和执行准确性上明显提升，六项代表性机器人操作基准评测中取得五项第一。",
+      "company": "生数科技",
+      "source": "36氪",
+      "url": "https://www.36kr.com/p/4094565465867010",
+      "pubDate": "2026-12-04T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "上海创智学院：一群学生从零训出千亿级开源基座模型",
+      "summary": "上海创智学院学生团队从零预训练出 300B 量级开源基座模型，跻身同规模第一梯队，展示了学术机构在大模型预训练上的工程能力。",
+      "company": "",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/514531.html",
+      "pubDate": "2026-12-04T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "港股大模型概念走高：智谱与联通数智达成战略合作，MiniMax 涨逾15%",
+      "summary": "12月3日港股大模型概念短线走高，MINIMAX-W 涨逾15%、智谱涨逾5%；消息面上智谱与联通数据智能签署战略合作协议，围绕算力底座与大模型协同融通开展深度合作。",
+      "company": "智谱",
+      "source": "21财经",
+      "url": "https://m.21jingji.com/article/20261203/herald/901b9d66f91702c71996bb3bd7c9c449.html",
+      "pubDate": "2026-12-03T15:28:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "英伟达 GTC 华盛顿：开放模型正推动软件开发方式的根本转变",
+      "summary": "英伟达开放模型与软件副总裁 Kari Briski 在 GTC 华盛顿特区站表示，软件开发正经历根本转变——开发者从编写逻辑指令转向基于开放模型构建，英伟达持续加码开放模型生态。",
+      "company": "英伟达",
+      "source": "NVIDIA 官方博客",
+      "url": "https://blogs.nvidia.com/blog/gtc-washington-dc-kari-briski-open-models/",
+      "pubDate": "2026-12-01T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "英伟达发布人形机器人与导航开放模型及安全认证机器人芯片",
+      "summary": "英伟达物理 AI 仿真副总裁 Rev Lebaredian 在 GTC 华盛顿宣布新的人形机器人与导航开放模型、通过安全认证的机器人芯片及研究用人形机器人平台，押注物理 AI 成为下一波技术浪潮。",
+      "company": "英伟达",
+      "source": "NVIDIA 官方博客",
+      "url": "https://blogs.nvidia.com/blog/gtc-washington-dc-rev-lebaredian/",
+      "pubDate": "2026-12-02T09:19:00+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 2 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "Unwrite：免重放删除线性注意力记忆记录",
+      "title": "Unwrite: Deleting Records from Linear Attention Memory without Replay",
+      "authors": "Yihao Qiao, Sihao Hu",
+      "url": "https://arxiv.org/abs/2612.04321",
+      "arxivId": "2612.04321",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 7,
+          "relevance": 9,
+          "total": 31,
+          "reason": "线性注意力记忆删除方法新颖，低秩差分设计巧妙，实验验证充分",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 40
+      },
+      "summary": {
+        "abstract": "本文针对线性注意力模型无法像Softmax注意力那样直接丢弃token键值对的问题，提出Unwrite方法实现无需回放的记录删除。现有方案存在两大局限：回放法需重新处理记录之后的全部内容，而廉价的差值法遗漏了记录对后续token的影响。Unwrite在模型读取文本时同步维护一个跳过目标记录的副本状态，以低秩形式存储两状态差异。该副本在同一前向传播中读取所有后续token，从而捕捉记录对其的影响。该方法既不需要原始文本也不需要检查点，单次删除仅需一次加法，在纯循环模型上满秩时严格等价于回放。实验表明Unwrite在三个线性注意力模型上与回放效果相当，在混合模型上比注意力掩码移除更多记录影响，删除仅需约1.4毫秒，显著快于Gated DeltaNet 1.3B上的检查点回放。",
+        "keyTech": [
+          "并行影子状态：在模型读取文本时同步维护一个跳过目标记录的副本状态，使其在同一前向传播中读取全部后续token，从而捕捉记录对后续内容的影响。",
+          "低秩差分存储：将影子状态与主状态之间的差异以低秩形式保存，无需原始文本或检查点，单次删除仅需一次加法即可完成状态修正。",
+          "免回放式删除：额外计算全部前移至读取阶段完成，删除时无需重新处理记录之后的任何内容，也无需依赖读取时保存的原始差值。"
+        ],
+        "innovation": [
+          "双重局限突破：首次同时解决回放法需重新处理记录后全部内容、以及廉价差值法遗漏记录对后续token影响的两大类现有方案缺陷。",
+          "满秩等价回放：在纯循环模型上，满秩版本的单次加法删除在数学上严格等价于完整回放，保证了删除操作的精确性与可靠性。",
+          "读时预处理范式：将删除所需计算前移至文本读取阶段，把删除操作本身简化为一次加法，实现毫秒级的即时记录删除能力。"
+        ],
+        "conclusion": [
+          "删除质量匹敌回放：在三个线性注意力模型上，Unwrite删除记录后的模型回答与完整回放结果一致，充分验证了方法的有效性。",
+          "优于注意力掩码：在混合架构模型上，Unwrite能比注意力掩码方法移除更多记录的残留影响，实现更加彻底的删除效果。",
+          "毫秒级删除效率：单次删除仅耗时约1.4毫秒，在Gated DeltaNet 1.3B模型上大幅快于检查点回放，具备很强的实用价值。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "抓取、丢弃、粘合：深度学习数据流形式化",
+      "title": "Grab, Drop, Glue: Formalizing Deep Learning&#39;s Data Flows",
+      "authors": "Unknown",
+      "url": "https://arxiv.org/abs/2612.04311",
+      "arxivId": "2612.04311",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 3,
+          "rigor": 8,
+          "relevance": 5,
+          "total": 23,
+          "reason": "用范畴论形式化DL数据流与反向传播，理论新颖严谨，但偏数学基础，缺乏大模型实证与实用价值",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 28
+      },
+      "summary": {
+        "abstract": "本文指出深度学习模型虽实现数学函数，但表现出广播扩展、参数加载、反向传播存值及随机性等常规数学中不存在的行为，并包含值复用、U-Net式LIFO带等非常规数据转移动态。为此，作者提出异质带式范畴（heterogeneous taped category），以模块化方式统一形式化这些异质数据流，为构建数学上可处理、可优化的深度学习模型理论奠定基础。",
+        "keyTech": [
+          "异质带式范畴：提出异质taped category作为核心数学结构，统一形式化模块组合、参数加载、值保存等多种异质数据流动态行为。",
+          "后进先出带：将U-Net等架构中的跳跃连接抽象为LIFO带结构，形式化刻画值先进后出的存储复用与非常规数据转移机制。",
+          "随机过程建模：将含随机性的深度学习组件描述为马尔可夫过程，纳入统一范畴框架，实现随机与确定性运算的一致化表达。"
+        ],
+        "innovation": [
+          "异质行为统一：首次将广播、参数加载、反向传播存值与随机性等异质行为纳入单一范畴框架，突破传统纯函数视角的表达局限。",
+          "模块组合语义：将深度学习组件建模为模块，其组合可一次性捕获全部数据动态，为理解和优化反向传播过程提供新理论视角。",
+          "抓丢粘式操作：通过Grab、Drop、Glue等基本操作形式化模型中值的复用与转移，刻画深度学习特有的打包式异构数据流模式。"
+        ],
+        "conclusion": [
+          "函数视角失效：深度学习模型的行为方式在数学其他领域无对应物，简单函数无法刻画广播与随机性，需引入更丰富的数学工具。",
+          "形式化可处理：异质带式范畴能有效捕获深度学习组件打包、异构、模块化的本质特性，使模型在数学上更具可处理性。",
+          "优化理论奠基：该框架为形式化捕获与优化反向传播等关键过程提供理论基础，推动深度学习走向严格的数学化理论体系。"
+        ]
+      }
+    }
+  ]
+}
