@@ -1,0 +1,454 @@
+{
+  "meta": {
+    "title": "并非每个词元都值得Softmax：逐词核路由来了",
+    "date": "2026/12/5",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "七篇论文共同指向大模型从“固定流程、结果导向”转向“按需调度、证据闭环”。效率侧，按需审查仅在智能体漂移时调用强模型，Ark按token在指数/线性核间路由，PMM把重要性判断推迟到读取阶段，HEADSTART用验证器先验重叠起草与验证，系统性消除空转、等待与全量审查成本。可靠性侧，ViDeR区分同答案背后的视觉证据依赖，PunctumOmni与PMM将时序证据纳入训练评估，漂移评分从外部视角量化偏离，使“答对”不再等于“推理可靠”。生成侧，FLUNG给出可扩展的从零流匹配配方，验证并行解码的质量优势。核心启示：竞争力不在单纯堆参数，而在把强模型、精确缓存与显式证据精准投放到高风险token和关键时刻，以数量级更低成本换取可验证、可复现的智能体与多模态能力。"
+  ],
+  "stats": [
+    {
+      "value": 9,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/5",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "MiniMax 发布旗舰模型 M4：2.74 万亿参数原生多模态 MoE，支持百万 Token 上下文",
+      "summary": "MiniMax 于 12 月 3 日晚发布旗舰模型 MiniMax M4，总参数 2.74 万亿、单 Token 激活 660 亿，针对非英伟达硬件优化，API 已开放，输入 0.80 美元/百万 Token、输出 3.10 美元/百万 Token。",
+      "company": "MiniMax",
+      "source": "财新网",
+      "url": "https://www.caixin.com/2026-12-04/102511890.html",
+      "pubDate": "2026-12-04T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "DeepSeek 开源华为昇腾平台生产级推理代码",
+      "summary": "DeepSeek 开源了面向华为昇腾平台的生产级推理代码，推动国产算力栈上的大模型部署生态进一步成熟。",
+      "company": "DeepSeek",
+      "source": "财新网",
+      "url": "https://www.caixin.com/2026-12-04/102511890.html",
+      "pubDate": "2026-12-04T20:50:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "谷歌发布 MedGemma 2 开源医疗模型：基于 Gemma 4，原生支持工具调用",
+      "summary": "谷歌宣布面向医疗 AI 开发者的开源模型 MedGemma 2 正式可用，26B MoE 与 E4B 两个版本分别面向服务器与端侧，可生成 SQL、FHIR 查询和 Python 代码，支撑临床智能体工作流。",
+      "company": "谷歌",
+      "source": "Google Research 官方博客",
+      "url": "https://new.nat6.net/news/2026-12/",
+      "pubDate": "2026-12-04T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "英伟达 Gilad Shainer：网络把成排服务器连成“一台计算机”",
+      "summary": "在 GTC 华盛顿专场，英伟达网络高级副总裁 Gilad Shainer 表示，从 GPU、DPU 到交换机，整个超级智能工厂应被视为单一计算单元，网络是其中的关键粘合剂。",
+      "company": "英伟达",
+      "source": "NVIDIA 官方博客",
+      "url": "https://blogs.nvidia.com/blog/gtc-washington-dc-gilad-shainer/",
+      "pubDate": "2026-12-03T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "英伟达提出“可调光”数据中心：与电网协同弹性调度算力",
+      "summary": "英伟达在 GTC 华盛顿介绍了新一代可与电网协同的数据中心理念：电网紧张时降低负荷、宽裕时提升算力，从“开关式”用电转向“调光式”用电。",
+      "company": "英伟达",
+      "source": "NVIDIA 官方博客",
+      "url": "https://blogs.nvidia.com/blog/grid-data-centers/",
+      "pubDate": "2026-12-03T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS 推出 Quick 与 Kiro 用量监控数据集，跟踪组织内 AI 代理采用情况",
+      "summary": "AWS 发布原生用量数据集，记录组织内谁在使用 Quick 和 Kiro、用量多少及代理工时去向，支持自然语言查询与权限控制，方便企业衡量 AI 工具的采纳度。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/monitor-aws-quick-and-kiro-usage-and-adoption-across-your-organization/",
+      "pubDate": "2026-12-04T23:47:36+08:00"
+    },
+    {
+      "type": "news",
+      "title": "豆包推出“工作 AI 同事”：进通讯录、走审批，全组共用一个 AI 同事",
+      "summary": "字节跳动豆包推出面向团队的工作 AI 同事形态，可进入企业通讯录、走审批流程，以团队共用方式提供 AI 协作能力。",
+      "company": "字节跳动",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/514978.html",
+      "pubDate": "2026-12-04T14:30:35+08:00"
+    },
+    {
+      "type": "news",
+      "title": "面壁智能周树峰：密度定律推动智能从云端走向端侧",
+      "summary": "在 2026 企业家博鳌论坛上，面壁智能周树峰阐述了“密度定律”观点：模型能力密度持续提升，将推动智能从云端走向端侧设备。",
+      "company": "面壁智能",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/514935.html",
+      "pubDate": "2026-12-04T14:24:02+08:00"
+    },
+    {
+      "type": "news",
+      "title": "开源中国完成 D 轮融资，筑牢开发者基础设施底座",
+      "summary": "国内头部科技创新基础设施服务商开源中国宣布完成 D 轮融资，将继续投入开发者生态与基础设施服务。",
+      "company": "开源中国",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/514932.html",
+      "pubDate": "2026-12-05T08:00:00+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "漂移监控：廉价智能体漂移时才调用更强模型",
+      "title": "Drift Monitor: Calling a Smarter Model Only When a Cheaper Agent Drifts",
+      "authors": "William Bird",
+      "url": "https://arxiv.org/abs/2612.06122",
+      "arxivId": "2612.06122",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 9,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 34,
+          "reason": "漂移监控门控强模型，省调用且实验扎实",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 43
+      },
+      "summary": {
+        "abstract": "本文提出Drift Monitor，一种低成本智能体漂移监控系统。廉价语言模型智能体能力强但易偏离用户请求，逐步审查成本过高。作者微调3.35B开源模型tiny-aya-global，从外部读取会话并输出漂移评分（0-100），超过阈值时调用强顾问模型。训练数据包含16种漂移模式及其在轨孪生（90,365行）。在770个留出会话上AUROC从0.552升至0.960，误报率从100%降至5.4%。在线实验中任务通过率从84%升至99%，未授权文件从每会话2.48个降为0，顾问调用量仅为逐轮审查的29%（漂移会话）和2%（干净会话）。",
+        "keyTech": [
+          "漂移评分模型：微调3.35B开源模型tiny-aya-global，从外部视角读取智能体完整会话，输出单个数字表示工作偏离用户请求的程度",
+          "概率化评分：利用模型输出的数字概率分布计算0-100连续漂移分数，超过预设阈值即触发更强的顾问模型介入纠偏",
+          "孪生对比训练：将16种漂移模式与几乎相同的在轨样本配对，仅用户授权内容不同，并按六种可见性级别渲染，共90,365行训练数据",
+          "真实会话融合：训练数据混入1,902条录制的真实智能体会话，使模型同时学习合成漂移模式与真实场景中的漂移表现",
+          "门控顾问机制：监控器作为前置门控，仅在检测到漂移时调用强模型审查，避免逐步审查带来的高昂推理成本"
+        ],
+        "innovation": [
+          "按需审查范式：颠覆逐步审查模式，让便宜智能体自主运行，仅漂移时调用强模型，实现监控成本与智能体成本的数量级解耦",
+          "授权边界学习：通过仅授权内容不同的孪生样本对比，教会模型区分任务本身的困难与用户未授权的行为漂移，直击漂移本质",
+          "外部旁观视角：监控模型独立于智能体从外部读取会话记录，无需修改智能体本身，可即插即用适配任意智能体框架",
+          "可见性分级设计：六种可见性级别渲染训练数据，使监控器对信息不完整场景具备鲁棒性，贴近真实部署中的观测条件",
+          "误报大幅压制：相比前沿大模型直接审查，同等召回率下误报低5-6倍，使门控机制在实际部署中真正可用"
+        ],
+        "conclusion": [
+          "检测性能飞跃：770个留出真实会话上AUROC从0.552提升至0.960，干净步骤的误报率从100%大幅降至5.4%，显著优于通用大模型",
+          "实战效果显著：256个会话在线测试中，未授权文件从每会话2.48个降至0，任务检查通过率从84%升至99%，覆盖6个未见任务",
+          "调用成本极低：漂移会话仅消耗逐轮审查29%的顾问调用量，干净会话仅2%，在保持质量的同时大幅降低强模型使用成本",
+          "失败模式清晰：删除操作难以恢复、智能体拒绝纠正建议、请求文件内部的漂移三类场景仍是监控系统的明显短板，需未来改进"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "并非每个词元都值得Softmax",
+      "title": "Not Every Token Deserves Softmax",
+      "authors": "Aviv Bick, Arshia Afzal, Roger Waleffe, Aakash Lahoti, Mostofa Patwary, Mohammad Shoeybi, Bryan Catanzaro, Eric P. Xing, Albert Gu",
+      "url": "https://arxiv.org/abs/2612.06276",
+      "arxivId": "2612.06276",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 7,
+          "relevance": 10,
+          "total": 32,
+          "reason": "逐token路由注意力核，大幅省KV缓存，架构创新性强",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 42
+      },
+      "summary": {
+        "abstract": "论文提出Attention Routing Kernels（Ark），针对softmax注意力需缓存所有token、内存随长度线性增长，而线性注意力可压缩为固定循环状态但召回有限的问题，让模型为每个token在每一层和每个KV组单独选择指数核或线性核。需要精确召回的token进入KV缓存，其余token折叠进固定大小循环状态，所有查询同时读取两种记忆，从而在质量接近Transformer与层间混合模型的同时大幅降低显存并加速长上下文解码。",
+        "keyTech": [
+          "逐词核路由：学习路由器在每个层与KV组为每个token单独选择指数核或线性核，决定其进入KV缓存还是被压缩进循环状态，实现输入自适应的计算与记忆分配。",
+          "双记忆并行：被路由到指数核的token保留为键值条目，其余token折叠进固定大小循环状态；每个查询同时读取两种记忆，兼顾精确召回与高效压缩。",
+          "混合成本拆分：训练结合线性时间循环扫描与仅对保留键的成对注意力；推理携带固定循环状态加保留缓存条目，成本由路由比例直接控制。"
+        ],
+        "innovation": [
+          "内核不再固定：突破softmax与线性注意力各自固定核的权衡，让核选择随token、层和KV组变化，按需求分配精确缓存或压缩状态。",
+          "稀疏精确召回：只让需要指数核的少数token占据KV缓存，其余进入循环状态，在保留高召回能力的同时显著降低显存占用，避免全量线性化损失。",
+          "统一查询读取：每查询融合KV缓存与循环状态两路信息，使混合注意力不再是层间交错，而是token级路由后的互补读取。"
+        ],
+        "conclusion": [
+          "性能保持竞争：在400M至2B参数规模上，Ark与Transformer及softmax/线性注意力交错混合模型相当，未因动态路由牺牲明显质量。",
+          "显存大幅下降：相对Transformer约节省90%显存，相对层间混合模型节省25%至53%，较小记忆直接利好长上下文解码。",
+          "长文解码加速：在64K长度下，2B模型相对GLA混合与FlashAttention-4均报告更快解码；提供摘要中倍数为占位公式，需以原文与代码为准。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "程序化多模态记忆：学习用代码读长视频",
+      "title": "Programmatic Multimodal Memory: Learning to Read Long Videos with Code",
+      "authors": "Xuanming Shang, Yuhang Han, Yan Shu, Dingning Liu, Li Ding, Tao Qiang, Zhiqi Shao, Zequn Yang, Yanfeng Wang",
+      "url": "https://arxiv.org/abs/2611.41408",
+      "arxivId": "2611.41408",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 32,
+          "reason": "读取时决策的程序化记忆设计新颖，SFT+RL训练Agent，评测充分",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 42
+      },
+      "summary": {
+        "abstract": "针对小时乃至天级长视频问答需在海量内容中定位数秒证据的难题，本文提出程序化多模态记忆（PMM），将信息重要性决策从写入时推迟到读取时：一次性写入带时间戳字幕与转录的多尺度时间记忆并与原始视频对齐，由Root模型在持久Python REPL中通过多轮代码执行完成跨天过滤、子模型批量查询与按需帧检查，并采用基于证据的监督微调与结果奖励强化学习训练Qwen3.5-9B作为Root，最终在五大基准上超越所有开源基线及GPT-5、Gemini 2.5 Pro。",
+        "keyTech": [
+          "多尺度记忆：一次性写入带时间戳字幕与转录的多尺度时间记忆，不做压缩整合，并与原始视频保持对齐，完整保留细节供读取阶段按需查询。",
+          "程序化读取：Root模型在持久Python REPL中以代码多轮读取记忆，程序可跨天过滤记录、批量查询冻结子模型并按需检查原始视频帧。",
+          "分阶段训练：采用基于证据的监督微调与结果奖励强化学习训练Qwen3.5-9B作为Root模型，使其学会协调代码搜索与视频帧检查能力。"
+        ],
+        "innovation": [
+          "读取时决策：将信息重要性判断从写入阶段推迟到读取阶段，避免预压缩整合造成的细节丢失，由Root模型根据具体问题动态决定检索策略。",
+          "代码即检索：以可执行程序替代单轮检索，多轮代码交互实现跨天记录过滤、子模型批量查询与按需帧检查，克服单轮检索遗漏证据的缺陷。",
+          "训练新范式：结合基于证据的监督微调与结果奖励强化学习，使9B开源小模型掌握在REPL环境中协同代码搜索与帧检查的智能体能力。"
+        ],
+        "conclusion": [
+          "训练增益显著：PMM-9B经训练后较其零样本版本提升12.1分，在全部五个个人记忆与长视频基准上超越所有开源模型与智能体基线方法。",
+          "超越闭源模型：平均表现超过GPT-5和Gemini 2.5 Pro等顶级闭源模型，在为期一周的EgoLifeQA基准上领先优势接近20分。",
+          "效率精度兼优：使用更多输入token的开源基线准确率全部更低，而使用更少token的基线得分至少低16.6分，实现效率与精度的双重优势。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "从零开始训练你的语言流模型",
+      "title": "Towards Training Your Language Flow Model from Scratch",
+      "authors": "Adnen Abdessaied, Ravichandra Addanki, Axel Sauer, Dustin Podell, Robin Rombach",
+      "url": "https://arxiv.org/abs/2612.06003",
+      "arxivId": "2612.06003",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 32,
+          "reason": "流匹配语言建模新范式，控制实验严谨，推理仍待验证",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 41.1
+      },
+      "summary": {
+        "abstract": "本文提出了一套可扩展的从零训练语言流模型的配方，针对语言的离散本质设计，并以token从带噪嵌入中可解码的临界噪声水平分析为指导。基于该配方，作者仅使用开源数据在约1T文本token上训练了采用变分流匹配的FLUNG 8B模型。在1B规模的受控对比实验中，使用完全相同的数据、分词器和训练预算，流模型在并行解码下保持质量的能力远优于离散扩散模型。8B模型在数学推理、代码生成和指令遵循任务上可与开源离散扩散基线竞争，同时在激进并行解码下保持质量，经蒸馏后可实现最高13倍的推理加速。本工作旨在将语言流模型超越概念验证阶段，证明其是通用语言建模的可行选择。",
+        "keyTech": [
+          "变分流匹配：在连续嵌入空间上采用变分流匹配目标训练语言模型，针对语言的离散特性进行专门设计，仅使用开源数据在约1T文本token上从零训练出FLUNG 8B模型。",
+          "噪声水平分析：通过分析token从带噪嵌入中变得可解码的临界噪声水平，为流匹配的噪声调度设计提供理论指导，使训练过程更贴合语言的离散本质特征。",
+          "并行解码技术：流模型天然支持并行解码生成，在激进并行解码设置下仍能保持良好的生成质量，显著优于离散扩散模型，大幅提升推理效率。",
+          "模型蒸馏加速：将完整的8B模型蒸馏为高效学生模型，在尽量保持生成质量的前提下，实现相比完整模型最高13倍的推理速度提升。"
+        ],
+        "innovation": [
+          "从零训练配方：提出首个可扩展的从零训练语言流模型完整配方，将语言流模型从概念验证阶段推进到实际可用阶段，证明其作为通用语言建模方案的可行性。",
+          "可解码性指导：创新性地以token可解码的临界噪声水平作为分析工具，将流模型的噪声调度与语言离散本质相对齐，为训练设计提供原则性依据。",
+          "受控公平对比：在1B规模下使用完全相同的数据、分词器和训练预算对比流模型与离散扩散模型，严谨验证流模型在并行解码下的质量保持优势。"
+        ],
+        "conclusion": [
+          "并行解码优势：在受控对比实验中，流模型在并行解码时保持生成质量的能力远超离散扩散模型，展现出更适合高效并行文本生成的架构特性。",
+          "性能竞争力：FLUNG 8B在数学推理、代码生成和指令遵循任务上可与开源离散扩散基线相竞争，同时在激进并行解码条件下依然保持稳定的生成质量。",
+          "蒸馏高效性：蒸馏后的模型可实现最高13倍的推理加速，证明语言流模型在效率与质量平衡方面具有实际部署潜力，是通用语言建模的可行选择。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "同答异证：测试时强化学习的视觉依赖奖励",
+      "title": "Same Answer, Different Evidence: Visual Dependence Rewards for Test-Time Reinforcement Learning",
+      "authors": "Zhen Zhang, Wenfang Sun, Cheng Li, Le Wu, Hefei Xu, Yingjun Du, Min Hou, Cees G. M. Snoek",
+      "url": "https://arxiv.org/abs/2611.40308",
+      "arxivId": "2611.40308",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 32,
+          "reason": "测试时强化学习奖励设计新颖，注意力引导遮挡验证视觉依赖，实验充分，属后训练RL范畴",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 41.1
+      },
+      "summary": {
+        "abstract": "本文针对基于共识的测试时强化学习中的关键缺陷展开研究：相同最终答案的响应可能对视觉证据的依赖程度不同，而答案共识奖励无法区分这种差异。作者提出视觉依赖奖励ViDeR，利用各响应推理token的注意力定位其实际使用的证据区域，选择性遮挡后比较原始与遮挡图像下的token似然变化，以注意力加权的似然下降度量视觉依赖强度，进而调制答案频率奖励。该方法无需答案标签或区域标注，在八个基准和六种骨干模型上均取得最高平均得分。",
+        "keyTech": [
+          "视觉依赖奖励：提出ViDeR机制，在答案共识奖励基础上引入响应特定的视觉证据敏感度度量，通过比较原始与遮挡图像下同一响应的得分来动态调节奖励信号。",
+          "注意力证据定位：利用各响应推理token的注意力分布识别其实际依赖的候选视觉证据区域，仅选择性遮挡这些区域而保留图像其余部分，实现精准扰动。",
+          "似然下降评分：在原始与遮挡图像下分别对同一响应打分，以注意力加权的token似然下降幅度估计响应对所选证据的依赖强度，据此调制答案频率奖励。"
+        ],
+        "innovation": [
+          "同答异证区分：首次指出相同最终答案的响应在视觉证据依赖上存在本质差异，使奖励机制能够区分基于图像证据与基于语言先验的两类推理过程。",
+          "证据级遮挡法：将视觉依赖检验从整图扰动转向各响应实际使用的证据区域，基于'注意力指示推理关注点'的洞见实现细粒度、响应特定的依赖度量。",
+          "免标注差异化：无需答案标签或区域标注，即可为最终答案相同的响应提供差异化学习信号，实现真正无监督的测试时视觉语言模型自适应。"
+        ],
+        "conclusion": [
+          "全面领先性能：在八个基准和六种骨干模型上的实验中，ViDeR在每个骨干上均取得所有评测方法中最高的平均基准得分，验证了方法的稳定有效性。",
+          "共识机制增强：视觉依赖奖励有效弥补了纯答案共识的盲区，抑制仅凭语言先验得出答案的响应，鼓励真正基于图像证据的推理，提升自适应质量。",
+          "广泛适用价值：方法不依赖任务特定标注，可跨多种视觉语言模型骨干与基准泛化，为无标签测试时强化学习提供了通用且实用的奖励设计范式。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "抢先启动：验证器引导并行草稿的推测解码",
+      "title": "HeadStart: Verifier-Guided Parallel Drafting for Speculative Decoding",
+      "authors": "Disha Maheshwari, Yong Liu, Yingyan Celine Lin",
+      "url": "https://arxiv.org/abs/2612.06227",
+      "arxivId": "2612.06227",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 32,
+          "reason": "推测解码重叠优化，直接且实用",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 41
+      },
+      "summary": {
+        "abstract": "本文提出HEADSTART，一种验证器引导的并行起草框架。其核心思路是利用轻量探针基于验证器中间表征预测验证结局，让冻结的起草器提前生成条件化续写，从而实现起草与验证的时间重叠，在严格保持贪心解码输出一致的前提下，显著突破传统投机解码的串行瓶颈，提升端到端推理速度。",
+        "keyTech": [
+          "轻量探针预测：利用验证器中间层表征训练轻量探针，联合预测首个拒绝位置及其修正token，对可能的验证结果进行排序，为并行预起草提供精准的先验指导。",
+          "结果条件续写：冻结的起草器在单次打包前向传播中，生成多个以预测验证结果为条件的候选续写块，无需等待当前块验证完成即可提前备好后续内容。",
+          "裁决匹配复用：验证器给出最终裁决后，直接匹配并复用对应条件下的预生成续写，且所有复用提案仍经标准目标验证，从机制上保证输出完全一致。"
+        ],
+        "innovation": [
+          "起草验证重叠：打破传统投机解码中起草与验证串行执行的固有瓶颈，首次实现两者的流水线式重叠，彻底消除起草阶段等待验证结果的空闲时间。",
+          "验证结局预判：创新性地利用验证器中间表征预测验证结局的概率分布，将不确定性转化为有限条件分支，使预起草有的放矢，命中率高。",
+          "无损加速机制：所有复用提案仍经过标准目标模型验证，在贪心解码设置下严格保持与串行解码完全一致的输出分布，实现理论无损的推理加速。"
+        ],
+        "conclusion": [
+          "显著加速效果：在七个基准套件上，HEADSTART相对串行起草将AR归一化加速比提升高达54和44个百分点（分别搭配DFlash与DSpark），增益明显。",
+          "广泛兼容适配：框架可与DFlash、DSpark等多种并行起草器即插即用式结合，起草器全程保持冻结无需重新训练，额外训练与部署成本极低。",
+          "单卡实用性强：在单张H200上同设备执行即可获得显著加速，无需额外硬件资源，轻量探针引入的开销很小，具备较高的工程落地实用价值。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "PunctumOmni：证据中心时序定位音视频问答数据集",
+      "title": "PunctumOmni: An Evidence-Centric Audiovisual Question Answering Dataset for Temporally Grounded Omni-MLLMs",
+      "authors": "Abduljalil Radman, Iram Fatima Aulakh, Ines Riahi, Zixin Guo, Jorma Laaksonen",
+      "url": "https://arxiv.org/abs/2612.05855",
+      "arxivId": "2612.05855",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 8,
+          "total": 30,
+          "reason": "证据定位数据集构建与SFT+RL后训练，评测较充分",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 38
+      },
+      "summary": {
+        "abstract": "本文指出现有omni-MLLM评测中仅答案正确无法证明模型真正识别了支撑预测的视听证据，据此提出PunctumOmni数据集与PunctumOmni-Bench基准。数据集完全由开放权重模型构建，为时序证据定位与答案预测提供显式监督；基准经人工审核，联合考察两项能力。基于该数据，作者对Qwen2.5-Omni、Qwen3-Omni和MiniCPM-o-4.5进行监督微调，并对Qwen2.5-Omni进行强化学习。SFT+RL训练的模型在基准上取得38.02% mIoU，较基座提升29.93个百分点，超越Gemini-2.5-Pro和Gemini-3.5-Flash，并在外部基准上展现时序定位迁移与答案准确率提升。",
+        "keyTech": [
+          "全开源构建：数据集完全使用开放权重模型构建，不依赖闭源模型，为时序证据定位与答案预测提供显式监督信号，降低构建成本并提升可复现性。",
+          "两阶段训练：采用监督微调加强化学习的训练流程，对Qwen2.5-Omni、Qwen3-Omni、MiniCPM-o-4.5进行SFT，并对Qwen2.5-Omni施加RL进一步优化。",
+          "人工审核基准：构建PunctumOmni-Bench人工审核基准，同步考察模型的时序证据定位与答案预测两项能力，以mIoU为核心指标进行严格联合评估。"
+        ],
+        "innovation": [
+          "证据中心范式：提出以证据为中心的视听问答新范式，指出仅答案正确无法证明模型识别了支撑预测的视听证据，将证据定位纳入训练与评估核心。",
+          "时序证据监督：为omni-MLLM提供显式的时序证据定位监督，要求模型输出答案对应的时间区间证据，实现答案预测与证据定位的联合建模与评测。",
+          "开源超越闭源：通过开源数据与SFT+RL方案训练的开源模型，在时序证据定位上超越Gemini系列闭源模型，验证开放权重数据构建路线的可行性。"
+        ],
+        "conclusion": [
+          "定位大幅提升：基于Qwen2.5-Omni的PunctumOmni模型经SFT+RL训练后在基准上取得38.02% mIoU，时序证据定位较基座模型提升29.93个百分点。",
+          "超越闭源模型：所提模型超越Gemini-2.5-Pro和Gemini-3.5-Flash分别13.41和5.27个百分点，展示开源训练方案媲美并超越顶级闭源模型的潜力。",
+          "能力可迁移：在外部基准上的广泛评估表明时序定位能力可有效迁移，且答案准确率同步提升，验证了数据集与训练方法的泛化价值。",
+          "挑战仍存：PunctumOmni-Bench仍具高度挑战性，最佳评测模型仅达38.02% mIoU，表明联合答案-证据能力对当前omni-MLLM仍是难题。"
+        ]
+      }
+    }
+  ]
+}
