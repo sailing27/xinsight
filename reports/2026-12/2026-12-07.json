@@ -1,0 +1,430 @@
+{
+  "meta": {
+    "title": "低秩特征缓存加速扩散 拉普拉斯流重塑策略",
+    "date": "2026/12/7",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本期洞察聚焦大模型训练与推理中的经验复用、效率优化与理论根基三大核心议题。七篇论文呈现出清晰的技术趋势：其一，经验资产化正成为智能体进化的关键范式——I2S将大模型干预固化为可复用技能，Copanion从研究轨迹中持续演化科研方法，PLT以历史策略流形约束更新方向，三者均将瞬时经验转化为可积累的持久资产，突破单轮优化的局限；其二，面向实际部署的效率优化纵深推进，LiteCa以低秩压缩削减九成以上缓存显存，GDRGO通过精确分解显著降低鲁棒微调开销；其三，基础理论加速补位，重缩放对称性与稀疏转码器忠实性研究为理解训练动力学、审计模型行为提供了几何视角与实证工具。上述工作表明，领域正从\"单点性能提升\"迈向\"经验积累、效率约束与可信验证\"三位一体的系统化范式，为构建可持续进化、可部署、可信赖的智能系统奠定坚实基础。"
+  ],
+  "stats": [
+    {
+      "value": 7,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/7",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "英伟达发布 Dynamo 分离式推理实验镜像，B200 跨节点预填充/解码拆分",
+      "summary": "英伟达在 Dynamo 仓库发布 v1.8.0-ergo-dev.1 实验镜像，为 Amazon Ergo 提供基于 SGLang 的 1P1D 分离式推理方案，覆盖 GB300 与 B200，仅供评估测试。",
+      "company": "英伟达",
+      "source": "NVIDIA Dynamo GitHub",
+      "url": "https://www.shaqiu.cn/tracking/engineering%3Agithub%3Aai-dynamo%2Fdynamo%3Aergo-sglang-disaggregated-preview-20261204",
+      "pubDate": "2026-12-06T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "英伟达披露 NIM 自动调优测试：37 款开放模型吞吐最高翻倍",
+      "summary": "英伟达技术博客披露 NIM 为 37 款开放模型提供按 GPU 定制的调优配置，58 种模型-硬件组合几何平均吞吐提升 1.39 倍，Mistral Small 4 在 B200 上提升约 63%。",
+      "company": "英伟达",
+      "source": "NVIDIA 技术博客 / A5数据",
+      "url": "https://www.a5idc.com/article/30771.html",
+      "pubDate": "2026-12-05T11:52:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "阿里通义开源 Qwen4-35B-A3B：MoE 架构激活 30 亿，上下文 100 万 Token",
+      "summary": "通义千问开源 Qwen4 系列首款中小尺寸模型 Qwen4-35B-A3B，Apache 2.0 协议可商用，昇腾基于 vLLM Ascend 与 SGLang 实现发布首日 0Day 推理支持。",
+      "company": "阿里",
+      "source": "网易科技",
+      "url": "https://163.com/dy/article/LDF5CIDB0556299F.html",
+      "pubDate": "2026-12-06T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "Anthropic 公开历代 Claude 预训练 loss 曲线，实际算力消耗远低于预期",
+      "summary": "Anthropic 罕见公开 Claude 系列预训练底牌，loss 曲线显示训练效率持续提升，实际烧掉的算力远低外界预估。",
+      "company": "Anthropic",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/515539.html",
+      "pubDate": "2026-12-07T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "DeepSeek 被爆改成循环 Transformer：4 张 GPU 即可循环 8 轮",
+      "summary": "研究社区将 DeepSeek 改造为循环 Transformer 架构，把循环放进编码器，4 张 GPU 即可完成 8 轮循环推理，引发对参数复用路线的讨论。",
+      "company": "DeepSeek",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/515552.html",
+      "pubDate": "2026-12-07T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "微软亚研院开源新 Agent 框架：一个 bash 跑赢御三家官方 Harness",
+      "summary": "MSRA 全新开源 Agent 框架以极简 bash 实现超越主流官方 Harness 的表现，再度印证 Agent 领域的'苦涩教训'。",
+      "company": "微软",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/515599.html",
+      "pubDate": "2026-12-07T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "豆包工作升级推出'AI 同事'，面向所有企业客户开放",
+      "summary": "字节豆包工作伙伴升级更名为豆包工作 AI 同事，经企业审批加入组织、按需配置权限，可主动推进工作并把结果带回团队。",
+      "company": "字节跳动",
+      "source": "网易数智周报",
+      "url": "https://163.com/dy/article/LDFQ8EJR05118O92.html",
+      "pubDate": "2026-12-06T08:00:00+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "从干预到技能：大小语言模型协作的演进",
+      "title": "From Intervention to Skill: Evolving Small--large Language Model Collaboration",
+      "authors": "Zhenning Shi, Ran Wei, Ning Song, Yongqi Li",
+      "url": "https://arxiv.org/abs/2612.05100",
+      "arxivId": "2612.05100",
+      "direction": "rsi",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 33,
+          "reason": "干预转技能实现协作自进化，降本增效显著",
+          "direction": "rsi"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 42.2
+      },
+      "summary": {
+        "abstract": "本文针对大小语言模型协作中大模型干预价值仅局限于当前交互的问题，提出Intervention-to-Skill（I2S）方法，将大模型干预转化为可复用技能。I2S定位请求强援助的决策时机，以环境反馈验证干预效果，并利用轨迹上下文提炼可复用的程序性残差，使技能跨任务持久存在并随新证据持续演化，从而在双模型参数固定的情况下不断改进小模型的有效策略。在ALFWorld、WebShop和ScienceWorld基准上，以Qwen3-8B搭配Qwen3-32B、DeepSeek-V4-Flash和Gemini-2.5-Flash进行实验，I2S相比SkillGen任务质量最高提升27.1分，加权令牌用量最多降低63.2%，且随技能积累大模型介入逐渐减少，证明了小大模型协作可成为一种累积式适应过程。",
+        "keyTech": [
+          "干预转技机制：将大模型干预转化为可复用技能，先定位请求强援助的决策时机，再以环境反馈验证干预的实际效果，实现一次性援助向持久经验的固化。",
+          "轨迹残差提炼：利用轨迹上下文识别可复用的程序性残差，从具体干预中抽取超越当前任务的过程性知识，形成可跨任务迁移和持久保存的技能单元。",
+          "技能演化更新：技能跨任务持久保存并随新证据不断演化修正，使小模型的有效策略在大小模型参数均固定的条件下持续改进，实现免训练的自我适应。"
+        ],
+        "innovation": [
+          "干预价值累积：突破传统路由方法仅优化当前交互的局限，将大模型干预的价值从瞬时消耗转变为可积累资产，使既往援助能够持续重塑未来模型间的分工结构。",
+          "固定参数适应：在不更新任何模型参数的前提下，通过技能积累实现小模型决策能力的持续提升，开辟了基于经验复用而非参数训练的能力增强新路径。",
+          "协作范式重构：将大小模型协作从逐次交互的路由优化重新定义为累积式适应过程，建立干预—技能—复用的闭环机制，使协作系统具备随经验自我进化的能力。"
+        ],
+        "conclusion": [
+          "任务质量领先：在ALFWorld、WebShop和ScienceWorld三大基准上，I2S持续优于强路由与技能类基线方法，相比SkillGen任务质量最高提升27.1分。",
+          "令牌成本骤降：加权令牌使用量最高降低63.2%，在提升任务质量的同时大幅压缩推理开销，验证了技能复用机制对推理效率的实质性贡献。",
+          "分工自发演化：随着技能不断积累，任务质量持续上升而大模型介入频率逐步下降，所获技能在后续小模型决策中被反复复用，模型间分工结构实现自发优化。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "LiteCa：内存高效的扩散加速特征缓存",
+      "title": "LiteCa: Memory-Efficient Feature Caching for Diffusion Acceleration",
+      "authors": "Mian-Heng Shan, Cheng-De Fan, Cheng-Yu Yang, Cheng-Kuan Lin, Yu-Chee Tseng, Yu-Lun Liu",
+      "url": "https://arxiv.org/abs/2612.06318",
+      "arxivId": "2612.06318",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 9,
+          "total": 31,
+          "reason": "低秩缓存有新意，实用性强，验证需充分",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 41.2
+      },
+      "summary": {
+        "abstract": "本文提出LiteCa，一个免训练、即插即用的内存高效特征缓存框架，用于加速扩散Transformer（DiT）推理。现有基于预测的特征缓存方法需存储模块级特征及其历史状态，带来巨大缓存内存开销。LiteCa基于AdaLN调制参数呈低秩结构的关键观察，构建紧凑且秩可调的缓存表示以适配不同内存预算，并引入测试时校正技术提升生成质量。实验表明LiteCa可减少90-99%的缓存内存，同时提升推理速度与生成质量，达到业界最先进水平。",
+        "keyTech": [
+          "特征缓存加速：通过跨时间步复用中间特征加速扩散Transformer推理，利用模块特征随时间步可预测演化的特性，进行时序外推实现特征预测。",
+          "低秩缓存表示：基于AdaLN调制参数呈低秩结构的关键观察，构建更紧凑的缓存表示替代模块级特征存储，大幅降低缓存内存开销。",
+          "测试时校正：引入Test-Time Correction机制，在不改变原有特征预测方法的前提下校正预测偏差，有效提升最终生成质量。"
+        ],
+        "innovation": [
+          "内存高效缓存：针对模块级特征缓存内存开销过大的问题，将缓存对象从完整模块特征压缩为低秩AdaLN调制参数，实现数量级内存削减。",
+          "可调秩设计：缓存表示的秩大小可根据实际内存预算灵活调整，支持90%-99%的可变压缩率，适配从边缘设备到服务器的多样部署场景。",
+          "免训练框架：LiteCa无需任何额外训练即可即插即用，可无缝嵌入现有基于预测的特征缓存方法，通用性强且部署成本低。"
+        ],
+        "conclusion": [
+          "显存大幅降低：在近期DiT模型上的实验表明，LiteCa相比模块级缓存方法减少90-99%的特征缓存内存，显著缓解显存压力。",
+          "效率质量双赢：LiteCa在大幅压缩缓存内存的同时，实现了更快的推理速度和更优的生成质量，打破效率与质量难以兼得的局限。",
+          "性能业界领先：LiteCa在多项评测指标上取得当前最优（SOTA）性能，充分验证了低秩缓存表示与测试时校正策略的有效性。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "Copanion：迈向可信自主研究智能体",
+      "title": "Copanion: Towards a Trustworthy Autonomous Research Agent",
+      "authors": "Xiaohe Bo, Ruifeng Hu, Jianxun Lian, Haotian Li, Ji Zhu, Hao Liao, Xu Chen",
+      "url": "https://arxiv.org/abs/2612.04936",
+      "arxivId": "2612.04936",
+      "direction": "rsi",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 7,
+          "total": 30,
+          "reason": "自进化研究智能体，含后训练实验，但偏agent系统",
+          "direction": "rsi"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 37.2
+      },
+      "summary": {
+        "abstract": "本文针对当前自主科研系统易陷入局部探索停滞、产生幻觉或验证不足的发现、且研究轨迹难以审查介入等问题，提出可信自动研究的三大原则：自我改进、可审计性与人类主导权。基于此构建的Copanion智能体融合经验驱动的方法进化、结构化证据契约、交互式生成式UI报告及主动与响应式人工引导机制，在开放式科学研究、ML工程和LLM后训练任务上均超越基线，为可信自主研究提供了将科学进展、可审计证据与人类主导权相统一的实用基础。",
+        "keyTech": [
+          "经验方法进化：通过经验驱动的方法演化机制，智能体从过往研究轨迹中持续学习并优化研究策略，有效避免陷入局部探索停滞，实现科研能力的自主持续提升。",
+          "证据契约机制：采用结构化证据契约约束研究声明与支撑材料的关联关系，确保每项结论均有可验证的证据链，显著提升研究过程的可审计性与结果可信度。",
+          "生成式UI报告：通过交互式Generative-UI报告直观呈现研究进展与证据，使研究者能高效评估进度、审查证据并适时介入，支持主动与响应式两种引导模式。"
+        ],
+        "innovation": [
+          "可信三原则：首次提出可信自动研究的系统性框架，确立自我改进、可审计性、人类主导权三大核心原则，为构建值得信赖的自主研究智能体提供设计理念。",
+          "间歇人机协同：创新性地将自主探索与有效、间歇性的人类参与相结合，辅以预算感知执行机制，在保持研究自主性的同时实现精准的人类监督与引导。",
+          "漂移纠正机制：通过案例验证人工引导可纠正研究过程中的目标漂移并重启停滞探索，确立了人类参与对维持科研方向与持续进展的关键保障作用。"
+        ],
+        "conclusion": [
+          "评审得分提升：在开放式科学研究任务中，Copanion的论文评审得分较最强基线提高7.0%，证明了系统在自主科研产出质量上的显著优势。",
+          "模型性能突破：开发的推荐模型超越人类设计SOTA方法及Codex开发的方法，并在LLM后训练任务上取得比Codex高25%的推理准确率。",
+          "审计效率优化：证据审计显示工件完整性更高，每项声明的文件读取次数较最佳基线减少51.7%，大幅降低证据核查成本并增强研究可信度。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "Count 全1补2丁3揭4示5稀6疏7转8码9器10：11从12局1",
+      "title": "What a Full Patch Can Tell Us About a Sparse Transcoder: Native readout responses from local slopes to donor replacement",
+      "authors": "Rafał Wrona",
+      "url": "https://arxiv.org/abs/2612.06206",
+      "arxivId": "2612.06206",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 6,
+          "rigor": 8,
+          "relevance": 7,
+          "total": 28,
+          "reason": "严谨的转码器忠实性评估，基线充分但范围偏窄",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 35
+      },
+      "summary": {
+        "abstract": "本研究在Gemma-3-270M上通过完整的MLP输入供体替换（full patch）实验系统检验公开稀疏转码器的忠实性。转码器对代词logit边际变化的预测相对RMS误差为0.101，小幅编辑下其固定掩码导数与原生导数的读出相关性为0.449。在29个信号合格的模型-层-读出单元格中：5%编辑幅度处原生一阶泰勒预测全面更优；供体端点处转码器虽在25格胜过泰勒，但泰勒属弱基线（中位误差0.942）；IG4在全部23个测量单元格中误差更低；原生神经元对比结果依赖中心化方式。研究表明稀疏转码器的解释优势比预期更为有限。",
+        "keyTech": [
+          "全补丁替换：在Gemma-3-270M中将接收提示的单个MLP输入替换为供体提示对应输入，测量代词logit边际变化，作为检验稀疏转码器忠实性的完整真实基准。",
+          "固定掩码导数：对朝同一供体的小幅编辑，比较转码器固定掩码导数与原生导数的读出相关性以评估局部斜率一致性，测得相关性仅为0.449。",
+          "多方法基线：引入一阶泰勒预测、四次雅可比评估的积分梯度IG4、FIT记录拟合的岭回归映射及匹配数量的原生MLP神经元，构成多层次竞争基线体系。"
+        ],
+        "innovation": [
+          "端到端检验：以完整供体替换而非仅局部扰动作为评估尺度，系统刻画转码器预测误差随编辑幅度从局部斜率到供体端点的全程变化规律。",
+          "单元格设计：构建29个信号合格的模型-层-读出单元格，取自5个FP32检查点，并固定层、提示与下游计算，确保各条件下严格可比。",
+          "中心化对照：采用通用文本与无标注任务提示两种神经元中心化方案检验对比结论，揭示转码器相对优势对中心化选择的敏感性。"
+        ],
+        "conclusion": [
+          "小步长劣势：在5%供体位移处，原生一阶泰勒预测在全部29个单元格中误差更低，表明转码器的局部导数精度不及原生一阶泰勒展开。",
+          "强基线胜出：IG4在全部23个测量单元格中误差低于转码器，FIT拟合的岭映射也在29格中13格胜出，转码器相对原生方法优势有限。",
+          "端点优势存疑：供体端点处转码器虽在25格胜过泰勒，但泰勒中位误差0.942接近零预测属弱基线；神经元对比在两种中心下结果相反，优势并不稳健。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "重缩放塑造ReLU网络学习的几何与动力学",
+      "title": "Rescaling shapes the geometry and dynamics of learning in ReLU networks",
+      "authors": "Pierrick Leroy, Marco Nurisso, Francesco Vaccarino",
+      "url": "https://arxiv.org/abs/2612.06200",
+      "arxivId": "2612.06200",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 5,
+          "rigor": 9,
+          "relevance": 6,
+          "total": 28,
+          "reason": "理论严谨但偏基础，工程实用性弱",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 34
+      },
+      "summary": {
+        "abstract": "论文研究齐次激活网络的重缩放对称性：梯度流被初始化固定的二次代数仿射不变集约束，并以平衡向量索引；作者面向一般DAG，从功能、拓扑、动力学三角度比较不同初始化与不变集的关系和权衡，指出平衡不变集是最可识别的规范代表，也是参数空间模重缩放作用的范畴商。",
+        "keyTech": [
+          "重缩放对称：齐次激活赋予网络逐层逐路径重缩放自由度，观测等价配置形成轨道；梯度流保持重缩放平衡量，使训练限制在初始化决定的不变集中。",
+          "平衡不变集：每个不变集是由初始化固定的二次代数仿射集，以平衡向量为索引；它编码各轨道共享的观测功能，并约束梯度流不可跨越的动力学边界。",
+          "三视角刻画：对一般DAG网络，比较不同初始化的功能表达能力、拓扑形状与训练动力学，量化可达性、可识别性与优化速度之间的结构性权衡。"
+        ],
+        "innovation": [
+          "轨道商结构：将参数空间按重缩放群作用分解为等价轨道，并把平衡集解释为模该作用的范畴商，为观察等价类提供规范代表与几何对象。",
+          "跨初始化比较：不止研究单一不变集，而是系统比较不同平衡向量对应集合在功能、拓扑与动力学上的关系，说明初始化差异如何转化为可解释的结构差异。",
+          "平衡可识别：证明平衡不变集在所有候选中可识别性最强，因而在去除重缩放冗余后最具规范意义，连接了代数商、拓扑代表与统计可辨识性。"
+        ],
+        "conclusion": [
+          "轨迹受约束：梯度流不会任意探索参数空间，而始终停留在初始化确定的代数不变集中；这意味着平衡量守恒是ReLU网络训练几何的基本约束。",
+          "初始化即选择：不同初始化不是同一景观上的随机起点，而是选择不同的不变集；它们改变可达功能、临界集拓扑与收敛行为，造成可比较的动力学权衡。",
+          "规范代表平衡：平衡不变集兼具强可识别性与范畴商地位，是参数空间的规范代表；分析它可分离重缩放冗余，揭示网络训练本质的几何与动力学机制。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "用于策略学习的拉普拉斯流",
+      "title": "Laplacian Flows for Policy Learning",
+      "authors": "Xingrui Gu, Chuyi Jiang, Luckeciano Carvalho Melo, Mengyue Yang, Lin Li",
+      "url": "https://arxiv.org/abs/2612.06006",
+      "arxivId": "2612.06006",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 6,
+          "rigor": 7,
+          "relevance": 7,
+          "total": 27,
+          "reason": "几何正则策略学习，用于RL与LLM训练",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 34
+      },
+      "summary": {
+        "abstract": "本文针对局部策略更新在提升当前任务性能时可能损害已习得行为的问题，借鉴几何测度论将历史策略建模为Wasserstein空间中经验诱导的局部低维流形样本，提出策略拉普拉斯轨迹（PLT）方法。PLT利用历史诱导图狄利克雷能量将多个历史策略间的几何关系转化为对任务驱动更新的拉普拉斯型修正，将轨迹级几何上下文引入局部优化。该方法在强化学习和语言模型训练中实例化，实验表明其在PPO、MAPPO及Qwen3-4B上均显著提升性能、样本效率与稳健性，且计算开销可控。",
+        "keyTech": [
+          "经验流形建模：将历史策略视为Wasserstein空间中经验诱导的局部低维流形样本，为策略适应提供积累经验的参照坐标，指导后续更新方向",
+          "拉普拉斯轨迹映射：提出PLT演化轨迹映射，利用相关历史策略间的几何关系正则化后续策略更新，将轨迹级几何上下文引入局部优化过程",
+          "图能量修正项：通过历史诱导的图狄利克雷能量，将历史策略间几何关系转化为对任务驱动更新的拉普拉斯型修正，实现几何层面的正则化",
+          "语义传输代理：针对语言模型训练设计可扩展的语义传输代理机制，将PLT框架从强化学习成功推广到大语言模型的训练场景中应用"
+        ],
+        "innovation": [
+          "多历史关联约束：不同于仅在相邻迭代间施加Wasserstein约束的做法，PLT将每个候选更新与多个历史策略同时关联，提供更丰富的历史几何信息",
+          "学习几何反馈环：学习过程塑造轨迹映射，而映射不断演化的图几何反过来指导后续策略更新，形成策略演化与其几何映射间的双向反馈机制",
+          "轨迹级正则化：将保守单步更新无法消除的灾难性遗忘风险，通过轨迹级几何正则化加以缓解，揭示经验诱导几何在递归学习中的潜在作用"
+        ],
+        "conclusion": [
+          "强化学习提升：在Atari、MuJoCo和StarCraft II上使用PPO与MAPPO的实验表明，PLT方法能显著改善最终任务性能与样本效率",
+          "大模型稳健增强：受控语言模型压力测试显示，PLT在矛盾证据稳健性、长程事实回忆和少样本泛化能力方面均带来可测量的改进",
+          "低开销高收益：回忆任务上Qwen3-4B加权token准确率提升4.83%，而测试配置下训练步时间中位数仅增加3.56%，计算开销完全可控"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "分布偏移下基于分布鲁棒优化的扩散自适应",
+      "title": "Diffusion Adaptation Under Distribution Shifts via Distributionally Robust Optimization",
+      "authors": "Zifan Wang, Amir Mohammad Karimi Mamaghan, Riccardo De Santi, Ya-Ping Hsieh, Stefan Bauer, Michael M. Zavlanos, Andreas Krause, Karl H. Johansson",
+      "url": "https://arxiv.org/abs/2612.06059",
+      "arxivId": "2612.06059",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 6,
+          "rigor": 8,
+          "relevance": 6,
+          "total": 27,
+          "reason": "扩散模型鲁棒微调，理论严谨，与LLM主题中等相关",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 33
+      },
+      "summary": {
+        "abstract": "本文针对预训练扩散模型微调中存在的测试时分布偏移问题，提出分组分布鲁棒生成优化方法GDRGO。该方法关注组比例偏移场景（如文本提示类别或蛋白质骨架类别频率变化），在预设的组混合不确定性集合上最大化最坏情形期望奖励。与交替估计组权重和更新模型的传统方法不同，作者推导出精确重构形式，将问题分解为轻量级组权重优化与单次特定奖励微调，避免了微调中反复评估模型，显著提升计算效率。在2D示例、连续扩散文生图和离散扩散蛋白质逆向折叠实验上均验证了方法的实际有效性。",
+        "keyTech": [
+          "分组鲁棒优化：提出GDRGO框架，在预设的组混合不确定性集合上最大化最坏情形期望奖励，系统应对测试时组比例变化引发的分布偏移问题。",
+          "精确重构分解：推导GDRGO的精确等价重构形式，将原问题分解为轻量级组权重优化与单次特定奖励微调两个阶段，避免交替迭代更新。",
+          "连续离散兼容：方法框架同时适配连续扩散模型与离散扩散模型，覆盖文生图生成与蛋白质逆向折叠等不同模态的生成任务场景。"
+        ],
+        "innovation": [
+          "最坏奖励目标：以组混合不确定性集上的最坏情形期望奖励替代传统平均奖励，首次将分布鲁棒优化思想系统引入扩散模型下游微调任务。",
+          "免交替训练法：不同于先估计组权重再更新模型的交替方案，通过精确重构一次性求解组权重，微调阶段无需反复评估模型性能。",
+          "对抗权重简化：将对抗性组权重更新从微调循环中剥离，仅需轻量级独立优化即可获得所需权重，显著降低计算复杂度与实现门槛。"
+        ],
+        "conclusion": [
+          "计算效率提升：精确分解绕过了微调过程中对模型的反复评估，大幅降低计算开销，使分布鲁棒微调在实际部署中更加可行与高效。",
+          "实验验证充分：在2D示例、文生图连续扩散模型及蛋白质逆向折叠离散扩散模型三类实验上，均验证了GDRGO方法的实际有效性。",
+          "分布偏移鲁棒：相比仅优化训练分布平均性能的现有方法，GDRGO在测试时组比例偏移场景下能保持更稳定可靠的生成质量与奖励水平。"
+        ]
+      }
+    }
+  ]
+}
