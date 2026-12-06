@@ -127,7 +127,8 @@ function renderBanner(s) {
 }
 
 function renderNews(s, idx) {
-  const companyTag = s.company ? `<span style="${COMPANY_TAG}float:right;margin-left:10px;">${esc(s.company)}</span>` : '';
+  const companyTag = s.company ? `<span style="${COMPANY_TAG}">${esc(s.company)}</span>` : '';
+  const tagRow = companyTag ? `<div style="text-align:right;margin-bottom:2px;">${companyTag}</div>` : '';
   const srcLink = s.url ? ` ｜ <a href="${esc(s.url)}" target="_blank" style="color:#a4342a;text-decoration:none;">查看原文</a>` : '';
   const d = s.pubDate ? new Date(s.pubDate) : null;
   const dateStr = (d && !isNaN(d)) ? `${d.getMonth()+1}月${d.getDate()}日 · ` : '';
@@ -135,8 +136,8 @@ function renderNews(s, idx) {
     ? `<a href="${esc(s.url)}" target="_blank" style="color:#23211c;text-decoration:none;">${esc(s.title)}</a>`
     : `<span style="color:#23211c;">${esc(s.title)}</span>`;
   return `<div class="section"><div class="paper-header">
-    <div class="paper-title" style="font-size:15px;font-weight:700;color:#23211c;margin-bottom:6px;overflow:hidden;">
-      ${companyTag}
+    <div class="paper-title" style="font-size:15px;font-weight:700;color:#23211c;margin-bottom:6px;">
+      ${tagRow}
       <div style="position:relative;padding-left:26px;">
         <span style="${NUM_CHIP}position:absolute;left:0;top:3px;">${idx}</span>
         ${titleHtml}
@@ -167,16 +168,17 @@ function renderPaper(s, idx) {
   if (q.hasNotableInstitution || (q.notableInstitutions||[]).length) qTags += `<span style="${OUTLINE_TAG}">知名机构</span>`;
   if (q.citationCount > 0) qTags += `<span style="${OUTLINE_TAG}">引用 ${q.citationCount}</span>`;
   const abstract = summary.abstract || '详细内容请查看原文';
+  const tagRow = (dirTag || qTags) ? `<div style="text-align:right;line-height:2;margin-bottom:2px;">${dirTag}${qTags}</div>` : '';
   return `<div class="section"><div class="paper-header">
-    <div class="paper-title" style="font-size:16px;font-weight:700;color:#23211c;margin-bottom:4px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:6px;">
-      <div style="flex:1;min-width:60%;">
+    <div class="paper-title" style="font-size:16px;font-weight:700;color:#23211c;margin-bottom:4px;">
+      ${tagRow}
+      <div>
         <span style="${NUM_CHIP}">${idx}</span>
         <a href="${esc(s.url)}" target="_blank" style="color:#23211c;font-weight:700;font-size:.95rem;text-decoration:none;">${esc(s.chineseTitle)}</a>
         <div style="color:#8d8578;font-size:.75rem;font-weight:400;margin-top:2px;line-height:1.5;">${esc(s.title)}</div>
         <span style="color:#6f695e;font-size:.78rem;">${esc(s.authors)}</span>
         <div style="margin-top:5px;"><a href="${esc(s.url)}" target="_blank" style="color:#a4342a;text-decoration:none;font-size:.75rem;font-weight:500;">查看源文：https://arxiv.org/abs/${esc(s.arxivId)}</a></div>
       </div>
-      <div style="text-align:right;line-height:2;">${dirTag}${qTags}</div>
     </div>
     <div class="paper-summary">
       <div class="summary-section"><div class="summary-title" style="${SEC_TITLE}">论文摘要</div><div style="${BODY_TEXT}">${esc(abstract)}</div></div>
