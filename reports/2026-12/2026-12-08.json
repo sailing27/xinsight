@@ -1,0 +1,431 @@
+{
+  "meta": {
+    "title": "信念证据图裁决事实，能量最小化统一推理规划",
+    "date": "2026/12/8",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本期洞察聚焦大模型训练与推理的范式演进，核心趋势是从规模堆叠转向高效激活与显式控制。七篇工作呈现三大共同方向：一是能力免训练复用，通过特征调制、方向引导等手段，无需更新权重即可释放预训练生成器与机器人策略的隐藏能力；二是训练目标的解耦与统一，在策略蒸馏摆脱全词表与完整轨迹约束，能量最小化框架统一推理与规划，系统级效率显著提升；三是迁移与可解释性的显式化，单域强化学习可外溢为通用代理能力，VLM基准分数可预测VLA策略表现，证据图融合令推理过程可审计。这提示行业竞争正从训练更大模型转向更聪明地调用既有能力，评测先验、显式证据与结构化迁移将成为构建高效可信AI系统的关键路径。"
+  ],
+  "stats": [
+    {
+      "value": 7,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/8",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "MiniMax发布2.74万亿参数M4模型，KV缓存可卸载至SSD",
+      "summary": "MiniMax发布总参数2.74T、激活66B的M4模型，自研MSA2稀疏注意力将KV缓存从HBM迁移至SSD，可在华为昇腾芯片上以单芯片1589 tokens/s运行，定价0.8美元/百万输入，权重将后续开源。",
+      "company": "MiniMax",
+      "source": "Today for AI",
+      "url": "https://todayforai.com/zh/items/art-3dd0b4b1-0cf",
+      "pubDate": "2026-12-07T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "蚂蚁百灵开源原生多模态MoE模型Ling-3.2-flash",
+      "summary": "蚂蚁百灵开源560B参数、每token激活25B的原生多模态MoE模型Ling-3.2-flash，支持1M上下文窗口，在Artificial Analysis智能指数上较前代提升3分。",
+      "company": "蚂蚁集团",
+      "source": "OmniTools",
+      "url": "https://omnitools.ai/news/news_mxdkdfzh68c1a9c1ec684376",
+      "pubDate": "2026-12-07T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "中国电信发布星辰285B大模型，基于华为昇腾超节点训练",
+      "summary": "中国电信正式发布星辰Xing4.1-Preview大模型，总参数285B，基于华为昇腾超节点训练，原生支持100万token上下文，并针对硬件特性优化了稀疏注意力架构。",
+      "company": "中国电信",
+      "source": "IT之家/量子位",
+      "url": "https://iyooo.com/zh-hans/news/topic/model/",
+      "pubDate": "2026-12-07T15:21:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "英伟达、微软与OpenAI牵头组建AI智能体数据共享联盟",
+      "summary": "彭博社报道，英伟达、微软、OpenAI与Notion组成联盟，推动不同厂商AI智能体之间的数据与上下文（技能、记忆、插件）互通标准，已发出公开信邀请更多公司加入。",
+      "company": "OpenAI",
+      "source": "Bloomberg",
+      "url": "https://aiexplorershub.com/news/2026-12-07-nvidia-microsoft-openai-and-notion-form-a-group-to-let-ai-agents-share-data-and/",
+      "pubDate": "2026-12-07T17:10:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS SageMaker HyperPod新增训练、部署与可观测能力并集成进Studio",
+      "summary": "亚马逊云科技宣布SageMaker HyperPod (EKS) 将训练任务提交、模型部署与可观测性能力整合进SageMaker Studio，数据科学家可在一个界面完成大模型训推全流程管理。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-training-model-deployment-and-observability-capabilities-for-sagemaker-hyperpod-eks-in-sagemaker-studio/",
+      "pubDate": "2026-12-07T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "英伟达在NeurIPS展示开放模型生态，助力各领域研究",
+      "summary": "英伟达在NeurIPS大会上推出可供研究人员拥有和改造的开放模型系列，覆盖多个学科领域，推动开放模型在科研中的落地应用。",
+      "company": "英伟达",
+      "source": "NVIDIA 官方博客",
+      "url": "https://blogs.nvidia.com/blog/neurips-open-models-research/",
+      "pubDate": "2026-12-07T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "阿里发布Wan2.7-Image图像模型，支持印刷级长文本渲染",
+      "summary": "阿里上线Wan2.7-Image模型，支持最高3K token的印刷级文字渲染（12种语言）、调色盘色调迁移、像素级交互编辑与9图多主体一致性，已在阿里云百炼开放API调用。",
+      "company": "阿里",
+      "source": "AI123",
+      "url": "https://cn.ai123.com/news/1176",
+      "pubDate": "2026-12-07T08:00:00+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "大模型事实性检索三元组证据图信念融合",
+      "title": "Evidential Graph Reasoning for LLM Factuality: A Belief-Function Fusion of Retrieved Triples",
+      "authors": "Afshin Sadeghi, Sebastian Schmidt, Sujan Sai Gannamaneni, Michael Mock",
+      "url": "https://arxiv.org/abs/2612.06456",
+      "arxivId": "2612.06456",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 31,
+          "reason": "DS证据融合实现可解释核验与拒答，贴合大模型推理研究",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "Findings of EACL  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 45.1
+      },
+      "summary": {
+        "abstract": "本文针对检索增强生成（RAG）中证据在模型生成内部被隐式混合、单条事实影响无法刻画、且证据薄弱或冲突时仍强行输出裁决的问题，提出证据图推理方法（Evidential Graph Reasoning）。该方法将检索证据组织为原子事实构成的知识图谱，基于Dempster-Shafer信念函数理论为每条事实赋予分级支持与反驳信度，通过组合式软逻辑算子进行显式融合，并在融合质量不足以支持裁决时主动弃权延迟。在AVeriTeC与PubHealth数据集上跨三个语言模型的实验揭示了检索绑定边界：仅当检索三元组携带方向性信号时符号融合才优于无检索基线，高中性率与错误符号证据解释了优势消失的情形。",
+        "keyTech": [
+          "证据图推理：将检索到的证据结构化为原子事实知识图谱，基于Dempster-Shafer信念函数理论对三元组证据进行显式建模与裁决推理",
+          "分级信度归因：为每条事实分别分配支持假设与反驳假设的分级信度质量，量化单条证据对最终裁决方向与强度的具体贡献",
+          "软逻辑融合：通过组合式软逻辑算子逐步融合各事实的信度质量，聚合为显式计算过程，每个事实的贡献可检查而非隐式推断"
+        ],
+        "innovation": [
+          "显式贡献建模：区别于RAG在生成内部隐式混合证据的做法，将每条事实对裁决结果的影响显式表示，使推理依据可审计、可追溯、可解释",
+          "弃权延迟机制：当融合后的信度质量不足以支持任何裁决时，系统主动弃权并延迟判断，避免在证据薄弱或相互冲突时强行输出结论",
+          "证据理论引入：将Dempster-Shafer证据理论系统性引入检索三元组融合，为不确定与冲突证据下的裁决提供了原则性数学处理框架"
+        ],
+        "conclusion": [
+          "检索绑定边界：在AVeriTeC与PubHealth跨三个语言模型的实验表明，符号融合仅在检索三元组携带方向性信号时才优于强无检索基线",
+          "中性证据失效：较高的中性三元组比例会稀释方向性信号，导致融合优势消失，说明检索证据的方向质量而非数量决定方法有效性",
+          "错误符号误导：回顾性分析发现方向标注错误的有符号证据会误导融合结果，这解释了检索增强优势在部分样本上消失的深层原因"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "通过能量最小化统一推理与规划",
+      "title": "Unifying Reasoning and Planning through Energy Minimization",
+      "authors": "Adrian Rodriguez, Angelica Kim, Yunhui Guo, Yilun Du",
+      "url": "https://arxiv.org/abs/2612.07853",
+      "arxivId": "2612.07853",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 7,
+          "relevance": 8,
+          "total": 30,
+          "reason": "能量最小化统一推理规划，属推理方法创新",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "NeurIPS  2026",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 43
+      },
+      "summary": {
+        "abstract": "本文提出Energy Minimization Search（EMS），用共享训练目标和时间不变能量最小化统一推理与规划。该方法结合Equilibrium Matching与可选对比监督学习每任务能量函数，用能量值评估候选、用能量梯度引导精炼，并在推理时通过更多候选或精炼步数分配计算。实验显示其在四类推理任务上解质量具竞争力，函数评估更少，且参数较扩散式EBM基线少33%-40%。",
+        "keyTech": [
+          "平衡匹配训练：以Equilibrium Matching为核心训练目标，学习按任务定义的能量函数，使低能量对应高质量解，并可叠加对比监督塑造更利于搜索的景观。",
+          "能量梯度精炼：用能量值排序候选解，用能量梯度沿同一固定景观迭代更新解，兼顾打分与局部改进，从而统一推理与规划。",
+          "算力自适应：推理时在固定能量地形上增加候选解数量或精炼步数，为更难实例分配更多函数评估，无需改动模型或重新训练。"
+        ],
+        "innovation": [
+          "统一训练目标：提出EMS，将推理和规划纳入同一训练目标与同一时间不变能量最小化过程，摆脱依赖任务定制的训练推理流水线。",
+          "时不变搜索：不同于扩散EBM沿噪声相关景观退火，EMS始终在固定能量地形上搜索，通过增加计算步数扩展推理深度，而非改变问题地貌。",
+          "对比监督协同：在平衡匹配之外引入可选对比监督，按任务学习能量，使能量差分清好坏解，并为梯度精炼提供更稳定方向。"
+        ],
+        "conclusion": [
+          "解质具竞争力：在四类推理与规划任务上，EMS达到与扩散式EBM基线相当甚至更优的解质量，证明固定能量搜索具广泛适用性。",
+          "函数评估更少：在保持解质量的同时，EMS显著降低函数评估次数，说明候选打分加梯度精炼比反复扩散采样更高效，也更利于控制推理开销。",
+          "参数规模更省：四个推理任务中，EMS较扩散EBM基线减少33%-40%参数，表明更小能量模型已能承载相当求解能力。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "无补全蒸馏：解耦在策略蒸馏与全词表全轨迹",
+      "title": "Distillation Without Completion: Decoupling On-Policy Distillation from Full Vocabularies and Full Rollouts",
+      "authors": "Yuyang Zhang, Yuxin Li",
+      "url": "https://arxiv.org/abs/2612.07748",
+      "arxivId": "2612.07748",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 33,
+          "reason": "解耦在策略蒸馏的KL计算与rollout等待，方法新颖且实测加速明显，属后训练蒸馏方向",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 42
+      },
+      "summary": {
+        "abstract": "本文提出Distillation Without Completion (DWC)框架，解耦在策略蒸馏（OPD）对全词表KL与完整rollout的依赖。词表侧通过学生采样候选子集上的受限前向KL消除稠密输出投影；rollout侧通过固定窗口提前提交、随机边界截断与前缀复用实现无需等待完成的更新，并采用滞后同步避免KV缓存重建。在单张H100上吞吐提升29.1%，数学推理蒸馏加速1.61倍，六基准平均准确率由53.41%升至55.02%。",
+        "keyTech": [
+          "受限词表蒸馏：在学生采样的候选子集上计算受限前向KL散度，替代全词表概率分布计算，同时消除教师与学生双方的稠密输出投影，显著降低每token计算与显存开销。",
+          "窗口提前提交：将生成过程切分为固定长度窗口并提前提交以获取教师监督，利用因果反馈仅依赖当前前缀的性质，无需等待rollout完整结束即可触发参数更新。",
+          "随机边界截断：通过随机边界停止机制修剪超长生成尾部，平滑长度分布，避免长尾rollout阻塞训练流水线，从而提升整体token训练效率与设备利用率。",
+          "前缀复用监督：复用已重计算的序列前缀以极低成本获取额外监督信号，摊薄前向计算开销，增加每步更新中有效监督token的数量与利用率。",
+          "滞后同步机制：在跨多更新窗口场景下采用滞后同步并在同步边界处终止生成，避免跨版本KV缓存重建开销，保障异步流水下rollout与训练的稳定高效衔接。"
+        ],
+        "innovation": [
+          "双重解耦范式：首次将在策略蒸馏从全词表与完整rollout两个继承性约束中同时解耦，论证二者均非OPD的本质要求，重构了高效在策略蒸馏的设计空间。",
+          "候选采样监督：提出少量学生采样候选即足以承载教师监督的核心洞见，将KL计算从稠密全词表压缩至稀疏子集，在保持蒸馏质量的同时大幅削减投影成本。",
+          "因果即时更新：利用教师反馈的因果性仅取决于当前前缀，突破强化学习式episode循环的等待瓶颈，实现rollout未完成状态下的在线即时更新机制。"
+        ],
+        "conclusion": [
+          "吞吐显著提升：在单张H100上，DWC将有监督token吞吐率较Full OPD提升29.1%（3,634对2,814 obs/GPU-s），验证了词表与rollout双解耦带来的系统级效率优势。",
+          "训练大幅加速：数学推理蒸馏任务的端到端完成时间实现1.61倍加速（3.32对5.36小时），显著降低在策略蒸馏的时间与经济成本，提升大规模应用可行性。",
+          "质量不降反升：六项基准的宏观平均准确率从53.41%提升至55.02%，证明效率优化未以牺牲模型质量为代价，反而带来稳定的性能增益，实现效率与质量双赢。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "Feynman-0 Flash：科学任务可扩展强化学习初探",
+      "title": "Feynman-0 Flash: First Steps Toward Scalable RL on Science Tasks",
+      "authors": "Xiangyi Li, Bingran You, Bo Liu, Wenjun Ke, Shuyi Wang, Felix Schwarzfischer, Ria Rosenauer, Min Chen, Carrie Chen, Patrick Butler, Binxu Li, Wenbo Chen, Hanchung Lee",
+      "url": "https://arxiv.org/abs/2612.07814",
+      "arxivId": "2612.07814",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 7,
+          "rigor": 6,
+          "relevance": 9,
+          "total": 29,
+          "reason": "单学科agentic RL跨域迁移，实证初步但方向有价值",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 38
+      },
+      "summary": {
+        "abstract": "论文考察智能体强化学习在单一科学领域训练后能否迁移到其他科学及通用任务。Feynman-0 Flash以GLM-5.3-Flash为基座，仅用物理学家编写的物理研究任务和程序化测试奖励训练；尽管训练数据只来自物理，它在五项基准上均超过基座，并提升Terminal-Bench 4.0编码与Terminal-Bench-Science表现，案例归因指向通用研究行为。",
+        "keyTech": [
+          "单域强化训练：仅取物理学家编写的物理研究任务作训练集，用程序化测试提供可验证奖励，不混多轮问答或多域数据，聚焦检验专门化智能体训练能否外溢为通用研究能力。",
+          "程序验证奖励：奖励只来自可自动执行的测试脚本，而非人工评分或学习奖励模型，使物理研究任务成果可复现、可扩展，并为长程尝试、工具调用和结果修正提供清晰优化信号。",
+          "跨基准评测：在Terminal-Bench 4.0与Terminal-Bench-Science等五项基准统一评估，并用GLM-5.3-Flash官方与复现成绩作对照，区分真实迁移收益与基座本身波动。"
+        ],
+        "innovation": [
+          "物理单域迁移：提出并验证反直觉命题：只在高度规范的物理研究任务上做智能体RL，也能提升其他科学乃至通用终端编码表现，把跨域迁移从偶然观察转为可训练假设。",
+          "研究行为归因：对基座未解而新模型解出的任务做逐案分析，把优势归因于对照任务标准核查输出与长程持续投入等通用研究行为，而非单纯物理事实记忆或题型拟合。",
+          "科学强化路线：给出科学智能体训练路径：用物理学家设计、程序化判分的研究任务替代主观评估，兼顾任务质量与奖励可扩展性，支撑跨科学和编码能力的低成本复制。"
+        ],
+        "conclusion": [
+          "五榜全面领先：仅物理训练的模型在全部五项基准超过GLM-5.3-Flash，包括Terminal-Bench 4.0编码任务，说明单域智能体RL可稳定提升通用代理能力而非只记物理题型。",
+          "科学终端增益：在Terminal-Bench-Science上以pass@1取得10.0%，超过已公布的4.8%；在复现基座未解的六例新解任务里，五例来自物理之外，直接支持跨科学与通用领域迁移。",
+          "行为迁移机制：案例显示增益来自核对任务判据、延长尝试与自我修正等可迁移研究流程；因此构建清晰规范、可自动验收的单一科学任务，是提升多域模型能力的实用路线。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "探测预训练图像生成器的通用视觉任务能力",
+      "title": "Probing Pretrained Image Generators for Universal Vision Tasks",
+      "authors": "Tiange Xiang, Kristine Lu, Ehsan Adeli, Li Fei-Fei",
+      "url": "https://arxiv.org/abs/2612.04585",
+      "arxivId": "2612.04585",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 7,
+          "total": 30,
+          "reason": "冻结权重探测方法新颖，实验充分，偏视觉生成方向",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 37.1
+      },
+      "summary": {
+        "abstract": "本文提出了一种探查预训练图像生成器以完成通用视觉任务的方法。针对纯文本指令难以处理需精确像素布局和输出格式的视觉任务的问题，作者假设大规模预训练已使生成器具备广泛视觉知识，关键在于找到有效的引出方法。研究发现，在保持所有预训练权重冻结的情况下，简单调制层特征输出即可作为有效探查手段；测试时仅需单对视觉演示引导，即可将生成器转向期望输出分布。作者构建了包含13个成熟视觉任务的Generalist Vision Bench基准，采用0%（复制输入）至100%（真值）的评分体系。实验表明，仅用16个随机演示对，六个预训练生成器的平均性能在验证集从20%提升至55%，测试集从23%提升至57%（共17,511个查询）。该探查还揭示了共享任务结构、可预测重度微调排名等特性，并在更多官方基准及视觉内外的挑战性任务上验证了其潜力。",
+        "keyTech": [
+          "特征调制探查：在保持所有预训练权重完全冻结的条件下，仅对模型层特征输出进行调制，即可有效激活生成器中蕴含的视觉知识，实现无需微调的通用视觉任务适配。",
+          "演示引导机制：在测试阶段仅提供单个视觉演示对作为引导，即可将预训练生成器转向期望的输出分布，克服纯文本指令难以精确控制像素布局与输出格式的局限。",
+          "通用视觉基准：构建Generalist Vision Bench基准，收集13个成熟视觉任务，采用从0%（复制输入）到100%（真值）的标准化评分体系，覆盖17,511个测试查询。"
+        ],
+        "innovation": [
+          "冻结权重探查：首次证明简单的层特征调制即可作为高效探查手段，无需任何微调便能从预训练图像生成器中引出广泛视觉知识，挑战了任务必须专门训练的传统范式。",
+          "单样本视觉引导：提出以视觉演示对替代文本指令的任务指定方式，单对示例即可实现任务导向，有效解决文本难以描述精确像素布局和输出格式的根本问题。",
+          "能力诊断价值：简单的探查方法可揭示模型内部共享的任务结构，并能预测重度微调后的排名结果，为低成本评估生成器潜在能力提供全新诊断工具。"
+        ],
+        "conclusion": [
+          "性能大幅提升：仅用16个随机选择的演示对，六个预训练生成器的平均性能在验证集从20%升至55%，测试集从23%升至57%，充分验证了方法的有效性与数据高效性。",
+          "知识预存假设：大规模预训练已赋予图像生成器广泛的视觉知识，性能瓶颈在于缺乏有效引出方法而非知识缺失，简单探查即可释放这些潜在能力。",
+          "跨任务泛化性：该探查方法在更多官方视觉基准以及视觉之内和之外更具挑战性的任务上均获得验证，展现出向通用视觉乃至超越视觉领域扩展的巨大潜力。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "通过正确引导解锁通用机器人策略的隐藏技能",
+      "title": "Unlocking Hidden Skills of Generalist Robot Policies by Steering Them in the Right Direction",
+      "authors": "Ahmet Berke Gokmen, Atakan Topcu, Fiona Ryan, Yutong Bai, Sergey Levine, Trevor Darrell",
+      "url": "https://arxiv.org/abs/2611.39249",
+      "arxivId": "2611.39249",
+      "direction": "embodied",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 5,
+          "total": 29,
+          "reason": "VLA推理时转向新颖，属具身，与大模型训练推理相关性一般",
+          "direction": "embodied"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 34.1
+      },
+      "summary": {
+        "abstract": "通用机器人策略虽能跨场景学习多种操作技能，但当任务要求到达不同物体或目的地时，常反复输出错误运动；实际上策略可能已具备所需动作，只是未选择它。CDS在流匹配空间中从训练数据无监督学习可复用转向方向，作为动作表征偏移稳定改变预测；推理时由人或视觉语言模型给出目标位置来选择方向。在LIBERO、RoboLab-120与真实Franka上均显著提升成功率。",
+        "keyTech": [
+          "流匹配方向学习：从现有训练数据无监督对比学习可复用方向，不依赖标签、不更新权重，方向作为动作表征偏移，能跨场景稳定改变策略预测。",
+          "目标条件推理：推理时由人工或视觉语言模型给出目标位置，据此选择并施加对应方向，把通用策略的隐含技能引导到正确物体或终点。",
+          "全去噪步轻推：相比只改初始噪声的转向，CDS在每个去噪步小幅推动动作分布，直接抵达低概率但正确的动作，避免依赖罕见采样。"
+        ],
+        "innovation": [
+          "失效机理重识：指出正确动作在策略分布中概率低，单靠初始噪声需罕见样本才能到达；逐步去噪施加小推可直达，解释转向失效根源。",
+          "无监督方向库：提出Contrastive Direction Steering，在流匹配空间从训练数据构造对比目标，学习可复用 steering directions，无需人工标注或权重微调。",
+          "表征偏移即控：将方向定义为动作表征的一致偏移，跨场景稳健改变预测；目标位置即插即用选择方向，兼具交互式与自主式测试时控制。"
+        ],
+        "conclusion": [
+          "仿真大幅提效：在留出LIBERO任务上达到基础策略成功率的3.7至7.8倍，说明隐藏技能可被方向选择释放，而非需重新训练策略。",
+          "榜单稳定增益：在RoboLab-120上任务成功率相对提升25%，并在视觉语言动作策略与世界动作模型上均有效，体现跨模型泛化能力。",
+          "真机显著跃升：真实Franka臂得分由32%提升至79%，验证测试时目标条件转向能把反复错误运动纠正为到达不同物体或目的地的运动。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "向行动迁移：关联VLM能力与VLA性能",
+      "title": "What Transfers to Action: Linking VLM Capabilities to VLA Performance",
+      "authors": "Pengyu Yan, Yichen Zhu, Kaixuan Wang, Zecong Tang, Shaojia Xing, Yechi Liu, Haoran Li, Lingyi Meng, Songkai Cheng, Tianjian Gao, Bolin Zhang, Ping Luo, Yu Zhang",
+      "url": "https://arxiv.org/abs/2612.05699",
+      "arxivId": "2612.05699",
+      "direction": "embodied",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 6,
+          "rigor": 8,
+          "relevance": 7,
+          "total": 21,
+          "reason": "VLM到VLA迁移机制分析，方法严谨",
+          "direction": "embodied"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 29.8
+      },
+      "summary": {
+        "abstract": "该文研究更强的视觉语言模型是否带来更强的视觉语言动作策略，以及这些能力在适配后是否仍影响动作预测。作者提出VLM-VLA框架，包含面向操作相关能力的VLM-VLA-Bench，以及结合相关性与干预分析的VLM-VLA-Analysis。实验将评测后的VLM作为VLA骨干训练策略，发现更高基准分数可对应更高闭环成功率；激活补丁进一步显示反事实骨干特征会把动作预测推向反事实方向，且所选能力相关VLM通道可经线性映射部分预测动作敏感VLA通道，表明VLM能力在适配中持续塑造动作。",
+        "keyTech": [
+          "能力基准构建：围绕操作相关能力设计VLM-VLA-Bench，系统评测视觉语言模型在物体、场景与任务泛化中的表征质量，为策略训练提供可比主干依据。",
+          "关联干预分析：VLM-VLA-Analysis结合相关性分析与干预实验，既检验基准分数与闭环成功率是否同步变化，又通过激活补丁验证特征对动作的因果影响。",
+          "主干迁移训练：以候选VLM作为VLA骨干并在相同流程中适配动作输出，控制下游设定，观察世界先验如何经微调保留、重组并映射为末端执行动作。"
+        ],
+        "innovation": [
+          "桥接评测框架：提出VLM-VLA统一框架，把VLM能力评测、VLA策略训练与机制分析串成闭环，明确回答强VLM是否带来强VLA及能力是否贯穿适配阶段。",
+          "反事实干预：用激活补丁替换骨干特征，证明反事实VLM特征会把VLA动作预测推向相应反事实，给出能力影响动作生成的直接因果证据。",
+          "通道线性映射：发现所选能力相关VLM通道位置可经简单线性映射部分预测动作敏感VLA通道，揭示适配后表征保留的结构对应关系。"
+        ],
+        "conclusion": [
+          "分数预示性能：更高VLM基准分数可对应更高闭环成功率，说明与操作相关的能力评测可作为预测下游VLA策略表现的实用先验信号。",
+          "能力持续塑造：VLM能力并非微调后消失，而是经适配保留并参与动作形成；反事实特征偏移动作预测，表明其持续塑造策略输出。",
+          "结构部分继承：动作敏感通道的位置可由VLM能力通道经线性映射部分恢复，提示VLA继承的不只是高层语义，还有可定位的表征结构。"
+        ]
+      }
+    }
+  ]
+}
