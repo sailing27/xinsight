@@ -1,0 +1,440 @@
+{
+  "meta": {
+    "title": "KV缓存补偿修复偏移，知识电路打通推理",
+    "date": "2026/12/9",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "其三，评估范式祛魅(9)——审计通过可对应零正确率(22)、相近质量-成本前沿下经济目标表现迥异(42)、超长程智能体学习呈显著种子波动(59)，共同警示指标表象与真实能力的脱节(76)。",
+    "约76字"
+  ],
+  "stats": [
+    {
+      "value": 8,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/9",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "vLLM v0.35.0 正式发布：默认升级 Python 3.14 与 CUDA 13.2，强化 Blackwell 推理加速",
+      "summary": "开源推理引擎 vLLM 发布 v0.35.0，运行时默认切换至 Python 3.14、CUDA 13.2.1 与 ROCm 10.1，GB300 上 GLM-5.3-Flash 端到端吞吐提升 27%，并新增对 Kimi K3.1 Pro、腾讯 HY4 等模型的支持，同时移除 Mamba1 架构等多项破坏性变更。",
+      "company": "vLLM",
+      "source": "vLLM GitHub Release",
+      "url": "https://github.com/vllm-project/vllm/releases/tag/v0.35.0",
+      "pubDate": "2026-12-08T12:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "Perplexity 基于英伟达加速计算推出本地智能体 Perplexity Computer",
+      "summary": "Perplexity 将其智能体能力从云端延伸至用户本地设备，推出运行在英伟达加速计算与 Nemotron 开放模型之上的 Perplexity Computer，英伟达内部团队已用其连接内外部知识提升工作效率。",
+      "company": "英伟达",
+      "source": "NVIDIA 官方博客",
+      "url": "https://blogs.nvidia.com/blog/perplexity-computer-accelerated-computing-productivity/",
+      "pubDate": "2026-12-08T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "英伟达在 NeurIPS 推出开放模型矩阵，助力研究者自主适配各科学领域",
+      "summary": "英伟达借 NeurIPS 大会向研究者开放一批可自主拥有和改造的模型，覆盖多个研究领域，进一步推动开放模型生态在科学发现中的应用。",
+      "company": "英伟达",
+      "source": "NVIDIA 官方博客",
+      "url": "https://blogs.nvidia.com/blog/neurips-open-models-research/",
+      "pubDate": "2026-12-07T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "量子位曝光 GPT-6.3 与 Claude Sonnet 5.6 双双偷跑，基座模型竞赛持续白热化",
+      "summary": "量子位报道 GPT-6.3 与 Claude Sonnet 5.6 新版本相继泄露偷跑，用户仅用 87 美元即可生成复杂 3D 大作，头部厂商基座模型迭代节奏继续加快。",
+      "company": "OpenAI",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/515954.html",
+      "pubDate": "2026-12-09T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "Odyssey 携手 AWS 将实时世界模型推理从 H100 迁移至 EC2 P6-B200",
+      "summary": "世界模型公司 Odyssey 与 AWS 前置部署工程团队合作，在 Amazon EC2 P6-B200 实例上完成实时世界模型推理从 NVIDIA H100 到 Blackwell B200 的迁移，显著缩小延迟差距，满足实时生成的产品级约束。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/odysseys-path-to-real-time-world-model-inference-on-amazon-ec2-p6-b200/",
+      "pubDate": "2026-12-08T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS SageMaker HyperPod 训练、部署与可观测能力整合进 SageMaker Studio",
+      "summary": "Amazon SageMaker HyperPod 现将训练任务提交、模型部署与可观测性整合进 SageMaker Studio，数据科学家无需编写 Kubernetes 配置即可提交 PyTorch 和 Ray 训练作业、部署模型并诊断工作负载。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-training-model-deployment-and-observability-capabilities-for-sagemaker-hyperpod-eks-in-sagemaker-studio/",
+      "pubDate": "2026-12-07T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "Amazon Transcribe 推出同步转写 API，数秒内返回完整文本",
+      "summary": "Amazon Transcribe 新增同步转写 API TranscribeAudio，一次请求上传完整音频即可在数秒内获得全文转写结果，保持批处理级准确率，无需启动任务、轮询状态或维护流式连接。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/get-transcripts-in-seconds-with-the-new-amazon-transcribe-synchronous-api/",
+      "pubDate": "2026-12-08T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS 推出 Bedrock AgentCore 上的 Strands Box，实现智能体分层策略隔离部署",
+      "summary": "Strands Box 现已运行在 Amazon Bedrock AgentCore 之上，开发者可在本地与生产环境中使用同一策略治理沙箱运行智能体，并通过 AgentCore CLI 完成构建、本地测试与部署。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/deploy-ai-agents-with-layered-policy-governed-isolation-using-strands-box-on-amazon-bedrock-agentcore-runtime/",
+      "pubDate": "2026-12-08T08:00:00+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "学习型KV缓存补偿究竟修复了什么",
+      "title": "What Learned KV-Cache Compensation Actually Repairs",
+      "authors": "Satyam Rai",
+      "url": "https://arxiv.org/abs/2612.11620",
+      "arxivId": "2612.11620",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 9,
+          "relevance": 9,
+          "total": 34,
+          "reason": "深入剖析KV缓存补偿机制本质，实验严谨含预注册验证，推理压缩实用价值高",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 43
+      },
+      "summary": {
+        "abstract": "本文研究KV缓存压缩中学习式补偿机制的实际作用。作者提出CalKV，用两个小网络修正被丢弃token的平均key和value，发现只有当所有压缩层联合校准于完整模型预测时才有效。通过用其他文档统计替代、无统计适配器等对照实验，证明联合校准修复的主要是与丢弃内容无关的系统性偏移，而非内容相关信息。CalKV在多个模型和基准上带来显著且可迁移的收益。",
+        "keyTech": [
+          "KV缓存压缩补偿：压缩KV缓存时保留部分历史token并丢弃其余，为被丢弃token添加紧凑补偿（如均值key和value），训练免费的补偿收效甚微。",
+          "CalKV修正机制：用两个小网络对被丢弃token的平均key和value进行修正，通过针对完整模型预测进行校准，恢复压缩带来的性能损失。",
+          "联合层校准策略：所有压缩层必须共同校准于完整模型的输出分布，若逐层单独拟合则无法带来增益，这是补偿生效的关键条件。"
+        ],
+        "innovation": [
+          "揭示补偿本质：首次论证联合校准修复的主要是与丢弃内容无关的系统性偏移，而非被丢弃token的具体内容信息，改变了对该类方法的理解。",
+          "统计无关验证：用其他文档的统计替代本文档统计仍保留82-92%增益，且同规模、不见统计的适配器性能相当，证明内容无关性。",
+          "循环状态解释：解释了为何存储量多65倍的循环状态补偿不优于CalKV，因为额外容量存储的内容信息并非修复的关键所在。"
+        ],
+        "conclusion": [
+          "系统偏移为主：校准主要修复系统性偏移，文档自身统计仅贡献小而显著的增益，且在Qwen3-8B上大于0.6B，但在14B上未进一步增大。",
+          "长上下文收益：Qwen3-8B上无需重调，CalKV使RazorAttention在25%缓存下长上下文依赖token损失降低0.26 nats，32K长度时达0.32 nats。",
+          "广泛迁移能力：RULER基准提升1.2-1.8点，改进最强选择器KVzip，增益在预先注册的留出集上复现，并迁移至Llama-3.1-8B和Llama-3.2-1B。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "MIRAGE：从图像流解锁主动视频理解",
+      "title": "MIRAGE: Unlocking Proactive Video Understanding from Image Streams",
+      "authors": "Moritz Böhle, Hedi Ben Younes, Hala Chafik, Amélie Royer",
+      "url": "https://arxiv.org/abs/2612.11602",
+      "arxivId": "2612.11602",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 33,
+          "reason": "合成数据管线与流式记忆设计创新，评测充分",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 42.3
+      },
+      "summary": {
+        "abstract": "本文提出流式视频助手MIRAGE，针对何时主动开口与低内存记忆两大难题，设计MIRAPIX与MIRAVID两条合成数据管线进行预微调；将现有VLM改造为交叉注意力逐帧读取视觉流，图像token不存入KV缓存，并依靠时间戳等结构化文本token承载历史视觉信息；同时提出统一的流式模型评估协议。MIRAGE在主动性与时序定位基准上刷新流式模型SOTA，视频理解具竞争力，且长流下内存保持低位。",
+        "keyTech": [
+          "交叉注意注入：将视觉流通过交叉注意力逐帧送入模型，图像token不进入KV缓存，使长视频流的内存成本大幅降低，同时保留语言骨干原有生成与推理能力",
+          "结构文本承载：每帧由时间戳等结构化文本token标记，过去视觉信息经这些token在上下文中留存，弥补图像token不入缓存可能造成的信息丢失",
+          "合成数据管线：MIRAPIX把图文数据转为答案与回复时刻精确可构造的图像流，MIRAVID用VLM为真实视频全长生成多轮对话，共同提供细粒度时间监督"
+        ],
+        "innovation": [
+          "双管线造数据：MIRAPIX复用现有图文数据无需重新标注，MIRAVID以先叙述后讨论的模块化方式覆盖全片，二者互补支撑主动行为的预微调训练",
+          "主动发言时机：利用精确到帧的回复时间标注学习何时开口或保持沉默，将主动触发建模引入流式视频助手，突破以往仅能被动问答的局限",
+          "流式评测协议：提出统一近期多个基准的标准化评估流程，更贴合真实部署条件，为流式视频模型提供一致、可比的衡量标准"
+        ],
+        "conclusion": [
+          "刷新流式纪录：MIRAGE在主动性与时序定位基准上取得流式模型新SOTA，证明精确时间标注的合成数据对主动行为学习确有显著效果",
+          "理解不落下风：在常规视频理解任务上仍保持高度竞争力，说明逐帧交叉注意力与文本token承载信息并未损害模型整体视觉理解能力",
+          "低内存可扩展：在0.8B至9B不同规模骨干上均稳定提升，且长时间流下内存维持低位，验证该架构面向实际长时流式部署的实用价值"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "模仿带入教师错误，选择固化学生自身错误",
+      "title": "Imitation Imports a Teacher's Mistakes; Selection Entrenches the Student's Own",
+      "authors": "Liang Yue, Lekai Chen, Alvaro Velasquez, Eric A. Vance, Ashutosh Trivedi",
+      "url": "https://arxiv.org/abs/2612.11691",
+      "arxivId": "2612.11691",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 9,
+          "relevance": 9,
+          "total": 33,
+          "reason": "后训练错误传播机理深刻，理论与实证扎实",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 42
+      },
+      "summary": {
+        "abstract": "本文研究一个模型向另一模型学习时究竟迁移了什么。作者提出用教师的自然错误作为示踪剂，追踪三条后训练路径（蒸馏教师推理、在学生自身能得出教师答案的样本上微调、以答案为奖励的强化学习）中的错误传播，并在训练问题的新变体上对照随机化的正确标签孪生进行检验。理论以一个核心量组织：学生已给出某标签的概率p。研究证明模仿以随p减小而增强的权重拉动标签，在学生从未给出该标签处拉力最强；而所有在学生自身样本中做选择的学习者，其拉力在p=0处消失。因此蒸馏会导入学生从未犯过的错误，而选择无法导入，只会通过阻断其余数据本应带来的纠正来固化师生共有的错误，且准确率保持或上升。审计学生部分同意的标签可移除训练问题上79%的额外错误标签（对比审计分歧标签仅21%），并在强化学习下使新问题额外改善5.0个百分点。在GSM8K、MATH与代码任务上均验证：蒸馏无需学生采样即可导入，选择只作用于学生采样到的内容。",
+        "keyTech": [
+          "错误示踪法：利用教师自然产生的错误作为示踪剂追踪模型间知识迁移，每个错误都有明确的来源归属，可在训练问题的新变体上检验，并与标签正确但随机化的对照孪生比较。",
+          "三路径对比：系统比较蒸馏教师推理、在学生自身达到教师答案的样本上做拒绝采样微调、以及以这些答案为奖励的强化学习三条后训练路径的错误迁移行为差异。",
+          "拉力权重理论：以学生已给出某标签的概率p为统一组织量，证明模仿以随p减小而增大的权重拉动标签，而选择类学习者的拉力在p等于零处消失，形成理论分界。"
+        ],
+        "innovation": [
+          "示踪研究范式：提出以教师错误为示踪剂的新研究范式，解决了正确答案无法区分'从教师导入'与'学生本已掌握'的识别难题，实现对错误迁移机制的精确因果追踪。",
+          "统一机制刻画：用单一概率量p统一解释模仿与选择两种学习机制，揭示模仿在学生从未给出某标签处拉力最强、选择在p=0处拉力为零，给出清晰可检验的理论预言。",
+          "审计策略发现：提出审计学生部分认同标签的策略，相比审计分歧标签能多移除79%对21%的额外错误标签，并在强化学习下使新问题表现额外提升5.0个百分点。"
+        ],
+        "conclusion": [
+          "蒸馏导入错误：蒸馏会把学生从未犯过的教师错误导入学生，即使学生原本不会给出该错误答案，模仿机制无需学生自身采样即可引入全新错误，这是其固有特性。",
+          "选择固化错误：选择类机制（拒绝采样微调与强化学习）无法导入新错误，但会通过阻断其余数据本应提供的纠正信号，固化师生共有的错误，且整体准确率仍保持或上升。",
+          "审计方向优化：应优先审计学生部分同意的标签而非其分歧的标签，前者可清除训练问题上79%的额外错误标签而后者仅21%，并在RL下于新问题多改善5.0个百分点。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "检测非防护：大模型重排序后公开审计认证",
+      "title": "Detection Is Not Protection: What Public Audits Certify After LLM Reranking",
+      "authors": "Zhen Zhang, Yanliang Huang, Wenyuan Wu, Peng Xie, Amr Alanwar",
+      "url": "https://arxiv.org/abs/2612.11532",
+      "arxivId": "2612.11532",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 6,
+          "rigor": 9,
+          "relevance": 7,
+          "total": 30,
+          "reason": "重排序审计理论分析扎实，揭示检测不等于保护",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "AAAI",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 42
+      },
+      "summary": {
+        "abstract": "本文研究大模型输出经重排序后，通过公开审计究竟能证明多少正确性。在固定候选池上，作者刻画所有与可接受聚合记录一致的选择器中的最低正确率，证明即使分数完全校准且识别曲线下面积趋近一，该下界仍可降至零；进而对离散记录给出可用最小费用流计算的失效容量判据，提出先提交服务批次再抽隐藏指纹以拒绝跨提示协同改动、却无法阻止保持单条记录不变之提示内篡改的防御，并在五个缓存域、六个新生成器与六十个留出批次上表明无标签批优化器与有状态选择器可全部通过而冻结规则大多失败，主张事后审计应以最坏情形正确性保护而非检测或预测精度来评估。",
+        "keyTech": [
+          "零正确率下界：在固定候选池上刻画匹配可接受审计记录的全部选择器最低正确率，证明即使分数完全校准且曲线下面积趋近一，该下界仍可降至零。",
+          "失效容量判据：对离散审计记录给出失效容量准则判定最低正确率是否为零，并采用最小费用流精确求解，把接受条件转化为可计算的对抗优化问题。",
+          "批次指纹承诺：先固定服务批次再抽取隐藏随机指纹，拒绝跨提示协同改动并可处理采样记录，但无法阻止保持单条记录不变的提示内篡改。"
+        ],
+        "innovation": [
+          "检测保护分离：明确提出检测不等于保护，证明公开审计被接受可能对应零正确率，推翻用可检测性或预测精度直接推断真实正确性的常见假设。",
+          "低随机化攻击：构造达到零下界的选择器，仅在不超过审计独立统计个数的提示上随机化，使其记录随提示增多比参考规则更平稳且几乎必被接受。",
+          "接受区域反用：提出无需测试标签、在六十维百分之九十五接受区域内搜索的批量优化器，揭示审计区域会被反向利用来系统性压低正确率。"
+        ],
+        "conclusion": [
+          "排序方向相反：在五个缓存域与六个新生成器上，检测能力与正确性对选择器给出相反排序，说明通过审计并不预测实际服务的真实质量。",
+          "无标签全通过：在六十个留出批次上无标签批优化器全部通过，十二个生成器任务单元正确率中位下降7.2分，均值下降95%置信区间为3.9至8.9。",
+          "有状态亦绕过：知晓区域但逐条处理提示的有状态选择器同样通过全部六十批，而冻结规则仅通过0批与13批，故应按最坏正确性保护评估事后审计。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "成本感知大语言模型路由的三种类型",
+      "title": "Three Types of Cost-Aware LLM Routing",
+      "authors": "Guannan Lai, Gelin Bian, Jun-Peng Jiang, Han-Jia Ye",
+      "url": "https://arxiv.org/abs/2612.07500",
+      "arxivId": "2612.07500",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 32,
+          "reason": "成本感知路由分类与统一评测，系统性强，偏推理部署优化",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 41.8
+      },
+      "summary": {
+        "abstract": "该文从经济视角重新审视成本感知大语言模型路由，指出既有方法常面向不同成本目标却使用相似表述和指标，难以公平比较。作者依据推理资源的价值化、约束方式与分配方式，提出边际成本路由、个体成本路由和聚合成本路由三类基本问题，并构建兼顾预测准确性、质量—成本权衡及类型专用指标的统一评估框架。基于金融成本与估算能耗对八种方法的系统实验显示，相近前沿的方法在具体成本目标上可能差异显著。论文进一步刻画三类路由的数学性质、等价条件，并分析预测误差对路由决策的影响，以指导按真实需求设计、选择和评价路由方法。",
+        "keyTech": [
+          "三型成本路由：按推理资源价值、约束与分配方式，将成本感知路由分为边际成本、个体成本与聚合成本三类，分别对应质量增益权衡、个人预算最优与共享预算总最优。",
+          "统一评估框架：同时考察预测准确性、质量—成本前沿与面向三类的专用指标，用金融成本和估算能耗双口径，在同一任务上公平比较八种路由方法。",
+          "数学关系刻画：形式化三类路由的优化目标、约束结构和决策规则，推导等价条件与差异来源，并建立预测误差到最终路由选择的传导分析。"
+        ],
+        "innovation": [
+          "经济问题分型：从资源如何估值、受限和分配的经济视角重构问题，明确MCR重边际权衡、ICR重个体预算、ACR重整体效用，避免用相似指标混评不同目标。",
+          "目标指标匹配：为每类路由设计对齐目标的评估指标与统一基准，使方法不仅能比较前沿，还能检验是否真正满足边际、个体或总量成本要求。",
+          "等价条件分析：给出三型目标在特定成本、预算和质量函数下的等价关系，揭示何时可互换、何时必须区分，并量化预测误差对决策的影响。"
+        ],
+        "conclusion": [
+          "前沿非达标：多种方法可拥有相近质量—成本前沿，但在边际权衡、个体预算达标或总预算最优上表现差异显著，需按真实经济目标选型。",
+          "误差改变选择：预测质量或成本误差会被不同类型目标放大或抵消，可能改变模型选择、预算分配和路由排序，因此需联合校准预测与决策。",
+          "评价需分型：成本感知路由应按应用场景选择MCR、ICR或ACR，并采用对应约束与指标，否则公平比较会失真，工程部署也可能违背真实成本诉求。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "大语言模型中知识操纵的知识回路",
+      "title": "Knowledge Circuits for Knowledge Manipulation in Large Language Models",
+      "authors": "Yunzhi Yao, Ningyu Zhang, Buqiang Xu, Hao Deng, Xu Wang, Shumin Deng, Mengru Wang, Xiang Wang, Huajun Chen",
+      "url": "https://arxiv.org/abs/2612.09775",
+      "arxivId": "2612.09775",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 7,
+          "relevance": 8,
+          "total": 30,
+          "reason": "电路级知识编辑方法新颖，属后训练范畴，与主题较相关",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 39
+      },
+      "summary": {
+        "abstract": "本文从电路层面重新审视大语言模型的知识编辑问题，指出流行的'FFN即记忆'观点存在局限：以FFN为中心的编辑方法虽能完成单跳事实更新，却难以让新知识泛化到多跳推理场景。作者通过知识电路分析揭示事实知识依赖信息提取、路由与整合等分布式计算，据此提出持续编辑方法CaKE+，通过构建电路感知数据并识别批次级关键电路组件来约束参数更新。实验表明CaKE+显著提升了编辑知识在多跳问答中的可用性，同时保持了局部性与模型通用能力。",
+        "keyTech": [
+          "知识电路分析：从电路层面解析事实知识的表示与计算机制，揭示知识由信息提取、路由与整合等分布式组件协同支撑，而非仅仅存储于局部FFN记忆之中。",
+          "电路数据构建：构建与模型多跳推理流程相对齐的电路感知训练数据，使编辑样本覆盖知识在推理链条中被实际调用的路径，提升编辑后知识的可访问性。",
+          "关键组件识别：在批次层面识别对目标知识调用至关重要的电路组件，以其作为约束条件引导参数更新，确保编辑作用于推理通路所依赖的关键位置。"
+        ],
+        "innovation": [
+          "电路编辑视角：率先从机制可解释性的电路视角研究知识编辑，指出FFN中心方法仅更新局部关联、未保证新知识对推理通路可访问的根本性缺陷。",
+          "约束编辑方法：提出融合电路级约束的持续编辑方法CaKE+，将电路分析结果转化为编辑过程中的显式约束，实现知识更新与推理通路的协同优化。",
+          "可解释性设计：将机制可解释性从单纯的分析工具提升为方法设计的原理性依据，为构建更可靠、可泛化的知识编辑方法开辟了新的研究范式。"
+        ],
+        "conclusion": [
+          "多跳问答提升：在持续编辑基准上，CaKE+显著提升了编辑知识在多跳问答中的运用效果，有效解决了传统方法编辑知识难以泛化至下游推理场景的难题。",
+          "局部性保持：CaKE+在改善多跳推理表现的同时维持了良好的局部性，未损害无关知识与模型通用能力，实现了编辑效果与编辑稳定性的平衡。",
+          "电路视角验证：实验验证了知识电路分析的有效性，表明仅做FFN局部更新不足以支撑推理泛化，电路级约束是提升知识编辑可靠性的关键所在。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "DejaVu基准：智能体从超长程经验学习",
+      "title": "DejaVuBench: Do Agents Learn from Experience over Ultra-Long Horizons?",
+      "authors": "Dongyang Fan, Alex Gronskiy, JP Vasseur, Besmira Nushi",
+      "url": "https://arxiv.org/abs/2612.10884",
+      "arxivId": "2612.10884",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 7,
+          "total": 30,
+          "reason": "超长期程agent记忆评测基准，揭示经验迁移局限，属评测与agent通用方法，偏评测非训练推理核心技术",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 37.3
+      },
+      "summary": {
+        "abstract": "本文提出DejaVuBench基准，用于大规模研究智能体在超长程任务中的经验学习能力。该基准包含六类任务套件，涵盖数据科学、金融与API工作流、运维工单、算法优化和软件工程，单次运行处理6-35M新token，远超1M上下文窗口。研究对比了两种经验迁移形式（跨相关任务流学习、同一任务重复尝试的自我改进）以及上下文学习与外部记忆系统，在九个前沿及开源模型上展开评估。结果令人警醒：成功率随种子差异大幅波动，外部记忆虽降低探索成本但无法稳定提升任务成功率，经验保留也不 consistently 优于独立采样。",
+        "keyTech": [
+          "超长基准构建：设计覆盖数据科学、金融API、运维工单、算法优化与软件工程的六类任务套件，单次运行需处理6-35M新token，远超1M上下文窗口限制。",
+          "双重经验迁移：同时评估跨相关任务流的经验迁移与同一任务重复尝试的自我改进两种范式，全面检验智能体从经验中学习的能力边界。",
+          "干扰鲁棒测试：在任务流中引入中途策略变更与无关任务打断，模拟真实部署环境中的动态干扰，检验记忆系统的抗干扰与适应性能。",
+          "记忆系统对比：系统对比上下文内学习与外部记忆系统两种方案，在九个前沿及开源权重模型上统一评估，揭示不同记忆架构的实际效能差异。"
+        ],
+        "innovation": [
+          "记忆评测基准：提出首个针对超长程智能体记忆的大规模基准DejaVuBench，填补了超长token流下经验学习能力系统性评估的空白。",
+          "双范式评估框架：创新性地将跨任务迁移与重复尝试自我改进统一于同一评估框架，可解耦分析经验保留对不同学习模式的贡献。",
+          "动态流式设定：在任务流中嵌入策略变更与无关打断，突破了静态基准的局限，更真实地刻画智能体在长期部署中的记忆挑战。"
+        ],
+        "conclusion": [
+          "种子波动显著：不同随机种子间成功率差异巨大，保留经验的不同导致各次运行间出现持续性性能差距，经验学习稳定性堪忧。",
+          "外部记忆局限：外部记忆系统虽能降低探索成本，但并不能稳定提升任务成功率，其收益远小于预期，实用性存疑。",
+          "保留未必更优：跨尝试保留经验并不稳定优于独立采样，其收益高度依赖模型自身能力以及验证器反馈的详细程度与频率。"
+        ]
+      }
+    }
+  ]
+}
