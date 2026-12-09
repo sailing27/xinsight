@@ -1,0 +1,421 @@
+{
+  "meta": {
+    "title": "在策略蒸馏照见能力边界，稀疏编辑图只动必要令牌",
+    "date": "2026/12/10",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "大模型训练与推理技术领域最新研究进展和技术突破，涵盖多维度技术趋势分析、重点论文核心观点和实验成果，以及产业化应用现状和未来发展方向。"
+  ],
+  "stats": [
+    {
+      "value": 6,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/10",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "媲美科技完成数千万元天使+轮融资，沐曦股份领投",
+      "summary": "端侧语音基础模型公司媲美科技（Lychee AI）获沐曦股份与孚腾资本领投，推进约20亿参数的LycheeVoice 2.0等端侧语音模型商业化落地。",
+      "company": "媲美科技",
+      "source": "投资界",
+      "url": "https://news.pedaily.cn/202612/573034.shtml",
+      "pubDate": "2026-12-09T09:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS发布AgentCore Payments，支持智能体商务支付",
+      "summary": "Amazon Bedrock AgentCore新增payments能力，智能体可通过统一API接入Stripe、PayPal和Amazon Pay，在对话中直接完成下单与买家授权支付。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/agentcore-payments-now-supports-agentic-commerce-with-stripe-paypal-and-amazon-pay/",
+      "pubDate": "2026-12-09T17:59:36.000Z"
+    },
+    {
+      "type": "news",
+      "title": "Odyssey基于Amazon EC2 P6-B200实现实时世界模型推理",
+      "summary": "Odyssey与AWS前置部署工程团队合作，将实时世界模型推理从H100迁移至Blackwell架构的B200实例，显著缩小延迟差距，满足实时交互产品的延迟约束。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/odysseys-path-to-real-time-world-model-inference-on-amazon-ec2-p6-b200/",
+      "pubDate": "2026-12-08T21:36:23.000Z"
+    },
+    {
+      "type": "news",
+      "title": "Perplexity Computer落地本地智能体，依托英伟达加速计算与Nemotron开源模型",
+      "summary": "Perplexity将智能体从云端延伸到用户本地机器，采用英伟达加速计算和Nemotron开源模型，并在英伟达内部用于连接内外部知识提升团队效率。",
+      "company": "英伟达",
+      "source": "NVIDIA 官方博客",
+      "url": "https://blogs.nvidia.com/blog/perplexity-computer-accelerated-computing-productivity/",
+      "pubDate": "2026-12-08T16:12:03.000Z"
+    },
+    {
+      "type": "news",
+      "title": "秘塔将AI视频生成价格打到1分钱/秒，2K大片15秒仅需2毛",
+      "summary": "秘塔基于满血MiniMax H3推出超低价AI视频生成服务，实现\"抽卡自由\"，大幅拉低视频生成推理成本。",
+      "company": "MiniMax",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/516214.html",
+      "pubDate": "2026-12-10T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "英伟达开源模型获NeurIPS最佳论文，浙大校友三年两夺",
+      "summary": "英伟达开源模型斩获NeurIPS最佳论文奖，为经历11月风波的英伟达赢得学术界最高认可。",
+      "company": "英伟达",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/516163.html",
+      "pubDate": "2026-12-09T09:56:30.000Z"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "面向同策略后训练的能力边界学习与超越",
+      "title": "Learning at and Beyond the Competence Boundary for On-Policy Post-Training",
+      "authors": "Yilei Zhao, Wentao Zhang, Xuan Wang, Lei Xiao, Wei Yang Bryan Lim",
+      "url": "https://arxiv.org/abs/2612.06757",
+      "arxivId": "2612.06757",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 33,
+          "reason": "能力边界选任务+错误定向生成，GRPO后训练扎实",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 43.2
+      },
+      "summary": {
+        "abstract": "本文针对在线策略后训练中持续失败仅暴露能力缺陷却无法自动产生新练习的关键空白，提出CASE框架，即能力感知选择与错误靶向生成的自适应后训练方法。该框架每轮保留贴近学生模型当前能力边界的任务，并由教师代理诊断反复出现的失败、生成经认证的中间问题以针对底层弱点，学生随后在选定与生成任务上通过组相对策略优化结合可执行奖励进行学习。基于Qwen-3.5-9B在代码、数学、金融领域的实验表明，任务选择与错误靶向生成带来互补增益，域外基准平均pass@1较基座模型提升7.69个百分点。",
+        "keyTech": [
+          "能力边界选题：每轮依据学生模型当前能力动态筛选任务，仅保留处于能力边界附近、难度适中的任务参与训练，实现任务分布随能力演化的自适应调整。",
+          "错误靶向生成：由教师代理诊断学生反复出现的失败模式，定位底层能力弱点，自动生成经过验证的中间难度问题，为缺陷能力提供针对性练习素材。",
+          "可执行奖励：学生在选定任务与新生成任务上实时采样响应，采用组相对策略优化算法并结合可执行奖励信号更新策略，确保训练反馈客观可靠。"
+        ],
+        "innovation": [
+          "双分布自适应：同时适配响应分布与任务分布，突破传统在线策略后训练仅调整响应、课程学习仅从既有任务池选择的局限，形成更完整的自适应训练范式。",
+          "失败转化练习：首次指出持续失败仅揭示能力缺陷却无法自行创造克服缺陷所需练习的关键空白，并通过错误靶向生成机制系统性填补该空白。",
+          "师生协同机制：将能力感知选择与错误靶向生成统一于同一框架，教师生成的中间问题经严格验证且精准指向诊断出的弱点，兼具质量保障与训练针对性。"
+        ],
+        "conclusion": [
+          "模块增益互补：实验分析显示能力感知任务选择与错误靶向题目生成带来互补性增益，二者结合的效果显著优于单独使用任一模块。",
+          "性能显著提升：基于Qwen-3.5-9B在代码、数学、金融三领域的评估表明，CASE在域外基准上平均pass@1较基座模型提升7.69个百分点。",
+          "跨域泛化有效：方法在代码、数学、金融等异质领域均取得改进，且域外基准表现突出，说明在能力边界及其之外学习的机制具有良好泛化能力。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "教师并非皆可达：在策略蒸馏的统计流形视角",
+      "title": "Not All Teachers Are Reachable: A Statistical Manifold View of On-Policy Distillation",
+      "authors": "Mohan Jing, Yue Yang, Kaili Zhang, Bo Tang, Tao Liu, Weiqing Li",
+      "url": "https://arxiv.org/abs/2612.11322",
+      "arxivId": "2612.11322",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 32,
+          "reason": "流形视角解析在线蒸馏可达性，视角新颖实验充分",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 42.3
+      },
+      "summary": {
+        "abstract": "本文从统计流形视角研究在策略蒸馏（OPD）中教师模型的可达性问题。作者将学生流形定义为学生架构所能表示的分布集合，指出当教师输出分布位于该流形之外时教师即不可达。实验表明：同架构RL教师按构造可达，Qwen3-1.7B蒸馏自自身RL模型时top-16重叠率达0.9816、KL仅0.0016；而同族更大教师（Qwen3-4B/8B-RL）难以拟合，重叠率停滞在0.75附近。预RL与RL分布的归一化几何混合目标仍贴近学生流形，多个混合权重下均可高精度拟合。多教师场景中，域路由蒸馏优于教师分布混合的无路由蒸馏，平均重叠率0.9759、平均KL为0.0036。",
+        "keyTech": [
+          "在策略蒸馏：采用在策略蒸馏方法从强化学习教师模型迁移能力，在学生模型自身生成的样本上对齐教师输出分布，实现计算高效的模型能力传递。",
+          "统计流形刻画：从统计流形视角分析蒸馏过程，将学生流形定义为其架构可表示的分布集合，当教师输出分布偏离该流形时即判定教师不可达。",
+          "几何混合目标：构建预RL与RL输出分布的归一化几何混合作为蒸馏目标，通过在0.8至1.2间调整混合权重，验证学生对中间分布的拟合能力。",
+          "域路由蒸馏：在多教师蒸馏中按领域路由选择对应教师分别蒸馏，避免直接混合多教师输出分布，提升对各领域RL教师的拟合精度。"
+        ],
+        "innovation": [
+          "可达性新视角：首次从统计流形角度形式化定义教师可达性概念，指出教师不可达的本质是其输出分布位于学生架构可表示的流形之外。",
+          "流形邻近发现：发现预RL与RL分布的几何混合目标仍贴近学生流形，Qwen3-1.7B/4B/8B在五个混合权重下拟合重叠率均超0.94、KL低于0.01。",
+          "路由优于混合：提出域路由多教师蒸馏策略，证明其比基于教师分布混合的无路由蒸馏更贴近各领域教师，为多教师蒸馏实践提供新范式。"
+        ],
+        "conclusion": [
+          "同构教师可达：同架构RL教师按构造可达，Qwen3-1.7B蒸馏自自身RL模型时top-16重叠率达0.9816、KL散度仅0.0016，验证了可达性理论。",
+          "大教师难拟合：同族更大教师更难拟合，以Qwen3-4B-RL和Qwen3-8B-RL为教师时重叠率停滞在0.75附近，最终KL分别为0.2907和0.1665。",
+          "路由蒸馏更优：域路由蒸馏在数学和代码领域平均最终重叠率达0.9759、平均KL为0.0036，明显优于教师分布混合的无路由蒸馏方案。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "在策略蒸馏中的恢复、迁移与遗忘",
+      "title": "Recovery, Transfer and Forgetting with On-Policy Distillation",
+      "authors": "Ashutosh Adhikari, Florian Strub, Tom Hosking",
+      "url": "https://arxiv.org/abs/2612.13544",
+      "arxivId": "2612.13544",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 8,
+          "rigor": 9,
+          "relevance": 9,
+          "total": 33,
+          "reason": "系统实证OPD继承/迁移/遗忘规律，结论实用",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 42
+      },
+      "summary": {
+        "abstract": "本论文对现代语言模型后训练中的关键方法——在策略蒸馏（On-Policy Distillation, OPD）进行了系统性研究，旨在回答学生模型从教师模型中究竟继承了什么这一核心问题。研究在真实实验环境下构建了严谨的评测框架，从三个维度考察蒸馏效果：在蒸馏领域对教师专业能力的恢复程度、在未蒸馏领域的知识迁移能力、以及对教师和蒸馏数据均未覆盖技能的遗忘情况。实验覆盖两个模型家族、三个领域、RL与SFT两类教师、单教师与多教师设置。核心发现是：学生模型能恢复超过95%的教师专业能力；在从未见过目标领域任何提示的情况下，能显著但部分地迁移教师在其他领域的专长；且不存在系统性遗忘。进一步分析表明，能力恢复在训练早期即达成并在后续训练中保持稳定，迁移能力随训练步数增加而增长，更长的训练不会引发遗忘。这些结论在多教师蒸馏、SFT教师蒸馏及跨模型规模蒸馏中均得到验证，证明OPD是一种样本高效且鲁棒的方法，实践者可以放心扩展蒸馏规模而无需牺牲学生的其他能力。",
+        "keyTech": [
+          "在策略蒸馏框架：采用On-Policy Distillation技术，学生模型在自身生成的数据上接受教师监督信号训练，区别于离线蒸馏，能更真实地反映学生从教师继承能力的动态过程，是现代模型后训练的核心方法。",
+          "三维评测体系：构建恢复、迁移、遗忘三维度系统化评测框架，分别量化蒸馏领域内教师专长恢复度、未蒸馏领域的能力迁移程度、以及非覆盖技能的保持情况，全面刻画蒸馏的能力传递机制。",
+          "多场景实验设计：实验横跨两个模型家族、三个任务领域、RL与SFT两类教师模型、单教师与多教师两种设置，并验证跨模型规模蒸馏，确保研究结论的广泛适用性与鲁棒性。"
+        ],
+        "innovation": [
+          "恢复迁移遗忘三联分析：首次系统性地将蒸馏效果分解为恢复、迁移、遗忘三个正交维度进行量化研究，回答了学生模型从教师处继承了什么、未蒸馏领域如何变化、以及依赖何种教师等基础性开放问题。",
+          "零样本迁移发现：揭示学生模型在从未见过目标领域任何提示的情况下，仍能显著迁移教师在该领域的专业能力，虽为部分迁移但随训练步数持续增长，为跨领域知识传递提供了新证据。",
+          "无遗忘机制验证：通过长期训练实验证实OPD不引发系统性遗忘，即使教师与蒸馏数据均未覆盖的技能也能完整保留，推翻了蒸馏必然损害其他能力的传统担忧。"
+        ],
+        "conclusion": [
+          "高恢复早收敛：学生模型可恢复超过95%的教师专业能力，且能力恢复在训练早期即已达成并在后续训练中稳定维持，表明OPD具有极高的样本效率，无需冗长训练即可继承教师专长。",
+          "迁移渐进增长：教师专长向未蒸馏领域的迁移显著但部分发生，且迁移程度随训练步数增加而持续提升，说明延长蒸馏训练可不断增强学生的跨领域能力而不产生副作用。",
+          "扩展安全无忧：更长训练不导致遗忘，结论在多教师、SFT教师及跨规模蒸馏中均成立，证明OPD是鲁棒的扩展方法，实践者可放心扩大蒸馏规模而无需以牺牲学生其他能力为代价。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "VLX-Decide：跨数字与物理环境的多模态智能体系统一模型",
+      "title": "VLX-Decide: A System One Model for Multimodal Agents across Digital and Physical Environments",
+      "authors": "Tiancheng Zhao, Peng Liu, Yibo Ma, Chunxin Fang, Kyusong Lee",
+      "url": "https://arxiv.org/abs/2612.11416",
+      "arxivId": "2612.11416",
+      "direction": "rsi",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 31,
+          "reason": "MoR架构与RSI训练有新意，实验较充分",
+          "direction": "rsi"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 40.2
+      },
+      "summary": {
+        "abstract": "VLX-Decide是一个面向数字与物理环境多模态智能体的System 1决策模型，通过单次前向传播将指令和多模态上下文映射为候选答案的概率分布。模型引入混合读出（MoR）机制，结合答案码预测与门控匹配，并采用递归自我改进（RSI）训练2B和27B模型。同时提出包含4400个图像与视频决策的MADI基准，27B模型以85.9分领先全部29个基线，2B模型也超越最强27B基线9.2分。",
+        "keyTech": [
+          "混合读出机制：MoR将答案码预测与可学习门控相结合，门控负责将查询与各候选表示进行匹配，在单次前向传播中输出候选概率分布，显著提升多候选场景的判别能力。",
+          "递归自改进训练：采用RSI方法训练2B与27B模型，利用反复出现的评估错误指导后续训练轮次，形成错误驱动的迭代优化闭环，持续提升模型决策准确率。",
+          "单次前向决策：System 1模型将指令与多模态上下文直接映射为候选分布，无需逐步推理即可快速决策，统一覆盖屏幕界面元素选择与机器人轨迹选择等场景。"
+        ],
+        "innovation": [
+          "快思考决策范式：提出面向多模态智能体的System 1决策模型，将数字环境与物理环境中的选择问题统一为候选概率分布预测，实现跨环境的通用快速决策框架。",
+          "门控匹配设计：在答案码预测之外引入可学习门控机制，显式匹配查询与每个候选的表示，解决候选数量增多时的判别瓶颈，构成MoR架构的核心组件。",
+          "MADI评测基准：构建包含4400个图像与视频决策、覆盖六项具身能力的多模态智能体决策指数基准，作为held-out测试集为领域提供标准化评测工具。"
+        ],
+        "conclusion": [
+          "多候选显著增益：在三随机种子对照文本实验中，MoR使域内准确率整体提升1.0个百分点，在候选数达十个及以上的问题上提升幅度达4.1个百分点。",
+          "RSI持续进化：经过多轮递归自我改进训练，2B模型在公开Decision Index文本赛道上的成绩从35.3分提升至64.5分，验证了错误驱动迭代范式的有效性。",
+          "全面领先基线：VLX-Decide-27B以85.9分在MADI全部六项能力上领先29个基线；2B模型取得80.4分，超越最强的27B基线模型达9.2分。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "神奇词元哪里改：稀疏编辑图快速忠实编辑",
+      "title": "Fantastic Tokens and Where to Edit Them: Fast, Faithful Editing with Sparse Edit Maps",
+      "authors": "Chih-Hao Lin, Jin Huang, Haoxiang Li, Shenlong Wang",
+      "url": "https://arxiv.org/abs/2612.11698",
+      "arxivId": "2612.11698",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 7,
+          "total": 30,
+          "reason": "扩散模型稀疏token编辑，推理加速显著但属视觉领域",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 38.4
+      },
+      "summary": {
+        "abstract": "针对图像与视频编辑器即便局部编辑也重生成全部token、导致未编辑内容漂移并付出整图计算代价的问题，本文发现局部编辑仅存在于少数潜变量token中，将其粘贴回输入潜变量即可保留编辑且不影响其余内容。据此提出Revelio：由编辑扩散Transformer复用而来的图预测器单次前向预测稀疏编辑图，同模型微调得到的稀疏编辑器只去噪被标记token、其余从输入复制，使未编辑token精确保留且计算随编辑范围变化。实验在少步、多步图像编辑器与视频编辑器上实现高质量编辑，扩散Transformer计算降低2.8至3.9倍，优于先前区域跳过方法并具更强内容保存，还支持图引导编辑与多轮无漂移编辑。",
+        "keyTech": [
+          "稀疏编辑图：复用编辑扩散Transformer作为图预测器，单次前向预测需修改token的稀疏二值编辑图，无需额外定位模型即可标出局部编辑区域。",
+          "稀疏去噪编辑：将同一模型微调为稀疏编辑器，仅对被标记token执行去噪，未标记token直接从输入潜变量复制，使计算量跟随编辑范围而非整图。",
+          "令牌粘贴验证：通过把少量编辑token贴回输入潜变量即可保留编辑效果，证明局部编辑集中分布，为只改必要token提供直接经验依据。"
+        ],
+        "innovation": [
+          "编辑即令牌：提出局部编辑蕴含于少数潜token的洞见，把编辑重构为定位并仅修改必要token，从源头避免全量重生成造成的漂移与算力浪费。",
+          "单步图预测：让图预测器与编辑器共享扩散Transformer表示并一次前向产出编辑图，相比先分割再编辑流程更低延迟，更易扩展到图像与视频。",
+          "保真计算耦合：未编辑token在潜空间精确保留，扩散计算随编辑区域自适应缩放，使加速与内容保真相互统一而非彼此折中。"
+        ],
+        "conclusion": [
+          "显著降算力：在少步与多步图像编辑器及视频编辑器上，扩散Transformer计算量降低2.8至3.9倍，超过以往区域跳过方法，同时维持高质量编辑。",
+          "保真更优：未编辑token被精确复制而非重新生成，内容保存优于先前方法，有效抑制局部编辑引发的全局漂移、身份变化与背景不一致。",
+          "新编辑范式：稀疏编辑图进一步支持按图引导编辑与多轮无漂移编辑，表明token级编辑既快又忠实，可成为图像与视频编辑的通用框架。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "AI智能体说服与谈判的结果导向过程评估",
+      "title": "Measuring How AI Agents Persuade and Negotiate: Outcome-Grounded Process Evaluation of Strategic Dialogue",
+      "authors": "Laurentiu-Georgian Vasilescu, Ritvik Gupta, Pavlos Andreadis",
+      "url": "https://arxiv.org/abs/2612.13673",
+      "arxivId": "2612.13673",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 6,
+          "rigor": 8,
+          "relevance": 6,
+          "total": 27,
+          "reason": "结果锚定评审评估方法新颖严谨，属评测研究，离训练推理较远",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "the NeurIPS  2026",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 38
+      },
+      "summary": {
+        "abstract": "本研究针对AI智能体在说服与谈判等战略对话中如何影响人类决策的测量问题，提出结果锚定的过程评估方法：基于理论构建评分量规，让LLM评委在回复级与轨迹级对对话行为打分，并检验评分能否在各交互阶段预测最终决策。在谈判任务中，该量规于交互末四分位将留出预测误差降低39.3%，远超通用NLG质量量规的4.3%；行为评分早期预测成功、晚期预测失败，此动态被整体评分平均化掩盖；人类评分者与低成本评委一致性及预测力相当；仅更换量规即迁移至慈善捐赠说服场景，预测误差降低27.0%。该工具为开发者提供行为级反馈，为研究者提供度量智能体行为与人类决策关系的手段。",
+        "keyTech": [
+          "结果锚定验证：以记录的最终决策作为金标准检验LLM评委评分，突破仅比较人机评分一致性的传统做法，确认评分对应真实结果而非仅模仿人类打分方式",
+          "双层过程评分：基于理论构建评分量规，LLM评委在回复级与轨迹级两个粒度对战略对话行为进行打分，实现细粒度的行为过程刻画与量化",
+          "分阶段预测检验：将交互进程划分为四分位阶段，逐阶段评估行为评分对最终决策的预测误差削减幅度，捕捉随时间变化的成功与失败信号"
+        ],
+        "innovation": [
+          "结果本位范式：提出仅凭记录结果即可验证评委的新测试范式，将评委效度标准从'评得像人一样'提升为'预测真实决策'，重新定义评委验证方法",
+          "时变效应揭示：首次发现行为评分在交互早期预测成功、晚期预测失败的动态模式，证明整体对话评分会将该效应平均化掩盖，确立分阶段评估必要性",
+          "量规化迁移：仅更换理论评分量规即可将评估工具从谈判迁移至慈善捐赠说服场景，评委与流程保持不变，展示工具的模块化设计与跨域通用性"
+        ],
+        "conclusion": [
+          "谈判预测显著：强推理评委下理论量规在末四分位削减39.3%留出预测误差，通用NLG量规仅削减4.3%且不比显式协议拒答信息提供更多增量，本量规则仍有",
+          "人机判断等效：应用同一量规时，人类评分者与低成本LLM评委间的一致性不低于人类彼此之间的一致性，且双方评分对最终决策的预测能力相当",
+          "说服迁移有效：在慈善捐赠说服任务中，同一评委下理论量规于末四分位削减27.0%预测误差，而通用量规不优于基准率，验证工具跨领域有效性"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "面向Minimax-H3的稀疏流式实时视频编辑",
+      "title": "Sparsity for Streaming: Towards Real-Time Video Editing on Minimax-H3",
+      "authors": "Zhonghao Dai, Yunfeng Wu, Songhua Liu",
+      "url": "https://arxiv.org/abs/2612.13358",
+      "arxivId": "2612.13358",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 8,
+          "rigor": 6,
+          "relevance": 8,
+          "total": 29,
+          "reason": "稀疏注意力实现流式视频编辑推理加速，实用性强",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 37.1
+      },
+      "summary": {
+        "abstract": "本文针对基于多模态扩散Transformer（MMDiT）的视频生成模型（如H3）在视频编辑中面临的两大挑战——目标帧依赖未来帧导致无法流式生成、注意力开销随视频长度二次增长导致编辑缓慢——提出了F[formula]Edit流式视频编辑框架。其核心是稀疏注意力机制：每个目标帧仅关注对应的源帧和有界窗口内的目标键值token，从而消除未来依赖、实现线性复杂度，并支持包括空间布局变化在内的广泛编辑。此外，框架引入编辑区域头，在第一步去噪后仅处理待编辑区域的token以进一步加速，并通过在自身样本上进行偏好优化提升编辑质量。实验表明，该方法编辑质量与离线编辑相当，流式模式下端到端速度在两张A100上达2.4 FPS、八张B200上达24 FPS。",
+        "keyTech": [
+          "稀疏注意力：每个目标帧仅关注对应的完整源帧和有界窗口内的目标键值token，打破全双向注意力结构，消除对未来帧的依赖，使注意力复杂度随视频长度线性增长。",
+          "编辑区域头：在第一步去噪之后识别出需要编辑的区域，后续去噪步骤仅处理这些区域内的token，显著削减冗余计算量，从而进一步加速整个编辑流程。",
+          "偏好优化训练：利用编辑器自身生成的样本进行偏好优化，精炼模型的编辑能力与输出质量，使流式编辑效果进一步提升，逼近离线编辑的水准。"
+        ],
+        "innovation": [
+          "流式免强训：移除编辑对未来token的依赖，无需单独的teacher-forcing或self-forcing训练阶段即可实现流式编辑，与需要分阶段训练的先有方法形成鲜明对比。",
+          "线性复杂度：注意力计算复杂度由关于视频长度的二次降为线性，大幅降低长视频编辑的计算开销，使实时视频编辑成为可能，并带来更好的长度可扩展性。",
+          "整帧源关注：不同于以往仅在对应空间位置叠加源特征的做法，完整关注对应源帧可支持更广泛的编辑类型，包括改变空间布局等结构性编辑任务。"
+        ],
+        "conclusion": [
+          "质量媲美离线：实验表明F[formula]Edit的流式编辑质量与离线编辑相当，验证了稀疏注意力设计在保持编辑质量的同时实现流式化的有效性。",
+          "实时性能达成：流式模式下端到端运行速度在两张A100 GPU上达到2.4 FPS，在八张B200 GPU上达到24 FPS，真正实现了实时视频编辑的目标。",
+          "训练流程简化：框架无需单独的teacher-forcing或self-forcing阶段即可支持流式生成，简化了训练与部署流程，降低了流式视频编辑的落地门槛。"
+        ]
+      }
+    }
+  ]
+}
