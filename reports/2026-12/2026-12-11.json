@@ -1,0 +1,386 @@
+{
+  "meta": {
+    "title": "表达Fisher加权黎曼模型合并用于OFT多任务适配，基本准",
+    "date": "2026/12/11",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本组论文表明，大模型训练与推理正由单点性能优化转向效率、知识与评测机制协同重构：证据链KV记忆编译、MFlashKV的模型—存储协同稀疏注意力及常开感知具身智能，分别指向结构化知识调用、低成本推理服务与实时交互部署。共同创新包括：将隐含假设转为可验证目标，VLM剪枝以激活保真替代任务或表征相似性判断，正交微调合并以黎曼Fisher几何取代欧氏相加；用重学习成本揭示“遗忘”多为知识隐藏；以强教师与负向引导的自我对比改进蒸馏，减少额外训练依赖。其启示是，不能仅凭任务相近、输出停止或平均增益判断成效；工程应推进数据、模型与存储联合设计，研究应强化保真、残留和分任务评估，使效率提升、知识删除与能力合并更可审计、更可迁移。"
+  ],
+  "stats": [
+    {
+      "value": 6,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/11",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "谷歌DeepMind发布AlphaFold Kinome，预测激酶如何开关蛋白质",
+      "summary": "DeepMind发布基于AlphaFold 3的分子生物学模型AlphaFold Kinome，可预测372种人类激酶对蛋白位点的修饰关系，将候选激酶清单缩短近三分之二，并在AlphaFold数据库放出超1.5亿条激酶信号预测。",
+      "company": "谷歌",
+      "source": "Google DeepMind 官方博客",
+      "url": "https://deepmind.google/blog/alphafold-kinome-mapping-the-internal-wiring-of-the-cell/",
+      "pubDate": "2026-12-10T22:06:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "英伟达展示Omniverse与前沿AI模型融合：开发者用AI智能体把想法变成仿真应用",
+      "summary": "英伟达官方博客介绍开发者如何将前沿大模型与Omniverse库结合，自动完成资产组装、物理与渲染连接、场景校验等仿真应用构建流程，加速从想法到可运行仿真的转化。",
+      "company": "英伟达",
+      "source": "NVIDIA 官方博客",
+      "url": "https://blogs.nvidia.com/blog/developers-simulation-frontier-ai-agents/",
+      "pubDate": "2026-12-10T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "亚马逊SageMaker AI打通Glue数据目录，模型与数据资产统一治理",
+      "summary": "AWS宣布SageMaker AI与Glue Data Catalog及AWS Context集成，团队可在同一目录下发现、治理和复用模型、特征组、评估器与数据集，沿用数据分析既有的权限与血缘体系。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/amazon-sagemaker-ai-now-announces-integration-with-aws-glue-data-catalog-and-aws-context/",
+      "pubDate": "2026-12-10T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS为Bedrock AgentCore上线持续洞察功能，自动追踪AI智能体的反复故障",
+      "summary": "亚马逊Bedrock AgentCore新增continuous insights能力，可对智能体会话中的失败模式自动聚类并赋予稳定ID，帮助开发者判断提示词、工具或模型变更是否真正解决了复发问题。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/track-agent-failures-with-continuous-insights-in-amazon-bedrock-agentcore/",
+      "pubDate": "2026-12-10T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "黄仁勋年薪被降至1美元，奖金停发、新股票激励也没了",
+      "summary": "据量子位报道，英伟达披露黄仁勋薪酬被调整为年薪1美元，现金奖金停发、新股票激励暂停，引发业界对芯片巨头高管薪酬与业绩对赌机制的关注。",
+      "company": "英伟达",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/516403.html",
+      "pubDate": "2026-12-11T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "国产触觉灵巧操作模型全栈开源，四大榜单登顶，触觉训练数据暴涨近10倍",
+      "summary": "据量子位报道，国产触觉灵巧操作模型宣布全栈开源，在四大权威榜单登顶并超越GPT-6 Astra与Fable 5.2，触觉训练数据规模提升近10倍，推动具身智能操作能力进步。",
+      "company": "",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/516393.html",
+      "pubDate": "2026-12-11T08:00:00+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "结构化问答的完整证据链KV记忆编译",
+      "title": "ProofKV: Compiling Complete Evidence Chains into Reusable KV Memory for Structured-Evidence QA",
+      "authors": "Xingjian Zhang",
+      "url": "https://arxiv.org/abs/2612.14415",
+      "arxivId": "2612.14415",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 24,
+          "reason": "证据链KV复用新颖，实验充分，开销待验",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "Findings of EACL  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 39
+      },
+      "summary": {
+        "abstract": "KV 缓存淘汰和提示压缩通过逐一为词元、文本块或注意力头评分，决定长上下文模型保留哪些内容。多跳问题打破了这一假设：答案需要证据链中的每一个环节。在 MuSiQue 上，SnapKV 在其缓存中保留了 90.5% 的金标准证据词元，但回答的 F1 仅为 14.3：没有任何一个缓存包含完整的证据链。ProofKV 一次性读入文档并构建可复用的证据索引，使用小型评分器为每个问题组合证据链，并仅对符合 KV 字节预算的证据链进行解码器预填充。在留出的 MuSiQue 测试集（n=500）上，在 512 词元预算下，46.0% 的问题保留了完整的金标准证据链，而使用同一评分器独立对文本段排序时，这一比例为 27.0%。在五项结构化证据问答任务上，使用两个解码器并设置严格的 128/256/512 词元上限，",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "。它符合20字以内、无标点、主标题准确。副标题作为细化可以省略。只需输",
+      "title": "Rethinking Calibration for Vision-Language Model Weight Pruning: Source Selection, Stream Design, and Module-Specific Sensitivity",
+      "authors": "Hanyun Cui, Fansen Meng, Yuan Meng, Yufeng Yao, Kangye Ji, Zhi Wang",
+      "url": "https://arxiv.org/abs/2612.15336",
+      "arxivId": "2612.15336",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 24,
+          "reason": "系统研究校准设计，实用性强但偏实证",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "AAAI  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 38.1
+      },
+      "summary": {
+        "abstract": "该文系统研究视觉语言模型权重剪枝中的校准设计，围绕校准源选择与跨异构模块的使用方式，在五种骨干、代表性剪枝家族和四个基准上得到三项结论：任务匹配及输入表征近邻不能可靠预测剪枝后激活保真；联合与因子化校准不可互换，共享多模态流偏重视觉令牌而损害文本表征，流偏好取决于语言模型的多模态适配历史；因子化还暴露模块间不对称需求，视觉编码器较稳健，语言模型应避免通用网络文本并采用保留视觉接地语言结构的文本。研究将校准重新定义为模型压缩的重要优化维度。",
+        "keyTech": [
+          "校准源选择：系统比较任务匹配、评估分布与表征近邻等选源依据，以剪枝后激活保真度检验校准有效性，避免仅凭源域与目标数据的表面相似选择校准样本。",
+          "前向流设计：对比共享多模态流的联合校准与按模态拆分的因子化校准，考察视觉令牌和文本表征的保真取舍，并依据语言模型是否经过多模态适配决定前向流组织方式。",
+          "模块差异校准：对视觉编码器与语言模型分别做来源敏感性分析，覆盖自然图像、视觉域偏移、通用网络文本及保留视觉接地语言结构的文本，识别模块间不对称校准需求。"
+        ],
+        "innovation": [
+          "校准优化重构：将校准从固定程序步骤重构为VLM剪枝的优化维度，首次系统研究校准源选择、前向流设计与模块使用方式，打通数据来源和异构模块组织的联合分析。",
+          "来源启发纠偏：提出并验证任务匹配与输入表征近邻不可靠的校准选源判断，将评价重心从输入数据相似性转向剪枝后激活保真，为后续校准源筛选提供新的判别依据。",
+          "异质流机制：揭示跨模态异质性是VLM压缩的关键变量：共享流存在视觉偏置，模块间来源需求并非来源多样性所能解释，需按模块与语言模型适配历史差异化设计。"
+        ],
+        "conclusion": [
+          "任务匹配失效：在五个VLM骨干、代表性剪枝家族和四个评估基准上，任务匹配不能稳定指导选源，输入表征接近评估数据也无法预测剪枝后的激活保真，任务相近不等于校准有效。",
+          "流选择依适配：联合与因子化校准不可互换；共享多模态流更有利于视觉令牌保真，却以文本表征受损为代价，偏好的流组织由语言模型训练时是否接受多模态适配所支配。",
+          "模块需求分化：视觉编码器对自然图像来源和视觉域偏移总体稳健；语言模型使用通用网络文本会退化，却受益于保留视觉接地语言结构的文本，模块需分别定制校准来源。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "MFlashKV：模型与存储协同设计的高性能稀疏注意力服务",
+      "title": "MFlashKV: LLM Model and Storage Infrastructure Co-Design for High-Performance Sparse Attention Serving",
+      "authors": "Weiqi Xu, Weiwei Chen, Xunhao Lai, Linxuan Li, Jize Guo, Simin Xiong, Yusen Zhang, Jiaqi Zhuang, Jie Zhang, Shengwen Liang, Junbin Ruan, Yanxi Wu, Xiaolong Li, Vito Zhang, Haichao Zhu, Xinjie Zhang, Mengge Liu, Xingyu Huang, Junjie Yan",
+      "url": "https://arxiv.org/abs/2612.09588",
+      "arxivId": "2612.09588",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 25,
+          "reason": "协同设计新颖，生产价值高，细节略不足",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 35.1
+      },
+      "summary": {
+        "abstract": "稀疏注意力使长上下文 LLM 推理变得可行，但多轮智能体工作流仍会在工具调用和推理轮次中不断累积海量 KV 历史。由于相关块在各步骤之间动态变化，保留完整的 KV 状态仍然必不可少，而这会迅速耗尽 GPU HBM 和成本高昂的主机 DRAM。将冷 KV 卸载到解耦的 SSD 资源池，可以提供可扩展的",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "擦除指数：模型仍记得已遗忘内容",
+      "title": "The Erasure Index: Your Model Still Remembers What It Unlearned",
+      "authors": "Anna Borisiuk, Andrey Savchenko, Alexander Panchenko, Elena Tutubalina",
+      "url": "https://arxiv.org/abs/2612.05870",
+      "arxivId": "2612.05870",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 9,
+          "relevance": 9,
+          "total": 24,
+          "reason": "重学习度量新颖，审计严谨但偏评估",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 34.8
+      },
+      "summary": {
+        "abstract": "论文指出，现有模型遗忘基准只检查目标事实是否停止输出，无法区分知识被真正移除还是仅被隐藏。作者提出擦除指数（EI），以遗忘后重学习被遗忘事实的步数，除以遗忘前学习虚构事实的步数，用重学习成本识别残留知识。研究在4B至8B三个模型家族、六种遗忘方法和三个事实问答基准上，先统一微调遗忘与保留事实，再开展系统审计。结果表明，在能够判定的情形下，事实多为隐藏而非移除：TOFU中干净遗忘检查点重学习仅需16%至31%步数，半量重训可恢复另一半部分知识，重复提问使一个检查点遗忘回忆率由0.08升至0.78；24个各种子干净遗忘配置中15个始终重学习更快，其余未显示移除，而RWKU四个疑似擦除结果均伴随生成损坏，说明高重学习成本本身不足以证明擦除。",
+        "keyTech": [
+          "重学习测度：以重新学习被遗忘事实所需的训练步数作为探针，检验知识是否真正移除，替代仅检查目标事实输出是否停止的传统遗忘评估。",
+          "擦除指数：将遗忘后重学习步数除以遗忘前学习虚构事实的步数，构造归一化擦除指数，以相对学习速度差异区分知识隐藏与真实移除。",
+          "多家族审计：覆盖4B至8B三个模型家族、六种遗忘方法与三个事实问答基准，统一微调遗忘及保留事实后开展审计，增强结论可信度与泛化性。"
+        ],
+        "innovation": [
+          "指标新范式：用重学习成本替代输出检查，直接度量知识残留，弥补遗忘基准只能观察行为、无法区分知识隐藏与彻底移除的缺陷。",
+          "校准基线：以不含目标事实模型的学习成本为参照，并引入虚构事实学习步数归一化，为判定真实擦除提供可解释的相对标尺。",
+          "扰动诊断：结合半量重训、重复提问、数据打乱与优化器状态等扰动诊断，识别跨种子加速恢复证据，并剔除伪擦除与生成损坏干扰。"
+        ],
+        "conclusion": [
+          "遗忘多为隐藏：在能够判定的设置中，所谓遗忘事实实际上只是被隐藏而非移除，模型仍保留可快速唤起的知识，不支持彻底擦除。",
+          "快速恢复证据：TOFU上干净遗忘检查点仅需对照模型16%至31%的步数即可重学习，半量重训恢复另一半部分知识，重复提问令遗忘回忆率由0.08升至0.78。",
+          "指标非充分：24个各种子干净遗忘配置中15个始终重学习更快，其余变慢多伴数据打乱不稳定或优化器发散；RWKU四个疑似擦除均伴生成损坏，故高成本不证明擦除。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "面向正交微调的Fisher加权黎曼模型合并",
+      "title": "Fisher-Weighted Riemannian Model Merging for Orthogonal Finetuning",
+      "authors": "Eduardo Terrés-Caballero, Alejandro García-Castellanos",
+      "url": "https://arxiv.org/abs/2612.09279",
+      "arxivId": "2612.09279",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 23,
+          "reason": "理论较完整，实验充分但收益集中",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": true,
+        "notableAuthors": [],
+        "notableInstitutions": [
+          "CAS"
+        ],
+        "weightedScore": 34
+      },
+      "summary": {
+        "abstract": "论文研究正交微调（OFT）适配器的多任务合并问题，将原本用于欧氏权重空间的合并推导框架推广到黎曼流形，提出切空间任务向量，并通过对角经验Fisher信息矩阵近似损失曲率，得到Fisher加权的黎曼合并规则。该规则在相同各向同性曲率下退化为李代数平均。作者在Llama 3.1 8B和Qwen 2.5 3B上构建覆盖十二项生成任务的OFT微调模型，验证相关流形几何条件，并通过与五种基线比较评估合并性能、敏感任务影响和逐任务扩增时的稳定性。",
+        "keyTech": [
+          "切空间向量：将OFT权重在黎曼流形上的任务差异映射到切空间，形成可比较、可组合的任务向量，使权重合并由直接相加转为符合流形几何的表示与组合。",
+          "驻点推导：分别围绕微调权重和预训练权重展开损失驻点条件，从两种参考位置推导合并规则，避免仅依赖单一展开点，并保留对任务权重几何结构的处理。",
+          "费雪近似：使用自回归下一词预测损失的对角经验Fisher信息矩阵替代Hessian，以较低计算开销估计任务曲率与参数敏感性，为不同任务和参数分配合并权重。"
+        ],
+        "innovation": [
+          "框架推广：将能够推导多种经典欧氏合并规则的框架扩展到黎曼流形，使OFT适配器不再套用欧氏权重空间假设，而获得几何一致的通用合并推导路径。",
+          "双点展开：给出围绕微调态与预训练态的两类驻点展开，并把Hessian替换为对角经验Fisher矩阵，兼顾理论推导的可解释性与大规模模型估计曲率的可行性。",
+          "退化统一：所得对角黎曼Fisher合并规则推广了对应欧氏规则；当所有任务具有相同且各向同性的曲率时，退化为简单的李代数平均，统一不同合并形式。"
+        ],
+        "conclusion": [
+          "性能领先：对角黎曼Fisher版本在两种骨干、十二个生成任务上，相对五种基线取得最佳平均表现，但增益主要由少数敏感任务驱动，不能简单理解为所有任务均受益。",
+          "扩增稳定：随任务逐步加入合并，对角黎曼方法比假设各向同性任务曲率的方案更稳定，说明利用任务特定Fisher曲率有助于应对不断变化的合并干扰与任务差异。",
+          "几何支撑：实验所用OFT微调模型经验证处于同一凸法邻域，且微调与预训练权重测地模式连通，为局部切空间合并及围绕预训练点的几何解释提供实证条件。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "面向交互式操作的常开感知具身智能体",
+      "title": "Hy-Embodied-Apexio-1.0: Always-On Perceptual Embodied X-agent for Interactive Operations",
+      "authors": "Weijie Zhou, Yuyang Zhang, Zibo Zhang, Chengwei Zhu, Yufei Huang, Zeyu Huang, Yuchun Guo, Haitao Lin, Minghui Wang, Yubo Dong, Kaixuan Wang, Xingyu Zhou, Mingming Yu, Lingzhu Xiang, Ling Chen, Yajuan Zhu, Yueyu Long, Yuchen Si, Zisheng Lu, He Zhang, Zhengyou Zhang",
+      "url": "https://arxiv.org/abs/2612.13810",
+      "arxivId": "2612.13810",
+      "direction": "embodied",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 9,
+          "rigor": 7,
+          "relevance": 9,
+          "total": 24,
+          "reason": "架构新颖、实时性强，实验细节待核",
+          "direction": "embodied"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 33.1
+      },
+      "summary": {
+        "abstract": "并缓存于控制环节之外",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "让我们逐步失败：用可靠弱教师改进对比蒸馏",
+      "title": "Let's Fail Step by Step: Better Contrastive Distillation with Reliable Worse Teachers",
+      "authors": "Yunjae Won, Hyeonbin Hwang, Minjoon Seo, Seong Joon Oh",
+      "url": "https://arxiv.org/abs/2612.15491",
+      "arxivId": "2612.15491",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 23,
+          "reason": "负向引导新颖实用，泛化与开销待验证",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 33
+      },
+      "summary": {
+        "abstract": "本文针对对比蒸馏依赖任务特定强化学习教师、难以扩展到更大模型和更广任务的问题，提出将强教师与其经自然语言负向引导的版本进行对照，利用对数概率差奖励训练学生策略。数学推理实验表明，引导负教师产生错误或步骤不严谨推理能显著增强训练效果，而利用特权信息或行为描述的正向引导仅带来边际收益。作者以引导成功率为核心解释这一不对称，理论上将其与收敛学生相对KL正则化参考策略的胜率关联，并通过消融验证训练表现随成功率变化。研究说明自然语言引导简洁可解释，可靠的负向教师和更高的引导成功率是设计有效对比奖励的关键。",
+        "keyTech": [
+          "概率差奖励：以学生策略为优化对象，利用两个教师策略的对数概率差定义奖励，延续对比蒸馏框架并替代在线策略蒸馏，通过更换对照教师来调节训练信号与适用范围。",
+          "负向教师构建：用鼓励不良行为的自然语言描述，将强教师引导为负向版本，在数学推理中指向错误或不严谨推理，与强教师对照生成奖励，无需任务特定RL训练。",
+          "引导成功率：定义为引导策略完成相对基础策略完成被偏好或不被偏好的概率，分别对应正负引导；该指标连接训练表现分析，并为比较和筛选对比奖励提供量化依据。"
+        ],
+        "innovation": [
+          "自我对比范式：以强教师同其负向引导版本对比，替代任务特定RL教师与基础策略的配对，减少额外训练需求并增强可解释性，使方法更易扩展到更大教师和更广任务领域。",
+          "可靠更差教师：发现让负教师可靠地产生错误步骤或不严谨推理，能显著提升奖励训练效果，且进一步提高可靠性带来额外收益，凸显负教师质量是蒸馏效果的重要来源。",
+          "胜率理论连接：证明在一定条件下，引导成功率与收敛学生相对KL正则化参考策略的胜率相关，为引导质量和最终蒸馏表现建立可检验联系，并解释正负引导不对称。"
+        ],
+        "conclusion": [
+          "负向引导领先：数学推理中，将负教师导向错误或步骤不严谨推理显著提升训练效果，利用特权信息或行为描述的正向引导仅边际改善，且负向引导成功率始终更高。",
+          "可靠性再增益：消融结果显示，学生训练性能追随对应对比奖励的引导成功率趋势；进一步提高负向引导可靠性，会同步提升奖励训练有效性，而非仅改变教师表面风格。",
+          "奖励设计准则：研究确立自然语言引导作为简洁直观的对比蒸馏路径，并提出以引导成功率筛选和设计奖励，尤其优先构建可靠负向教师，为方法扩展提供可操作原则。"
+        ]
+      }
+    }
+  ]
+}
