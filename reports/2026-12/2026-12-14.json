@@ -1,0 +1,384 @@
+{
+  "meta": {
+    "title": "证据链归因追踪潜在知识，轨迹前缀树定位失败",
+    "date": "2026/12/14",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本次洞察表明，大模型研发正从单纯扩展参数，转向知识归因、系统自进化与高效可靠协同。共同创新集中在三方面：一是以行为对比、探针和干预构建证据链，并通过状态级测试定位智能体失败，避免将表面表现误判为真实能力；二是冻结骨干模型，将优化对象从权重扩展至检索、记忆、规划等执行框架，同时协同推进MoE微调、多模态记忆缓存与生成式世界状态建模；三是在递归自我改进中引入动态参考库和原则约束，防止任务性能提升伴随原则遗忘。对研究与产业而言，终局分数不足以证明真实知识与稳健智能，未来需将因果评估、框架进化、训练—推理系统优化及可靠性验证纳入统一闭环，实现可复用、可验证且可持续的能力增益。"
+  ],
+  "stats": [
+    {
+      "value": 6,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/14",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "Anthropic 上调自动化 AI 研发风险评级至“不确定”，下代旗舰预训练推迟至明年1月",
+      "summary": "Anthropic 披露内部前沿系统 Model 7 已跨过关键域自动化 AI 研发预警阈值，将相关灾难性风险评级由“低”上调至“不确定”，并推迟下一代旗舰预训练。",
+      "company": "Anthropic",
+      "source": "Anthropic 官方",
+      "url": "https://atlasnote.ai/zh-CN/brief/2026-12-12-daily",
+      "pubDate": "2026-12-12T09:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "商汤大装置：异构混推方案性价比最高可达海外主流算力方案3倍",
+      "summary": "商汤大装置宣善明在 MEET2027 上表示，大模型竞争中算力供给底层逻辑正在偏移，异构混推方案性价比最高能达到海外主流算力方案的3倍。",
+      "company": "商汤",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/516849.html",
+      "pubDate": "2026-12-13T14:52:53+08:00"
+    },
+    {
+      "type": "news",
+      "title": "OpenAI 内部模型证明 π 与 e 代数独立，仅用21页攻克百年数学难题",
+      "summary": "人类数学史上悬置百年的“世纪之问”被 OpenAI 内部模型一锤定音，以仅21页篇幅完成 π 与 e 代数独立的证明。",
+      "company": "OpenAI",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/516837.html",
+      "pubDate": "2026-12-13T14:30:06+08:00"
+    },
+    {
+      "type": "news",
+      "title": "相干科技：经典算力撞上“物理墙”，算力破局须回到物理底层",
+      "summary": "相干科技金贻荣在 MEET2027 上指出经典算力已撞上物理墙，量子计算将以“双指数规律”增长，成为算力破局的下一方向。",
+      "company": "相干科技",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/516805.html",
+      "pubDate": "2026-12-14T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "昆仑万维方汉：中国短剧正在成为全球第四大视听形态",
+      "summary": "昆仑万维方汉在 MEET2027 上表示，AI 时代的“奈飞”正在冉冉升起，中国短剧正在成为全球第四大视听形态。",
+      "company": "昆仑万维",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/516815.html",
+      "pubDate": "2026-12-14T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "量子位智库发布2026年度AI十大趋势：如何组织智能成为关键命题",
+      "summary": "量子位智库发布2026年度AI十大趋势报告，指出“如何组织智能”正成为产业关键命题。",
+      "company": "量子位",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/516918.html",
+      "pubDate": "2026-12-13T22:40:54+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "理解与利用大型基础模型的潜在知识",
+      "title": "Understanding and Harnessing Latent Knowledge in Large Foundation Models",
+      "authors": "Fei Shen, Linrui Xu, Chuancheng Shi, Chenhang Cui, Yixin Xiang, Yue Feng, Shuyi Miao, Jian Yu, Xiaohao Liu, Jinhe Bi, Pengyang Shao, Yanpeng Sun, Xiaobo Xia, Tat-Seng Chua",
+      "url": "https://arxiv.org/abs/2612.17246",
+      "arxivId": "2612.17246",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 6,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 30,
+          "reason": "综述框架严谨，原创方法与实证有限",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 44
+      },
+      "summary": {
+        "abstract": "本文系统研究大基础模型中“已学到却未必表达或使用”的潜在知识：界定其概念、形成与组织，厘清其与参数知识、隐式知识和蒸馏暗知识的关系，并按内容、内部载体、方法和支持证据比较相关研究。文章强调，行为对比只能显示答案变化，探针可恢复未表达信息，组件与计算路径干预才能检验知识是否被用于决策；性能提升还需审计提示、监督读出和供体模型等来源，并以新输入泛化、推理独立和原有能力保留判断复用。最后讨论可访问性、稳定性、内部信号、可靠性、能力与成本，以及感知和行动知识验证、诱发与新学习区分、跨架构更新追踪等开放问题。",
+        "keyTech": [
+          "证据链归因：建立从行为对比、探针恢复到组件与计算路径干预的证据链，结合各条件提供的证据，判断答案变化是否真正源于潜在知识访问。",
+          "复用来源审计：区分提示线索、监督读出学习与供体模型线索，要求受者在未见输入上复现、推理时摆脱供体并保留原有能力，以检验真实复用。",
+          "可达性与成本：统一测量知识可访问性与跨表述、跨更新稳定性，利用内部信号评估答案可靠性和能力边界，并权衡知识激活或训练带来的计算成本。"
+        ],
+        "innovation": [
+          "统一知识定义：将潜在知识定义为在指定任务与访问条件下表达或使用受限的已学信息与规律，厘清其与参数知识、隐式知识及蒸馏暗知识的关系。",
+          "多维比较框架：按知识内容、内部载体、研究方法与支持证据比较既有研究，区分行为相关、信息可恢复与因果使用，避免把性能提升直接等同于知识复用。",
+          "面向下游验证：将评估延伸到科学发现、世界模型与智能体，考察推断规律能否经受独立检验、指导新场景预测与行动，并依据反例持续修正。"
+        ],
+        "conclusion": [
+          "行为不足为证：复述或条件改变引起的答案变化只反映行为差异；归因于知识访问须核算各条件证据，并以干预确认模型在决策中实际使用相关信息。",
+          "提升未必复用：性能改善可能来自提示唤醒、读出器学习部分任务或供体提供样本线索；只有新输入泛化、推理独立且保留原能力，才支持真实复用。",
+          "开放问题明确：未来需验证难以言明的感知与行动知识，区分知识诱发与新学习，追踪跨架构与模型更新变化，并以独立测试和反例修订约束下游应用。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "ASSAY：检验智能体失败时的测试框架修改",
+      "title": "ASSAY: Testing Harness Edits Where the Agent Fails",
+      "authors": "Yang Meng, Jiachun Li, Qizheng Zhang, Zhenya Liu, Zhuokai Zhao, Yuxin Chen",
+      "url": "https://arxiv.org/abs/2612.17171",
+      "arxivId": "2612.17171",
+      "direction": "rsi",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 9,
+          "relevance": 9,
+          "total": 34,
+          "reason": "反事实检验设计严谨，实验覆盖充分",
+          "direction": "rsi"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 43
+      },
+      "summary": {
+        "abstract": "ASSAY面向冻结大模型智能体的自动支架演化，编辑提示、工具、记忆和控制逻辑。它指出，回合末轨迹结果既难以定位失败，也无法证明重跑通过源于编辑有效。为此，方法用前缀树寻找成功与失败运行的分叉状态，从同一状态开展有、无编辑的配对反事实实验，再在提案时未见的状态上进行序贯检验，仅保留仍有效的编辑。在四种环境和两种模型组成的八个设置中，其测试得分均最高，平均领先同预算最强基线5.6分。",
+        "keyTech": [
+          "轨迹前缀树：将轨迹按执行前缀组织成树，识别成功与失败运行在何处开始分叉，从而把编辑定位到可干预状态，而非只看回合末结局。",
+          "配对反事实：从同一执行状态分支，分别使用原支架和候选编辑进行配对运行，以两组轨迹差异估计介入效果，排除原支架重跑偶然成功或编辑根本未激活造成的误判。",
+          "留出序贯检验：在提案生成时未见的留出状态上重复配对运行，并通过序贯检验持续评估；只有编辑仍能稳定带来收益才予保留，以降低状态过拟合和单次偶然通过的风险。"
+        ],
+        "innovation": [
+          "状态干预假设：把每个候选编辑表述为特定执行状态介入后的结果假设，使编辑生成与验证都围绕同一状态展开，从而能够直接检验该假设，而非笼统比较整段轨迹。",
+          "分歧驱动编辑：利用成功与失败轨迹的分歧状态组织编辑搜索，将终端结果转化为局部、可检验的干预目标，缓解结果信号到达过晚且无法指明出错位置的问题。",
+          "编辑激活归因：同起点对照不仅观察是否通过，还辨别编辑是否实际介入并造成差异，避免把原支架重跑成功，或编辑未激活路径上的成功，误记为本次修改的贡献。"
+        ],
+        "conclusion": [
+          "八项全面领先：在WebShop、ScienceWorld、AppWorld与GAIA2上，分别使用Qwen3.8-27B和DeepSeek V4.1-Flash，八个设置的测试得分均居所有演化方法首位。",
+          "平均提升显著：在相同rollout预算下，ASSAY平均比最强基线高5.6分，说明收益并非依赖增加采样，而是来自更精准的编辑定位与验证。",
+          "因果验证必要：结果支持单次重跑通过不足以证明编辑有效；基于同状态反事实对照与留出状态序贯复测，才能更可靠地筛除偶然成功或无效修改。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "超越卸载：布局与调度优化的异构MoE微调",
+      "title": "KTransformers-FineTune: Beyond Offload with Layout-Aware and Schedule-Optimized Heterogeneous MoE Fine-Tuning",
+      "authors": "Peilin Li, Xingxing Hao, Hongtao Chen, Weiyu Xie, Yaowei Zheng, Bowen Wu, Yujie Yang, Huanming Shen, Qingliang Ou, Boxin Zhang, Jingqi Tang, Ziwei Yuan, Dongdong Kuang, Zhangchi Feng, Jiaheng Dai, Qianrui Yang, Jianwei Dong, Shaoyuan Chen, Jiahao Wang, Yaochen Han, Yuening Zhu, Jiaqi Liao, Xianglin Chen, Zhiyuan Ai, Yongwei Wu, Mingxing Zhang",
+      "url": "https://arxiv.org/abs/2612.13730",
+      "arxivId": "2612.13730",
+      "direction": "infra",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 9,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 26,
+          "reason": "异构协同创新强，实用突出，实验细节不足。",
+          "direction": "infra"
+        },
+        "citationCount": 0,
+        "venue": "multiple talks",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 37.8
+      },
+      "summary": {
+        "abstract": "在本地微调万亿参数专家混合（MoE）模型对于隐私敏感场景的适配至关重要，但现有 GPU-CPU 卸载系统受 PCIe 带宽制约，并面临稀疏 MoE 微调带来的内存膨胀问题。我们提出 KTransformers-FineTune（KT-FT），这是一种异构微调系统，以协同计算取代卸载，使主机 CPU 成为 MoE 执行过程中的主动参与者。KT-FT 将布局感知内存引擎与抗负载倾斜调度相结合，以消除重打包开销、维持高效的 CPU 执行，并避免长上下文场景下的内存不足（OOM）故障。为进一步提升 GPU 显存预算紧张情况下的效能，KT-FT 引入 LoRA Experts，利用剩余 VRAM 加速收敛并提升最终模型质量。",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "搜索智能体框架进化：超越权重的递归自改进",
+      "title": "Rethinking Search Agents Beyond Weights: Harness Evolution via Recursive Self-Improvement",
+      "authors": "Xikai Liu, Chunyang Li, Yingxin Li, Kaiyu Jiang, Bin Wen, Tingting Gao",
+      "url": "https://arxiv.org/abs/2612.15230",
+      "arxivId": "2612.15230",
+      "direction": "rsi",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 25,
+          "reason": "分层自改进有新意，实验较全，仍缺消融",
+          "direction": "rsi"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 37.4
+      },
+      "summary": {
+        "abstract": "论文指出，搜索智能体的开放网络能力不仅取决于模型权重，也取决于执行框架，并提出测试时框架递归自我改进。SearchEvo通过七层分解、基于裁判独立执行信号的自底向上诊断、账本引导的单层编辑和三态接受门，在实践任务上受控进化。实验显示其跨模型规模优于六个外部框架，显著提升基准表现、降低工具调用与成本，并能零样本迁移到未见任务。",
+        "keyTech": [
+          "七层分解：将框架拆分为沙箱、零缓存网关和裁判三个锁定评估层，以及检索工具、证据记忆、循环控制、研究规划四个因果有序的可进化执行层，隔离评估与改进。",
+          "信号诊断：在仅限实践任务的进化循环中，依据独立于裁判分数的执行信号自底向上逐层定位故障，缓解静默检索失败与噪声评分对验证和失败归因的干扰。",
+          "受控编辑：由账本引导每次只编辑一个可进化层，使修改影响可追踪、可预测；再以三态接受门筛选候选，拒绝无效或有害变更，避免长噪声轨迹引发跨层误改。"
+        ],
+        "innovation": [
+          "框架自进化：将开放网络搜索智能体的优化对象从模型权重扩展到测试时执行框架，提出Harness递归自我改进，在骨干模型冻结时持续增强检索、记忆、控制与规划能力。",
+          "因果归因：用锁定评估层配合因果排序的执行层和裁判独立信号，建立从可观测执行故障到具体单层的诊断路径，突破耦合系统难以验证、归因与可靠编辑的限制。",
+          "闭环进化：把实践任务约束、自底向上诊断、账本引导单层编辑与三态接受门组成受控闭环，使框架能够在测试时递归改进，同时保留可审计性和跨任务泛化潜力。"
+        ],
+        "conclusion": [
+          "全面领先：在四个基准和三种冻结骨干上均优于六个外部框架，DRACO得分较最强外部基线最高提升10.1分，说明框架进化能在不同模型规模上稳定带来能力增益。",
+          "高效低耗：工具调用最高减少6.9倍，端到端成本最高降低57%；无上限进化下，ResearchRubrics得分达82.4，完整BrowseComp准确率达88.3%，兼顾能力、效率与成本。",
+          "零样本迁移：仅在DRACO实践集上进化的框架无需调整即可迁移到ResearchRubrics，零样本提升最高15.9分，表明改进并非过拟合实践题，而能泛化为可复用的搜索执行能力。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "DONK：生成式世界状态的多人世界模型",
+      "title": "DONK: Multiplayer World Models with Generative World State",
+      "authors": "Guian Fang, Dongyue Lu, Shengju Qian, Xin Wang, Mike Zheng Shou",
+      "url": "https://arxiv.org/abs/2612.17162",
+      "arxivId": "2612.17162",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 8,
+          "total": 25,
+          "reason": "联合状态建模新颖，实时性突出",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 33.7
+      },
+      "summary": {
+        "abstract": "只输出译文",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "高效多模态智能体记忆：保真与缓存联合优化",
+      "title": "EffiMem: Efficient Multimodal Agent Memory through Joint Fidelity and Cache Optimization",
+      "authors": "Hongjun Liu, Shuyu Chen, Kaiser Sun, Ruohao Li, Chen Zhao",
+      "url": "https://arxiv.org/abs/2612.08451",
+      "arxivId": "2612.08451",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 9,
+          "rigor": 7,
+          "relevance": 9,
+          "total": 24,
+          "reason": "联合优化记忆与缓存，降本显著，实验仍有限",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 33.2
+      },
+      "summary": {
+        "abstract": "多模态智能体依赖历史视觉观测来支持长时程决策，但保留此类证据会使上下文、键值（KV）缓存和执行成本不断增加。有效的记忆管理必须以适当的保真度保留与决策相关的信息，同时考虑缓存历史的更新成本。我们提出 EffiMem，",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "在递归自我博弈中保持任务原则",
+      "title": "Preserving Task Principles in Recursive Self-Play",
+      "authors": "Runsheng Yu, Shuxin Zhuang, Zhuoyang Song, Yanchen Deng, Tao Li",
+      "url": "https://arxiv.org/abs/2612.14114",
+      "arxivId": "2612.14114",
+      "direction": "rsi",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 7,
+          "relevance": 10,
+          "total": 22,
+          "reason": "自博弈原则保持有新意，实验严谨性待验证",
+          "direction": "rsi"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 32.2
+      },
+      "summary": {
+        "abstract": "递归任务生成的自我对弈虽能提升语言模型能力，却可能使模型在优化演进课程时遗忘原有推理与行为原则。论文将原则遵守定义为约束保真度，提出RGSP：由Questioner生成参考任务、验证候选任务—响应对，仅把当前Solver可解决的任务纳入动态参考库，并结合参考NLL与梯度投影约束冲突更新。在API-Bank、ZebraLogic、MATH、DeepMath及Qwen、Gemma模型上均优于Skill Self-Play，Qwen API-Bank提升4.61个百分点，并改善BFCL调用阶段协议遵守。",
+        "keyTech": [
+          "参考库构建：由Questioner生成参考任务，验证候选任务—响应对，仅接纳当前Solver可解决的任务进入动态刷新参考库，保证参考质量与模型能力匹配。",
+          "参考似然约束：将参考负对数似然（NLL）纳入学习目标，利用保留任务约束模型输出分布，抑制新课学习中对既有协议、依据和表示原则的退化。",
+          "梯度投影约束：对学习更新进行梯度投影，削弱与保留参考相冲突的梯度分量，使模型在吸收新能力时避免破坏已保留的原则性行为。"
+        ],
+        "innovation": [
+          "原则遗忘发现：提出并命名递归自我对弈中的原则遗忘现象，指出整体任务性能提升并不必然维持原有原则遵守，揭示自我改进中的可靠性风险。",
+          "约束保真度量：将任务原则遵守操作化为约束保真度（Constraint Fidelity），覆盖协议、Grounding与表示三类要求，为识别和度量自我改进中的原则退化提供统一视角。",
+          "保留引导框架：提出RGSP框架，把可解参考任务筛选、动态参考库、参考NLL与梯度投影组合为统一流程，将原则保持显式嵌入递归自我对弈的学习目标。"
+        ],
+        "conclusion": [
+          "多域优于基线：在API-Bank、ZebraLogic、MATH与DeepMath上，基于Qwen和Gemma模型的评估显示，RGSP各评估领域均优于Skill Self-Play，验证了跨任务与跨模型的有效性。",
+          "能力协议兼得：RGSP在Qwen的API-Bank上提升4.61个百分点，并改善BFCL调用阶段协议遵守，说明该方法能够兼顾整体任务能力提升与协议层面的原则保持。",
+          "自我改进启示：研究表明递归自我改进不应只追求能力获取，还需显式核算原则遵守；保留可解参考并约束冲突更新，是缓解原则遗忘的有效途径。"
+        ]
+      }
+    }
+  ]
+}
