@@ -1,0 +1,396 @@
+{
+  "meta": {
+    "title": "效用分配推理时钟",
+    "date": "2026/12/15",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本次洞察显示，大模型研究正由规模与静态精度竞争，转向预算约束下的系统优化、任务导向能力塑造和可信评估。共同方向是：以离线效用分配优化有限步生成时钟，在固定求解预算内提升精度，并以稀疏激活兼顾模型规模与推理成本；将世界模型从复现观测转为按任务结果组织信息，医疗模型也从静态问答走向证据解读、工具交互与完整工作流；同时用统一延迟、通信成本及防泄漏评测，检验复杂接口和自主改进的真实收益。结果表明，潜在通信尚未稳定超越文本或单模型基线，自主研究优势亦因领域而异。其启示是，参数规模与局部精度不等于端到端价值，行业应优先建设成本透明、结果可验证、可复现的评测体系，并将优化重心放在表示、计算与工作流的协同上。"
+  ],
+  "stats": [
+    {
+      "value": 6,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/15",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "英伟达 Nemotron Labs：模型持续进步时企业该投资什么",
+      "summary": "英伟达官方博客 Nemotron Labs 系列更新，探讨企业如何利用开放模型、数据集与训练技术在英伟达平台上构建专用 AI 系统，避免投资被快速迭代的模型能力淘汰。",
+      "company": "英伟达",
+      "source": "NVIDIA 官方博客",
+      "url": "https://blogs.nvidia.com/blog/investing-when-models-keep-getting-better/",
+      "pubDate": "2026-12-14T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "OpenAI 在上海落地首家在华实体，对接便携硬件供应链",
+      "summary": "据 12 月 14 日 AI 日报，OpenAI 在上海设立首家在华实体，意图对接便携硬件供应链；同期加州推动模型紧急停机与自我改进上限立法。",
+      "company": "OpenAI",
+      "source": "新浪财经 AI 日报",
+      "url": "https://cj.sina.com.cn/articles/view/1896422851/m71091dc303301t5dd",
+      "pubDate": "2026-12-14T11:20:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "华为 CANN 开源社区涌入 2 万多名大学生开发者",
+      "summary": "量子位报道，超 2 万名大学生涌入华为 CANN 开源社区参与算子开发，国产 AI 基础软件生态的开发者规模持续扩大。",
+      "company": "华为",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/517230.html",
+      "pubDate": "2026-12-15T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "蚂蚁顾进杰：医疗模型的真正考场不在榜单，智效比是落地关键",
+      "summary": "在 MEET2027 大会上，蚂蚁集团顾进杰表示医疗大模型竞争核心从榜单分数转向智效比，强调真实临床场景的验证与落地效率。",
+      "company": "蚂蚁集团",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/517194.html",
+      "pubDate": "2026-12-15T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "智源系团队创立子午线光年，完成亿元级种子轮融资研发通用物理 AI 基座",
+      "summary": "前智源具身模型中心负责人王鹏伟创立子午线光年，获高瓴创投领投亿元级种子轮，其物理 AI 基座模型 Orca1.0 完全用互联网视频预训练，曾登顶 Hugging Face 论文榜。",
+      "company": "",
+      "source": "新浪财经",
+      "url": "https://finance.sina.com.cn/roll/2026-12-14/doc-inkeannp3083162.shtml",
+      "pubDate": "2026-12-14T12:47:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "小米产投等押注 AI 互联芯片：翼华科技累计融资超 10 亿元",
+      "summary": "AI 网络互联与算力加速芯片企业翼华科技宣布累计完成超 10 亿元融资，小米产投、京能等参投，其智能网卡用于缓解大规模智算集群的通信时延与带宽瓶颈。",
+      "company": "小米",
+      "source": "每经网",
+      "url": "https://www.nbd.com.cn/articles/2026-12-14/4678081.html",
+      "pubDate": "2026-12-14T19:06:29+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "学习有限步生成ODE的推理时钟",
+      "title": "Learning Inference Clocks for Finite-Step Generative ODEs",
+      "authors": "Zinuo You, Zijian Shi, Xin Tian, Hongbo Bo, Pengju Zhang",
+      "url": "https://arxiv.org/abs/2612.18839",
+      "arxivId": "2612.18839",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 8,
+          "rigor": 9,
+          "relevance": 9,
+          "total": 35,
+          "reason": "推理时钟新颖，实验与消融较充分",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 44
+      },
+      "summary": {
+        "abstract": "本文提出GICO，在生成器与求解器均固定的条件下，离线学习有限步生成ODE的评估时间网格。方法以归一化流时间密度的逆CDF按预算布点，利用拟合已完成求解效用的代理加权参考密度，并按上下文、求解器和预算引导正则化细化；同时以精确有限预算伴随恒等式联系求解器缺陷与终端效用，结合平滑渐近动机构造分配代理。实验覆盖时间序列、分子三维坐标和图像，在多种精度、质量与提示奖励指标上均优于均匀网格或既有搜索策略。",
+        "keyTech": [
+          "时钟网格化：将推断时钟定义为归一化流时间密度，并通过逆CDF在指定评估预算下生成非均匀网格，使生成器与求解器保持冻结，仅优化向量场被查询的时间位置。",
+          "效用加权锚定：用已完成求解的效用拟合代理，对参考密度加权以锚定条件策略；策略按上下文、求解器和预算指导正则化细化，无需新增生成器评估或穿过生成器反传。",
+          "伴随缺陷链接：精确有限预算伴随恒等式把求解器缺陷与终端效用直接联系，平滑渐近分析进一步激励独立的分配代理，为终端效用驱动的预算分配提供可计算依据。"
+        ],
+        "innovation": [
+          "离线效用分配：不改动生成器与求解器，将有限步采样瓶颈转化为效用感知的离线分配问题，从已完成求解中学习时钟策略，避免调参过程反复进行昂贵的生成器评估。",
+          "缺陷效用闭环：以精确伴随关系连接求解器缺陷与最终效用，再结合代理锚定和细化，并借消融区分加权、选择与平均的贡献，使时钟优化超越单纯启发式搜索。",
+          "条件策略迁移：学习面向上下文、求解器和预算的条件时钟，并覆盖确定性及随机扩展；留出测试表明策略能够迁移至新上下文和预算，而无需重新拟合或额外生成器交互。"
+        ],
+        "conclusion": [
+          "误差显著下降：在时间序列与分子三维坐标任务上，GICO相对均匀网格将时间误差最多降低10.0%，Kabsch RMSD降低5.4%—7.9%，显示优化评估位置可跨模态改善有限步精度。",
+          "图像质量领先：确定性GICO在12个低分辨率图像设置中的10个取得最低平均FID，随机扩展领先其余两个；相对固定参考包络，FID降幅最高达到30.9%。",
+          "冻结模型增效：在冻结SANA完整观察预算下，GICO-global优于贝叶斯优化，GICO-prompt在全部测试NFE的ImageReward与VQAScore上优于PPO式时钟策略，消融亦验证加权与细化收益。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "LatentCommBench：多智能体LLM潜在通信基准测评与诊断",
+      "title": "LatentCommBench: Benchmarking and Diagnosing Latent Communication in Multi-Agent LLM Systems",
+      "authors": "Yicheng Tao, Yitian Wang, Haotian Liu, Hongteng Xu",
+      "url": "https://arxiv.org/abs/2612.03355",
+      "arxivId": "2612.03355",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 9,
+          "relevance": 9,
+          "total": 33,
+          "reason": "统一评测与机制诊断扎实，实用转化有限",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 42.4
+      },
+      "summary": {
+        "abstract": "本文针对多智能体LLM潜在通信收益难以解读的问题，提出LatentCommBench评测基准，系统比较七种免训练与已学习方法，并在共享输入协作和私有证据迁移两类设置下，对照单模型与文本通信基线，统一核算任务表现、端到端延迟和通信负载。结果显示，潜在方法平均得分均未超越基线，最佳已学习接口落后文本通信11.81分，传输负载约为其12700倍。机制分析进一步归因于消息内容被忽略、缓存上下文污染、连续递归数值脆弱和证据低信噪比，为潜在通道设计与因果验证评测提供依据。",
+        "keyTech": [
+          "统一成本核算：同时报告任务得分、端到端延迟与通信负载，将准确率和效率纳入同一账本，避免仅凭精度提升或推理加速判断潜在通信是否真正获益。",
+          "受控方法对比：在共享输入协作与私有证据迁移两类设置中比较七种代表性方法，并统一对照单模型和文本通信基线，使不同接口的效果与开销可比较。",
+          "机制因果诊断：通过针对性机制分析检验消息内容与传输证据的作用，定位接收端忽略内容、缓存污染及连续递归不稳定等失效因素，而非只报告表面增益。"
+        ],
+        "innovation": [
+          "评测基准构建：提出LatentCommBench，将七种潜在通信方法纳入一致参考基线、统一成本核算和端到端评测流程，弥补既有研究对照不一致、增益难解释的问题。",
+          "双场景分离设计：区分共享输入协作与私有证据迁移，分别考察多智能体协作和证据传递需求，避免把本可由文本通信或单模型完成的任务误记为潜在接口优势。",
+          "文本锚定归因：将文本通信锚点与消息内容因果验证、传输缓存机制分析结合，推动评测从比较性能转向解释失效原因，并为后续潜在通道设计提供诊断依据。"
+        ],
+        "conclusion": [
+          "基线优势未现：两类设置下，没有潜在方法在平均得分上超越单模型或文本基线；最佳已学习接口较文本通信低11.81分，传输负载约为其12700倍。",
+          "内容利用薄弱：接收者多忽略样本特定消息内容，传输证据信噪比也较低，说明报称收益未必源于有效交换语义，甚至可能掩盖文本基线已足够强的现象。",
+          "传输稳定性差：迁移缓存引发上下文污染，连续递归存在数值脆弱性；作者据此主张在协作本身有益的场景开展文本锚定、因果验证的潜在通信评测。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "Loxi-Edit：实时参考引导的直播视频角色替换",
+      "title": "Loxi-Edit: Real-Time Reference-Guided Character Replacement for Live Video Streams",
+      "authors": "Dingcheng Zhen, Qian Qiao, Bo Hu, Tan Yu, Xinsheng Wang",
+      "url": "https://arxiv.org/abs/2612.12697",
+      "arxivId": "2612.12697",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 8,
+          "total": 31,
+          "reason": "实时编辑创新突出，实验细节与泛化证据不足",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 39.1
+      },
+      "summary": {
+        "abstract": "复用已有的最干净目标历史",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "联合训练智能体与世界模型表达利用世界信息",
+      "title": "CoWISE: Jointly Training LLM Agents and World Models to Express and Use World Information",
+      "authors": "Qing Zong, Yue Guo, Zecong Tang, Yisen Gao, Jiayu Liu, Yuxuan Liu, Zhanqiu Zhang, Yiwen Guo, Yangqiu Song",
+      "url": "https://arxiv.org/abs/2612.18226",
+      "arxivId": "2612.18226",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 25,
+          "reason": "任务结果驱动的联合训练新颖，实证较充分",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 36.8
+      },
+      "summary": {
+        "abstract": "CoWISE针对传统世界模型以复现下一观测为目标、难以服务智能体决策的问题，提出由任务结果共同学习内容与表达形式的联合训练方法。冷启动阶段引入多样文本和代码形式；联合训练中，智能体依据预测保留或修正动作，任务结果筛选有效表达。两类角色共享骨干，使智能体内化世界模型能力。方法在7B和9B骨干、四个基准上取得领先，并展现独立运行、抗噪及任务相关形式适应能力。",
+        "keyTech": [
+          "冷启动塑形：冷启动阶段让同一世界模型学习多样的文本与代码表达，建立灵活的信息组织能力，为联合训练中按任务需要选择合适预测内容和呈现形式提供基础。",
+          "结果筛选机制：联合训练时，智能体依据世界模型预测决定保留或修正动作，任务结果作为筛选信号，保留有助于成功的预测，引导模型从复现观测转向服务决策。",
+          "共享骨干内化：智能体与世界模型共享同一骨干，在联合训练中相互促进，使智能体内化结果预测能力，并学会从真实观测中定位重要世界信息，增强独立行动表现。"
+        ],
+        "innovation": [
+          "超越复现目标：将世界模型目标从精确复现真实下一观测，改为由任务结果决定表达哪些世界信息及其形式，减少无关细节对模型容量的消耗，避免关键决策线索被淹没。",
+          "协同能力演化：不同于以往仅借改进智能体增加世界模型训练数据，CoWISE让世界模型随智能体能力变化调整表达内容，形成预测与决策能力共同演化的联合学习机制。",
+          "双向收益设计：通过任务结果筛选预测表达，CoWISE同时利用预测质量与真实观测信息提取改善智能体，使世界模型不仅参与动作前推，还促进智能体自身的信息定位能力。"
+        ],
+        "conclusion": [
+          "性能全面领先：仅采用7B和9B骨干，CoWISE即在四个基准上超过全部基线及许多前沿API调用模型，表明面向任务结果塑造世界模型表达能够显著提升智能体决策性能。",
+          "独立稳健兼顾：世界模型缺席时智能体仍可良好行动，在噪声观测下也保持稳健，说明联合训练带来的收益不仅体现在外部预测，还转化为独立决策与关键信息定位能力。",
+          "任务塑造形式：世界模型偏好的预测形式会随任务改变，却在不同骨干间保持一致，说明任务结果确实塑造了表达内容与形式，该规律并非特定模型规模或骨干的偶然产物。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "Async Attention",
+      "title": "Async Attention",
+      "authors": "Jonas Knupp, Sohir Maskey, Philipp Scholl, Kristian Kersting",
+      "url": "https://arxiv.org/abs/2612.13771",
+      "arxivId": "2612.13771",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 8,
+          "rigor": 9,
+          "relevance": 10,
+          "total": 26,
+          "reason": "长上下文解码加速显著，精度损失小",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 36
+      },
+      "summary": {
+        "abstract": "长上下文 LLM 解码速度慢且显存开销大，因为各层需要等待注意力机制读取不断增长的 KV 缓存，而该缓存会占满有限的 GPU 显存。我们提出异步注意力（async attention），将注意力输出的使用推迟到后续步骤，从而使注意力计算脱离关键路径。在解码过程中，异步注意力可以与后续各层并行执行，也可以跨相邻 token 进行批处理，以复用 KV 缓存读取；还可以作为稀疏注意力/检索机制，在 CPU 上基于已卸载的 KV 缓存/向量数据库运行，在保持 GPU 显存占用恒定的同时隐藏其延迟。该方法不会加速预填充和序列并行训练。我们在约 120 亿参数的 MoE 模型和约 3.5T 训练 token 的规模上进行了受控消融实验，平均准确率下降 0.3 个百分点。",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "LingSante-3.1-flash：推进医疗智能前沿",
+      "title": "LingSante-3.1-flash: Pushing the Frontier of Medical Intelligence",
+      "authors": " LingSante Team",
+      "url": "https://arxiv.org/abs/2612.16318",
+      "arxivId": "2612.16318",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 8,
+          "rigor": 6,
+          "relevance": 9,
+          "total": 21,
+          "reason": "后训练蒸馏有新意，实验论证不足",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 35
+      },
+      "summary": {
+        "abstract": "本文介绍LingSante-3.1-flash，一款开放权重的混合专家模型，总参数560B、每个词元激活25B参数，旨在增强医学推理与专业判断，同时保留通用能力。研究采用预训练、中期训练和可验证任务后训练的多阶段流程，将临床证据、诊断推理、工具交互与长程行动衔接起来，再以多教师在线策略蒸馏整合专项强化学习能力，并通过探索式蒸馏保留学生模型的有效多样化解法。广泛评测显示，其在医学与通用领域的复杂推理和智能体任务上均表现强劲，模型权重已开放。",
+        "keyTech": [
+          "混合专家架构：开放权重模型总参数为560B，每个词元激活25B参数，通过混合专家设计承载大规模参数，同时面向医学推理与通用能力进行统一建模。",
+          "三阶段训练：先在混合医学与通用语料上预训练，再以诊断路径、病例报告和工具轨迹开展中期训练，最后将医学推理、行为对齐和长程交互转为可验证任务。",
+          "医学知识底座：预训练使用精选的2.4万亿词元医学语料，并与通用语料混合，为临床证据理解、诊断推理和状态相关决策建立广泛知识基础。"
+        ],
+        "innovation": [
+          "医疗执行导向：训练目标从孤立能力转向完整医疗工作流，使模型能够解读不断演进的证据、决定需要查询的内容，并在环境中采取行动以交付结果。",
+          "多教师蒸馏：利用多教师在线策略蒸馏，把专项强化学习形成的不同能力整合进单一模型，并处理任务间失衡以及教师监督信号之间的冲突。",
+          "探索式蒸馏：提出探索式多教师在线策略蒸馏，保留学生模型中区别于教师偏好形式但有效的解法，在学生探索与教师监督之间保留多样化学习空间。"
+        ],
+        "conclusion": [
+          "医学通用兼顾：模型在强化医学推理与专业判断的同时保留通用能力，多阶段训练还将临床证据、诊断推理和工具交互连接起来，而非只优化静态问答。",
+          "复杂任务表现：广泛评测显示，该模型在医学和通用领域的复杂推理与智能体任务上均表现强劲，能够面向多步骤、跨领域任务整合其训练形成的多种能力。",
+          "开放权重发布：模型权重已经开放，专项能力也被整合进同一模型，便于研究者和开发者基于统一基座进一步开展评测、研究与医疗工作流探索。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "RSI罗盘：自主研究与自我改进评估框架",
+      "title": "RSI-Compass: An Extensible Framework for Evaluating Autonomous Research, Self-Improvement, and Recursive Self-Improvement",
+      "authors": "Lucian Gu, Hugo Liu, Phoenix Yang, Qianjun Pan, Harold Liu, Daniel Zhao, Tong Li, Bob Ye, Cyrus Lin, Gilfoyle Xu, Yan Qiao, Orleans Ou, Kai Chen",
+      "url": "https://arxiv.org/abs/2612.18769",
+      "arxivId": "2612.18769",
+      "direction": "rsi",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 24,
+          "reason": "评测框架新颖可复用，多系统实验较充分",
+          "direction": "rsi"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 34.5
+      },
+      "summary": {
+        "abstract": "论文针对现有自主研究基准冻结智能体、只评单次结果，而自我进化基准任务短浅、无法检验迁移与复合的问题，提出RSI-Compass。该开放可扩展框架在无泄漏控制下统一评估自主研究、自我改进与递归自我改进，并配套开放任务、可验证容器和实时排行榜。对六个前沿研究系统及三种自我进化范式的评测表明：没有系统在AI系统与科学发现上全面领先；外循环自我改进能可靠增强长时程研究，使中等智能体匹敌或超越更强静态系统；但激进更新会在模型放大时引发负迁移，harness收益也会跨环境衰减。框架算法无关、即插即用，为将自我改进与递归自我改进从推测转化为可复现经验科学提供基础。",
+        "keyTech": [
+          "防泄漏控制：通过无泄漏控制、开放任务与可验证容器统一评测，隔离训练与评测信号，避免结果受污染，并支持可复现的长时程研究比较。",
+          "长程研究评测：以真实机器学习与科学工作流替代短简化任务，突破冻结智能体、只评单次结果的范式，考察长时程研究中的规划、执行、反思与最终产出。",
+          "进化迁移追踪：覆盖三种自我进化范式，追踪改进在目标模型放大与跨环境部署后的迁移和复合，识别外循环收益、负迁移及harness衰减。"
+        ],
+        "innovation": [
+          "统一三类度量：将自主研究、自我改进与递归自我改进纳入同一可扩展框架，从单次任务表现推进到经验学习是否增强研究能力并进一步加速改进。",
+          "增益迁移检验：把增益能否跨任务、跨环境迁移并复合作为核心维度，揭示只看最终分数会遗漏的退化、负迁移和环境依赖，补足现有基准盲区。",
+          "开放评测生态：框架算法无关且即插即用，提供开放任务、可验证容器和实时排行榜，降低不同自我改进算法的接入、复现与持续比较成本。"
+        ],
+        "conclusion": [
+          "优势因域而异：六个前沿系统没有单一全面领先者，在AI系统与科学发现上表现各异，说明自主研究能力具有领域依赖性，不宜用单一总分概括。",
+          "外循环促跃升：外循环自我改进能可靠提升长时程研究，使中等水平智能体匹敌或超越更强静态前沿系统，表明从研究经验中学习可带来实质收益。",
+          "朴素进化脆弱：激进更新会在目标模型放大时触发负迁移，harness收益跨环境衰减，说明朴素进化不是自动复利，必须配合稳健更新与广泛验证。"
+        ]
+      }
+    }
+  ]
+}
