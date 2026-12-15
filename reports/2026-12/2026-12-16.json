@@ -1,0 +1,404 @@
+{
+  "meta": {
+    "title": "无损KV缓存卸载，共享漂移重构遗忘机制",
+    "date": "2026/12/16",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "counts 4. PEFT 4. KV 2. Total perhaps 290. Should target 250.",
+    "Shorten:",
+    "“本批研究共同指向大模型从性能扩张转向可诊断、可控制、可治理的系统化演进。一是失效机理成为核心：多任务PEFT的遗忘源于共享状态漂移，冻结参数不等于旧功能不变；RLVR诊断显示，平均准确率可能掩盖基线无显著提升、熵崩溃与评判不稳。二是效率与能力上界需协同优化：无损KV缓存卸载和循环架构残差写入控制分别面向长上下文服务与架构稳定，而小模型路由的零覆盖瓶颈提示应先扩充候选覆盖，再追求更优选择器。三是信任治理前移，世界模型溯源与多模态生理隐私基准将可验证来源、隐私风险纳入部署评估。行业应以机制归因、统计显著性和覆盖/隐私约束共同指导训练与系统优化。"
+  ],
+  "stats": [
+    {
+      "value": 8,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/16",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "DeepSeek 发布 V4.1-Flash-1214：英伟达与昇腾950DT联合训练，强化长程智能体能力",
+      "summary": "新模型由英伟达GPU与华为昇腾950DT异构算力联合训练，重点提升并行工具调用与计算机自主操作（CUA）能力，API与价格保持不变，权重已在 Hugging Face 和魔搭开放下载。",
+      "company": "DeepSeek",
+      "source": "36氪",
+      "url": "https://eu.36kr.com/zh/p/4112686417806855",
+      "pubDate": "2026-12-15T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "字节跳动发布3D生成大模型 Seed3D 3.0，视频模型价格战一触即发",
+      "summary": "Seed3D 3.0 支持最高4K几何分辨率与8K纹理，新增多视角参考生成与部件级精修，已在即梦上线，后续将由火山引擎提供API服务；同期阿里HappyWan以低价切入，视频生成价格战升温。",
+      "company": "字节跳动",
+      "source": "每日经济新闻",
+      "url": "https://nbd.com.cn/articles/2026-12-14/4678228.html",
+      "pubDate": "2026-12-15T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "阿里发布世界模型 HappyOyster 1.5：支持实时文本指令控制，画面1秒响应",
+      "summary": "阿里巴巴12月15日发布新一代世界模型 HappyOyster 1.5，新增实时文本指令交互控制能力，生成画面可在1秒内响应指令变化。",
+      "company": "阿里",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/517377.html",
+      "pubDate": "2026-12-16T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "国产超节点旗舰亮相：单柜192卡全互连",
+      "summary": "国产超节点新品实现单柜192张加速卡全互连，面向大模型训练与推理场景提供高密度算力方案，国产算力集群能力再进一步。",
+      "company": "",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/517388.html",
+      "pubDate": "2026-12-16T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "OpenAI 企业AI报告：2026年企业AI用量翻倍，智能体加速渗透各行业",
+      "summary": "OpenAI 发布企业级AI应用报告，指出2026年企业AI使用量增长超一倍，智能体在各行业快速普及，并展望2027年“智能体企业”的落地路径。",
+      "company": "OpenAI",
+      "source": "OpenAI 官方博客",
+      "url": "https://openai.com/index/enterprise-ai-in-2027",
+      "pubDate": "2026-12-14T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "英伟达 Nemotron Labs：模型持续进化下，企业该如何投资AI基础设施",
+      "summary": "英伟达官方博客探讨在模型快速迭代背景下，企业如何基于开放模型、数据集与训练技术在 NVIDIA 平台上构建专用AI系统，用开放技术栈实现真实业务回报。",
+      "company": "英伟达",
+      "source": "NVIDIA 官方博客",
+      "url": "https://blogs.nvidia.com/blog/investing-when-models-keep-getting-better/",
+      "pubDate": "2026-12-14T17:00:57+00:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS Bedrock Guardrails 为 AgentCore 策略新增四种管控能力",
+      "summary": "Amazon Bedrock Guardrails 在 AgentCore Policy 中新增 redactInput、redactOutput、suppressOutput、interruptOutput 四种管控效果，可用自然语言描述并编译为策略，直接作用于工具输出与模型输入输出。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-support-for-new-effects-with-amazon-bedrock-guardrails-in-amazon-bedrock-agentcore-policy-authoring/",
+      "pubDate": "2026-12-15T19:38:01+00:00"
+    },
+    {
+      "type": "news",
+      "title": "星曜同谐连续完成两轮数亿元融资，蚂蚁集团领投天使+轮",
+      "summary": "星曜同谐宣布完成天使轮及天使+轮数亿元融资，分别由蓝驰创投、蚂蚁集团领投，资金用于人本交互基座模型与人本数据引擎的研发及规模化训练。",
+      "company": "",
+      "source": "观点网",
+      "url": "https://www.guandian.cn/article/20261215/642510.html",
+      "pubDate": "2026-12-15T12:16:00+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "私有适配器未变亦忘：共享漂移与私有修复",
+      "title": "Private Adapters Can Forget Without Changing: Shared Drift and Private Repair in Multi-Task PEFT",
+      "authors": "Wanying Dou, Linkai Peng, Zhixiang Wang, Ziliang Hong, Alexander Misharin, Ulas Bagci",
+      "url": "https://arxiv.org/abs/2612.22920",
+      "arxivId": "2612.22920",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 23,
+          "reason": "共享漂移与私有修复有新意，实验较充分",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "AAAI  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 37
+      },
+      "summary": {
+        "abstract": "论文研究共享—私有参数高效微调中的持续维护问题：即使早期任务的私有适配器被冻结，后续任务对共享LoRA参数的更新仍会造成共享漂移，改变其预测分布。作者提出私有功能维护（PFM），保存初始目标训练后的输入与logits，并在定期修复时固定共享状态，仅以知识蒸馏重调目标私有适配器（PFM-KD）。在TweetEval与受控混合任务流实验中，PFM稳定恢复受损任务、使held-out预测接近初始状态，并在硬路由下保持非目标输出不变。",
+        "keyTech": [
+          "共享漂移刻画：在共享—私有PEFT中追踪后续任务对共享LoRA参数的更新，说明其虽不改变早期私有适配器，仍会改变旧任务预测分布，揭示冻结参数不等于功能不变。",
+          "私有功能维护：在目标初始训练后保存目标输入及其logits，作为后续维护的功能参照；当共享状态持续更新时，用这些快照约束旧任务，而不试图回滚共享参数。",
+          "蒸馏私有修复：每次计划修复都固定当前共享状态，仅通过知识蒸馏重调早期任务已有的私有适配器，使其拟合维护快照，避免新增任务参数或改变其他任务。"
+        ],
+        "innovation": [
+          "遗忘机制重构：将多任务PEFT的遗忘从私有适配器自身变化，转向所有任务共同使用的共享状态漂移，明确问题来自后续任务训练，而非旧适配器被直接修改。",
+          "功能锚定维护：以初始训练后的输入—logit分布为锚，而非保存或恢复历史模型权重，强调恢复早期预测功能，使维护目标与参数变化解耦。",
+          "非目标隔离：私有修复只更新目标任务适配器，在硬路由条件下保持非目标输出逐次不变，实现旧任务恢复与其他任务行为隔离的兼顾。"
+        ],
+        "conclusion": [
+          "漂移危害普遍：在36次TweetEval运行中，30次满足获取标准，其中28次在无维护时呈现持续损害，表明共享漂移对已习得任务的危害普遍且不易自行消失。",
+          "维护收益稳定：上述28个受损案例中PFM估计分数提升全部为正；受控混合任务流中定期维护的QNLI准确率达92.51%，明显高于无维护的79.74%。",
+          "功能近似恢复：在held-out样例上，PFM使预测平均更接近初始目标训练后的输出，同时硬路由下非目标输出保持不变，验证了功能修复与任务隔离。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "Coda：基于无损KV缓存卸载的高效长上下文LLM服务",
+      "title": "Coda: Efficient Long-Context LLM Serving via Lossless KV Cache Offloading",
+      "authors": "Yikang Yue, Yuqi Xue, Chen Wang, Alaa Youssef, Jian Huang",
+      "url": "https://arxiv.org/abs/2612.22688",
+      "arxivId": "2612.22688",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 9,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 26,
+          "reason": "协同设计新颖，实测加速显著，实验细节待补充",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 36
+      },
+      "summary": {
+        "abstract": "长上下文 LLM 推理中，KV 缓存会随序列长度增加而不断扩大，从而迅速耗尽 GPU 内存容量。虽然 KV 缓存卸载可以利用主机内存扩展 GPU 内存容量（即分层 KV 缓存），但主机—GPU 互连带宽会成为瓶颈。为克服这一瓶颈，现有卸载系统提出通过有损稀疏化或量化来减少 KV 缓存的加载流量。然而，这会显著降低 token 生成质量。本文提出 Coda，这是一种将自投机解码与分层 KV 缓存协同设计的推理引擎。其设计基于这样一个观察：结合稀疏注意力的自投机解码可在草稿生成阶段仅将一小部分 KV 保留在 GPU 内存中，并仅从主机内存加载完整的 KV 缓存，从而实现高效、无损的卸载。",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "世界模型溯源：智能体是否训练于我的模型？",
+      "title": "Provenance Tracing for World Models: Was This Agent Trained in My World Model?",
+      "authors": "Bihe Zhao, Xun Wang, Franziska Boenisch, Adam Dziedzic",
+      "url": "https://arxiv.org/abs/2612.22953",
+      "arxivId": "2612.22953",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 6,
+          "total": 24,
+          "reason": "水印溯源新颖，和大模型训练关联有限",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "AAAI  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 35
+      },
+      "summary": {
+        "abstract": "论文研究如何将已部署智能体追溯到其训练所用的世界模型。作者提出DreamPrint，利用秘密密钥在世界模型中植入水印：选择锚定潜在状态并配对锚定动作，在智能体于锚点附近执行锚定动作时轻微偏置世界模型，使其通过常规强化学习吸收相应偏好。之后仅需查询智能体即可恢复水印，判断其是否由该世界模型训练。在五种最先进世界模型上的实验显示，该方法实现较高检测率和较低误报率，同时保留被标记智能体的任务性能。",
+        "keyTech": [
+          "锚点动作配对：以秘密密钥选择特定潜在状态作为锚点，并为每个锚点配对锚定动作，将水印信号绑定到明确的状态与行为组合。",
+          "轻微环境偏置：当智能体在锚点潜在附近采取锚定动作时，轻微偏置世界模型的响应，使其通过普通强化学习自然形成对锚定动作的偏好。",
+          "偏好水印恢复：部署后通过查询已训练智能体尝试恢复水印信号，无需介入其训练过程，即可判断该智能体是否源自给定世界模型。"
+        ],
+        "innovation": [
+          "首建溯源机制：提出DreamPrint，首次将已部署智能体与其训练环境建立可验证的来源联系，回应了世界模型作为训练资产却难以追溯的问题。",
+          "偏好承载水印：水印并非外部附加标签，而是通过世界模型的轻微偏置嵌入常规强化学习，使智能体将来源信号吸收为可查询的策略偏好。",
+          "查询即可溯源：所有者凭秘密密钥选择锚点，验证时只需访问已部署智能体，形成无需训练过程参与的事后检测路径，降低溯源机制的使用门槛。"
+        ],
+        "conclusion": [
+          "检测表现稳健：在五种最先进的世界模型上，方法获得较高检测率和较低误报率，说明所植入的偏好信号能够被有效恢复并用于来源判别。",
+          "任务性能保留：世界模型仅受到轻微偏置，且水印通过普通强化学习自然吸收，被标记智能体的任务性能得以保留，兼顾了溯源能力与实用性。",
+          "溯源实用可行：结果表明，查询已部署智能体即可为训练来源提供可恢复证据，为世界模型所有者的事后审计、争议核验和知识产权保护提供新路径。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "零覆盖失效：0.27B–4.3B单次路由",
+      "title": "Where Zero Coverage Stops Binding: Single-Shot Routing from 0.27B to 4.3B",
+      "authors": "Tarun Kumar Sharma",
+      "url": "https://arxiv.org/abs/2612.22896",
+      "arxivId": "2612.22896",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 8,
+          "total": 22,
+          "reason": "揭示路由的零覆盖瓶颈，实证扎实、实用性中上",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "NeurIPS  2026",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 35
+      },
+      "summary": {
+        "abstract": "论文研究0.27B至4.3B的小语言模型池中单发路由的oracle收益上限。基于22个指令微调模型和四个基准，作者发现主要约束是零覆盖，即一次尝试中所有成员均答错；在自由回答任务上，归一化oracle gap在各门控机制下随规模增长，主要因未覆盖集缩小而非互补性增强。多选题上近随机成员会夸大表观收益，需难度感知置换检验甄别。",
+        "keyTech": [
+          "单发路由评测：在四个基准上对22个0.27B至4.3B指令微调模型做单次尝试的逐查询oracle路由，与池内最优单模型比较，用归一化oracle gap并在多种门控机制下复现。",
+          "零覆盖分解：把oracle增益拆为未覆盖集收缩与模型间互补两部分，统计无成员答对条目及跨模型救援份额，从而区分覆盖扩张与真正互补，而非只看总体差距。",
+          "难度置换检验：针对多选题，按题目难度构造置换零假设，检验近随机成员是否仅因偶然答对而放大oracle gap，用显著性识别虚假路由收益。"
+        ],
+        "innovation": [
+          "零覆盖约束：将小规模模型池路由收益的限制因素由互补性不足改述为零覆盖，说明完美选择器再强也无法超越无正确候选的条目上限。",
+          "尺度增益归因：提出覆盖与互补的尺度分解，证明自由回答任务上归一化oracle gap随规模增长源于未覆盖集缩小，且结论随纳入参数带而变化。",
+          "虚假差距识别：揭示近随机成员可在多选题上制造很大表观oracle gap，并以难度感知置换检验给出可操作的鉴别方法。"
+        ],
+        "conclusion": [
+          "覆盖瓶颈渐解：约0.3B双模型池有43至63%条目一次尝试无人答对；到4B时GSM8K降至5%，MATH-500仍22%，零覆盖是否限制路由取决于任务。",
+          "非互补性驱动：自由回答任务在所有测试门控下归一化oracle gap均随规模增长，但模型间救援份额大致持平，说明增长并非来自更强互补。",
+          "多选增益存疑：多选题上的大oracle gap可能由近随机成员造成，需用难度感知置换检验核实，且跨尺度比较应报告参数带敏感性。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "DeltaLoop：循环Transformer的残差写入控制",
+      "title": "DeltaLoop: Controlling Residual Writes in Looped Transformers",
+      "authors": "Yunkai Chai, Jiasong Han, Tong Zhu, Dehong Zheng, Xuyang Hu, Zhe Xu, Zefeng He, Xiaoyang Chen, Xinyu Zhang, Yafu Li, Yun Luo, Yu Cheng",
+      "url": "https://arxiv.org/abs/2612.22671",
+      "arxivId": "2612.22671",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 24,
+          "reason": "机制新颖，证据较充分，但开销待验证",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 34
+      },
+      "summary": {
+        "abstract": "在每次共享输出投影之前，它会对注意力上下文……",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "PROF名副其实吗？RLVR过程一致性过滤诊断评估",
+      "title": "Does PROF Fix What It Claims? A Diagnostic Evaluation of Process Consistency Filtering in RLVR",
+      "authors": "Mehreen Hossain Chowdhury, Sumaiya Ahmed Rani, Jannatul Fardus Rakhi, Syed Rifat Raiyan",
+      "url": "https://arxiv.org/abs/2612.22800",
+      "arxivId": "2612.22800",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 7,
+          "rigor": 9,
+          "relevance": 10,
+          "total": 23,
+          "reason": "诊断严谨，但评测范围较窄",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 33
+      },
+      "summary": {
+        "abstract": "本文独立复现PROF-GRPO，并以基座模型锚定的pass@k、配对bootstrap检验和跨模型家族RAC评判，诊断其在数学推理RLVR中的真实作用。结果显示，基线GRPO在MATH-500上无显著pass@1提升，PROF虽优于该基线，却不足以证明其缓解熵崩溃；基线不学习主要源于大量零奖励方差rollout组，而两个忠实度评判者近乎不相关且存在长度偏差。作者主张RLVR准确率声明应配套多维度诊断。",
+        "keyTech": [
+          "过程过滤：独立复现PROF-GRPO过程一致性过滤流程，在数学推理RLVR训练中按推理与答案一致性筛选样本，并与标准GRPO基线对照，检验其对准确率和推理行为的真实影响。",
+          "锚点诊断：以基座模型为锚点开展pass@k诊断，结合配对bootstrap显著性检验，区分pass@1增益与pass@k损失，识别熵崩溃所需的准确率提升与多样性下降并存特征。",
+          "跨族评判：采用不同模型家族的两个RAC评判者评估推理与答案一致性，并比较差距符号、相关系数及长度偏差，检验忠实度评分是否稳健，避免单一自动评判误导方法比较。"
+        ],
+        "innovation": [
+          "诊断范式：超越平均准确率，将基座锚点pass@k、配对显著性检验和多评判者RAC评分组合为诊断协议，揭示准确率对比可能掩盖的统计不显著、熵崩溃与评判不稳定问题。",
+          "复现归因：通过50步bf16试点检查梯度与熵，发现高达70%的rollout组奖励方差为零、不产生梯度，将基线不学习归因于有效批量大小不足，而非训练流程损坏。",
+          "主张校准：明确PROF优于弱基线不能证明其缓解熵崩溃，因为崩溃签名要求pass@1增益以pass@k损失为代价，而基线本身没有增益可付出，防止过度解读方法结论。"
+        ],
+        "conclusion": [
+          "基线停滞：MATH-500上基线GRPO相对基座模型无可测pass@1提升，p=0.88，95%置信区间为[-1.4,+1.2]个百分点，说明后续比较面临低信噪比基线。",
+          "收益受限：PROF过滤训练较该基线提升2.9个百分点且p<0.001，但仅证明相对弱基线有效，不能据此断言其缓解熵崩溃或实现推理一致性的整体修复。",
+          "评估改革：平均准确率隐藏基线停滞、熵崩溃证据不足及RAC评判分歧；两个评判者几乎不相关（r=0.12）且存在长度偏差，准确率声明应配套锚点pass@k、显著性检验与多评判者评分。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "多模态大模型能否共情你？生理隐私保护基准",
+      "title": "Can Multimodal Large Language Models Empathize with You? A Physiology-Oriented, Privacy-Preserving Benchmark for Empathy Accuracy",
+      "authors": "Jinhao Song, Shan Liang, Yiqun Yue, Zhuhuayang Zhang, Zewei Li",
+      "url": "https://arxiv.org/abs/2612.19234",
+      "arxivId": "2612.19234",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 23,
+          "reason": "共情基准与过程奖励有创新，相关性强",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 33
+      },
+      "summary": {
+        "abstract": "多模态大语言模型（MLLM）正日益作为共情智能体，应用于陪伴与心理支持场景。然而，生成温暖且富有支持性的回应，并不意味着能够准确理解一个人的真实感受。现有的共情评估主要依赖外显的面部表情和行为线索，并将预定义答案视为基准真值。这引出了一个根本却尚未得到充分探索的问题：当一个人的面部不可见时，MLLM 能否根据周围情境准确推断其内在情感状态？为探究这一问题，我们提出了 PhysioToM——一个基于共情准确性范式的层次化评测基准。PhysioToM 整合了八个公开数据集，并结合了一个新采集的刺激—反应数据集。",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    }
+  ]
+}
