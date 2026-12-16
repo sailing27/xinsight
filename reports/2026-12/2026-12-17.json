@@ -1,0 +1,360 @@
+{
+  "meta": {
+    "title": "信息可恢复即可遗忘",
+    "date": "2026/12/17",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本次洞察表明，大模型研究正由规模扩张转向围绕任务本质重构表征、适配架构并优化系统成本。共同趋势包括：以潜在状态转移对齐替代像素级未来预测，将物理动力学与场景外观解耦，减少无关监督；反思“预训练表征已适配下游”的假设，以细节编码和轻量解码补足地观测分割所需空间信息，证明大型解码器并非必需；面向部署关注常数显存、确定性记忆验证与免引擎推理，并兼顾多智能体独有知识和第一人称空间更新。研究启示是，不应将性能提升简单等同于更复杂架构或更充分重建，而应通过跨任务验证识别关键信息与无关干扰，在效果、可靠性和资源消耗间联合优化，推动模型轻量、可信、易落地。"
+  ],
+  "stats": [
+    {
+      "value": 6,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/17",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "字节跳动发布 Seedance 2.6、Seed 2.2 Turbo 与豆包世界模型 Seed-World 1.0",
+      "summary": "火山引擎原动力大会发布新一代视频生成模型 Seedance 2.6（含旗舰版与Flash版）、语言模型 Seed 2.2 Turbo，并预览首个世界模型 Seed-World 1.0，同时透露 Seedance 3.0 将至。",
+      "company": "字节跳动",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/517567.html",
+      "pubDate": "2026-12-16T18:43:47+08:00"
+    },
+    {
+      "type": "news",
+      "title": "字节大模型业务 ARR 突破500亿元，豆包日均 Token 调用量超400万亿",
+      "summary": "梁汝波在火山引擎大会上披露：豆包大模型日均 Token 调用量同比增长6倍至400万亿以上，大模型业务 ARR 突破500亿元，年用量超1万亿 Token 的企业客户从100家增至500多家。",
+      "company": "字节跳动",
+      "source": "AI前沿日报",
+      "url": "https://sflood.com/zh/daily/ai-2026-12-16",
+      "pubDate": "2026-12-16T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "火山方舟上线 doubao-seed-2-2-turbo 新模型，强化企业级 Agent 与多模态能力",
+      "summary": "火山方舟模型公告：Seed 系列新一代深度思考模型 doubao-seed-2-2-turbo-261215 发布，具备稳定任务规划与工具调用能力，可端到端完成信息调研、数据分析与长文档交付，并优化推理效率与单位任务成本。",
+      "company": "字节跳动",
+      "source": "火山方舟官方公告",
+      "url": "https://ark.volcengine.com/region:cn-beijing/docs/model-release-announcement",
+      "pubDate": "2026-12-16T12:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "OpenAI 发布企业AI应用报告：2026年企业AI使用量翻倍，智能体加速渗透各行业",
+      "summary": "OpenAI 报告称2026年企业AI使用量增长超一倍，AI Agent 在各行业铺开，前沿企业与普通公司之间的差距正在拉大，并展望2027年智能体化企业的准备路径。",
+      "company": "OpenAI",
+      "source": "OpenAI 官方博客",
+      "url": "https://openai.com/index/enterprise-ai-in-2027",
+      "pubDate": "2026-12-14T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS Bedrock AgentCore Policy 新增四种 Guardrails 管控效果",
+      "summary": "Amazon Bedrock Guardrails 在 AgentCore Policy 中新增 redactInput、redactOutput、suppressOutput、interruptOutput 四种效果，可用自然语言编写并翻译为作用于工具输出与模型输入输出的策略。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-support-for-new-effects-with-amazon-bedrock-guardrails-in-amazon-bedrock-agentcore-policy-authoring/",
+      "pubDate": "2026-12-15T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "模思智能发布 MOSS-Live 1.1，全双工实时交互系统迈向持续在线",
+      "summary": "模思智能 MOSS 发布全双工实时交互系统 MOSS-Live 的全新迭代版本 1.1，主打持续在线的实时语音交互能力。",
+      "company": "模思智能",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/517531.html",
+      "pubDate": "2026-12-17T08:00:00+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "智能体越多回声越甚：为何忽视个体独有知识",
+      "title": "More Agents, More Echo: Why LLM Multi-Agent Systems Overlook What Only One Agent Knows",
+      "authors": "Enhao Huang, Nanjun Zhou, Yiming Li, Mengze Hong, Benying Tan, Zhan Qin, Kui Ren",
+      "url": "https://arxiv.org/abs/2612.24280",
+      "arxivId": "2612.24280",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 9,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 36,
+          "reason": "诊断机制新颖，实验充分且实用性强",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 46.4
+      },
+      "summary": {
+        "abstract": "而没有看到谁",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "从状态到转移：再探世界-动作模型表征对齐",
+      "title": "From States to Transitions: Revisiting Representation Alignment in World-Action Models",
+      "authors": "Zhihao Xie, Yuanhao Wang, Jingxin Wang, Yuxin Cheng, Ziyang Ye, Haobo Li, Yanzhe Wu, Boyao Han, Evelyn Zhang, Junchao Huang, Junfeng Wu, Xinting Hu, Li Jiang",
+      "url": "https://arxiv.org/abs/2612.24271",
+      "arxivId": "2612.24271",
+      "direction": "embodied",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 7,
+          "total": 31,
+          "reason": "具身大模型方法较新，实证较充分",
+          "direction": "embodied"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 38.6
+      },
+      "summary": {
+        "abstract": "针对世界—动作模型中像素级未来预测易纠缠动作效应与无关场景外观、静态语义或几何特征仍残留背景的问题，论文提出DRAWAM，通过动态表征对齐解耦物理动力学与视觉外观。策略以可学习动作查询预测预训练UniLAM提供的潜在动作目标，而UniLAM将语义与几何转移统一为单一潜在动作空间。DRAWAM在LIBERO上保持强劲分布内性能，在LIBERO-Plus零样本OOD下平均成功率达83.7%，较Fast-WAM-Joint提升9.7%，并在真实机器人部署中展现稳健泛化。",
+        "keyTech": [
+          "动态表征对齐：DRAWAM以动态表征对齐替代像素级未来预测，将物理动力学与视觉外观解耦，只让策略学习动作引起的状态变化，减少背景等无关外观对控制监督的干扰。",
+          "动作查询监督：策略使用可学习动作查询生成潜在动作表征，并对齐预训练UniLAM提供的动作目标，把监督信号从静态未来状态转为与动作对应的动态目标，提升表征学习的针对性。",
+          "统一动作空间：UniLAM将语义转移与几何转移整合进单一潜在动作空间，同时编码物体语义变化和空间几何运动，为策略提供全面、紧凑且对背景变化更稳健的动态指导。"
+        ],
+        "innovation": [
+          "状态转向转移：论文将表征对齐由“对齐未来状态”重新定位为“对齐未来转移”，针对WAM像素预测纠缠动作效应与场景外观、静态特征残留背景的问题，提出更本质的动态监督范式。",
+          "动外观解耦：DRAWAM通过预测潜在动作目标实现动力学与外观的显式解耦，使策略不必复现与动作无关的视觉细节，从而在视觉分布偏移下仍能保持更稳健的控制行为。",
+          "语义几何融合：以预训练UniLAM统一承载语义和几何转移，避免分别设计异构对齐损失，既提供全面动态线索，又通过单一潜在动作空间简化策略对齐接口与训练流程。"
+        ],
+        "conclusion": [
+          "分布内性能强：在标准LIBERO基准上，DRAWAM取得强劲分布内表现，表明从像素预测和静态状态对齐转向潜在动作转移对齐，并不会牺牲常规操作任务的学习效果。",
+          "零样本泛化优：在LIBERO-Plus零样本OOD评测中，DRAWAM平均成功率达83.7%，较Fast-WAM-Joint基线提高9.7%，验证其对视觉分布偏移具有更强适应性与稳健性。",
+          "真机部署可行：真实机器人部署进一步支持方法的实用性与跨域稳健性，说明统一动态表征能迁移到物理环境；作者承诺开源代码，利于复现与后续研究。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "重新审视对地观测基础模型的语义分割策略",
+      "title": "Rethinking Semantic Segmentation Strategies for Earth Observation Foundation Models",
+      "authors": "Filip Wolf, Blaž Rolih, Luka Čehovin Zajc",
+      "url": "https://arxiv.org/abs/2612.24482",
+      "arxivId": "2612.24482",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 9,
+          "rigor": 8,
+          "relevance": 7,
+          "total": 31,
+          "reason": "轻量化适配有效，但偏地学应用",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 38.1
+      },
+      "summary": {
+        "abstract": "本文研究地球观测基础模型在语义分割等稠密预测任务中的下游适配策略。针对通常附加UPerNet等重型分层解码器的做法，作者质疑其隐含的“骨干特征已适合下游任务”假设，并在多样地球观测分割任务中证明该假设并非总是成立。为此提出轻量级适配框架，以细节导向输入编码模块增强骨干，并设计高效分割头融合细节特征与预训练表征，显著减少额外参数。七个光学与多光谱数据集及多种骨干上的实验表明，该方法一致优于UPerNet微调，且内存与计算开销更低，强调应优先高效特征上采样与细节输入编码而非复杂解码器。",
+        "keyTech": [
+          "细节编码：在骨干网络输入端引入细节导向编码模块，强化高分辨率空间细节与边界信息提取，补偿基础模型预训练表征在稠密预测中的细节缺失。",
+          "高效融合：采用轻量分割头整合输入细节特征与预训练骨干表征，通过高效特征上采样生成像素级预测，摆脱对UPerNet等重型分层解码器的依赖。",
+          "参数精简：下游适配仅增加少量额外参数，替代大型解码器的堆叠设计，在充分利用骨干预训练表征的同时显著降低显存与计算开销。"
+        ],
+        "innovation": [
+          "假设反思：指出现有解码器适配继承“骨干特征已适配下游任务”的假设，并通过多样任务实验揭示该假设在地球观测分割中并不普遍成立。",
+          "范式转换：将适配重心从重解码器堆叠转向输入端细节编码与轻量分割头，提出兼顾分割性能与资源效率的轻量级下游适配框架。",
+          "广泛验证：在七个光学与多光谱数据集及多种骨干架构上系统对比，一致超越UPerNet微调，验证方法的跨任务、跨骨干通用性。"
+        ],
+        "conclusion": [
+          "重解码可替代：大型分层解码器并非高性能分割的必要条件，轻量设计即可稳定超越标准UPerNet微调，改变适配阶段的架构选择。",
+          "细节编码优先：有效适配应优先强化细节导向输入编码与高效特征上采样，而非持续增加解码器复杂度，以弥合预训练表征与下游像素级任务之间的鸿沟。",
+          "效率性能兼得：新方法在更少额外参数、更低内存与计算成本下取得更强精度，为地球观测基础模型的高效下游适配提供可行路径。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "第一人称空间更新",
+      "title": "EgoShift: Bounding the Action-Only Shortcut in Egocentric Spatial Updating for Vision-Language Models",
+      "authors": "Faisal Ahmed, John Quarles, Kevin Desai",
+      "url": "https://arxiv.org/abs/2612.20218",
+      "arxivId": "2612.20218",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 7,
+          "total": 30,
+          "reason": "揭示动作捷径，评测严谨，训练推理关联较弱",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "WACV  2027",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 37
+      },
+      "summary": {
+        "abstract": "正确说出物体名称",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "无需引擎支持：任意PyTorch模型实现快速LLM推理",
+      "title": "No More Engine Support Required: Turning Any PyTorch Model into Fast LLM Inference",
+      "authors": "Ting Sun, Yixuan Qiu, Yanru Li, Quzhe Huang, Miaolei Zhang, Guangrong He, Xupeng Miao, ChonLam Lao",
+      "url": "https://arxiv.org/abs/2612.18018",
+      "arxivId": "2612.18018",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 9,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 26,
+          "reason": "自动编译适配推理，实用性强但评测有限",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 36.1
+      },
+      "summary": {
+        "abstract": "高效推理对大语言模型（LLM）的开发与部署都至关重要。然而，现有推理引擎依赖针对特定模型的实现，难以跟上模型架构的快速演进，导致许多模型即便已有模型定义和训练权重，也缺乏高效推理支持。这就需要按需推理（ad hoc inference）能力：无需为每个模型开发专用推理实现，即可按需运行高效推理。我们提出 InferGen——一个支持模型无关按需推理的编译器与运行时。通过分析算子语义及其依赖关系，InferGen 自动将训练所用的前向计算转换为增量执行，推导状态管理语义，并将",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "CertMem：基于确定性答案实现LLM智能体可靠长期记忆",
+      "title": "CertMem: Towards Reliable Long-Term Memory for LLM Agents via Certain Answers",
+      "authors": "Enhao Huang, Kaichun Hu, Yiming Li, Mengze Hong, Di Jiang, Wangze Ni, Zhan Qin, Kui Ren",
+      "url": "https://arxiv.org/abs/2612.24625",
+      "arxivId": "2612.24625",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 8,
+          "rigor": 9,
+          "relevance": 9,
+          "total": 26,
+          "reason": "理论扎实实验较全，抽取鲁棒性待验证",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 35.5
+      },
+      "summary": {
+        "abstract": "长期记忆已成为大语言模型（LLM）智能体的关键组成部分，这些智能体在数周的交互中与用户协作，并彼此协作。然而，现有智能体记忆依赖一个隐含假设：记忆中的事实之间的每一次冲突都只有一个胜出者。它们要么让模型选择一个版本，要么用较新的条目覆盖较旧的条目，要么在读取时将冲突消解为单一值。我们表明，每当证据只能对版本形成偏序（如较晚才记录的事实、未经核实的报告、未标注日期的陈述），或某个事实依赖于另一个此后已发生变化的事实时，这一假设都会失效；此时，记忆系统却会给出看似笃定、实则缺乏依据的答案。为解决这一问题，我们提出了 CertMem，一种以确定答案（certain answers）作答的记忆机制；确定答案是不一致数据库理论中的一个概念。",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "信息可恢复即可遗忘：常数显存无界大模型",
+      "title": "Forgetting Is Affordable When Information Is Recoverable: Unbounded-Context Hybrid LLMs with $O(1)$ GPU Memory",
+      "authors": "Yingming Mao, Siyuan Feng",
+      "url": "https://arxiv.org/abs/2612.24831",
+      "arxivId": "2612.24831",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 10,
+          "total": 24,
+          "reason": "新颖实用，但系统开销与验证仍不足",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 34
+      },
+      "summary": {
+        "abstract": "Conventional key-value (KV) caches grow linearly in GPU memory with context length [formula]. We introduce SpillKV, a four-tier memory architecture for hybrid recurrent-attention LLMs built on one principle: forgetting is affordable when information is recoverable. SpillKV bounds GPU memory and per-step cache reads to [formula] across recent tokens (L0), a fixed recurrent summary (L1), and learned verbatim passages (L2), while mirroring the full transcript as host text (L3). Through frozen-prefill reinforcement learning over internal cache-status cues, the model learns to tell what it remembers from what has faded or overflowed--answering directly when facts fit in GPU memory, or searching L3 and re-reading excerpts without prefix recomputation. On Qwen3.5-9B and Qwen3.6-35B-A3B, SpillKV y",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    }
+  ]
+}
