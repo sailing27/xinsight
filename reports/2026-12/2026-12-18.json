@@ -1,0 +1,426 @@
+{
+  "meta": {
+    "title": "噪声潜表示重塑生成，想象门控调节机器人决策",
+    "date": "2026/12/18",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本次洞察显示，大模型训练与推理正由单点能力突破转向“表示质量、系统协同与全周期可靠性”并重。生成方向，噪声语义对齐推进VAE重建—可扩散性边界，连续时空策略框架则统一分析扩散强化学习的前向、逆向及混合范式，强调效率、稳定性与质量的联合权衡。智能体方向，PLAMI以冻结策略承接低层执行、高层智能体负责规划与恢复，Cardea通过连续门控调节对想象未来的依赖，BOXBOX则以递归修订运行支架，将优化扩展为在线闭环。与此同时，JEPA与LeJEPA反例揭示，低预测损失乃至全局最优并不保证任务信息保留。其启示是：研究评估应超越局部损失与离线指标，重视长时程反馈、动态依赖控制和跨范式系统验证；可靠性、可适配性与规模化效率将成为下一阶段核心竞争壁垒。"
+  ],
+  "stats": [
+    {
+      "value": 8,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/18",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "Meta 发布实时语音模型 Muse Realtime Voice，数百毫秒即可响应",
+      "summary": "Meta 推出 Muse Realtime Voice 语音生成模型，具备推理能力、可将复杂问题路由至更强的大模型后台处理，提供 200 多种预置音色、支持 70 多种语言，已通过 Meta Model API 开放。",
+      "company": "Meta",
+      "source": "SiliconANGLE",
+      "url": "https://siliconangle.com/2026/12/17/meta-launches-muse-realtime-voice-speech-model/",
+      "pubDate": "2026-12-17T16:23:00-05:00"
+    },
+    {
+      "type": "news",
+      "title": "Anthropic 洽谈约 170 亿美元债务融资，用于采购英伟达芯片",
+      "summary": "据路透社消息，Anthropic 正与黑石、阿波罗、高盛等机构洽谈约 170 亿美元融资用于购买英伟达芯片，系英伟达 5000 亿美元 AI 基础设施融资计划下的首笔交易，引发市场对循环融资模式的讨论。",
+      "company": "Anthropic",
+      "source": "凤凰网科技（转路透社）",
+      "url": "https://tech.ifeng.com/c/8yvHxJbkknU",
+      "pubDate": "2026-12-17T08:47:31+08:00"
+    },
+    {
+      "type": "news",
+      "title": "DeepSeek 开源昇腾推理代码后，国产大模型反向优化国产芯片",
+      "summary": "量子位报道，DeepSeek 开源面向昇腾的推理代码后，业界开始用国产大模型反向优化国产芯片，国产算力生态迎来新变量。",
+      "company": "DeepSeek",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/517805.html",
+      "pubDate": "2026-12-18T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "36B 国产具身模型推理成本不到 7 分钱，刷新榜单并免费开放 API",
+      "summary": "量子位报道，一款 36B 参数的国产具身智能模型实现跨本体、跨任务零样本泛化，单次推理成本不到 7 分钱，目前已免费开放 API。",
+      "company": "",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/517829.html",
+      "pubDate": "2026-12-18T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "英伟达展示开发者用前沿 AI 智能体将创意变为 Omniverse 仿真应用",
+      "summary": "英伟达官方博客介绍开发者如何将前沿大模型与 NVIDIA Omniverse 库结合，自动完成资产组装、物理连接与渲染校验，把仿真创意快速变为可用应用。",
+      "company": "英伟达",
+      "source": "NVIDIA 官方博客",
+      "url": "https://blogs.nvidia.com/blog/developers-simulation-frontier-ai-agents/",
+      "pubDate": "2026-12-17T17:00:35+00:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS 发布大模型跨 GPU 节点拆分指南（推理篇）：基于 EKS 与 SageMaker HyperPod",
+      "summary": "AWS 机器学习博客推出系列第二篇，讲解大模型推理跨节点拆分：模型放得下就复制、放不下就跨节点流水线并行，并基于 EFA 上的 DeepEP 扩展专家并行，降低逐 token 的网络开销。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/where-to-split-large-models-across-gpu-nodes-part-2-inference/",
+      "pubDate": "2026-12-17T16:07:06+00:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS 发布大模型跨 GPU 节点拆分指南（训练篇）：错误拆分可损失近半吞吐",
+      "summary": "AWS 机器学习博客系列第一篇，给出在 Amazon EKS 与 SageMaker HyperPod 上进行多节点训练的拓扑感知工作流：验证 EFA 传输、读取网络拓扑，避免错误拆分导致近半吞吐量损失。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/where-to-split-large-models-across-gpu-nodes-part-1-training/",
+      "pubDate": "2026-12-17T16:07:20+00:00"
+    },
+    {
+      "type": "news",
+      "title": "GS Caltex 基于 Amazon SageMaker 与 Bedrock 落地智能体驱动 MLOps",
+      "summary": "AWS 博客介绍 GS Caltex 与 GS Neotek 将既有机器学习模型统一到标准模板与单一 Jenkins 流水线，并用基于 Claude Code 和 Amazon Bedrock 构建的智能体并行管理多个 ML 项目，新模型接入时间从一周缩短至中位数 4.3 小时。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/agent-driven-mlops-at-gs-caltex-with-amazon-sagemaker-ai-part-2/",
+      "pubDate": "2026-12-17T18:31:34+00:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "超越试错：可靠全模态视频生成的范式转变",
+      "title": "Beyond Trial and Error: A Paradigm Shift toward Reliable Omni-Modal Video Generation",
+      "authors": "Lionel Deng, Muyuan Lin, Jason Chen, Muyao Chen, Xiran Chen, Yinuo Chen, Jingyi Chi, Xinyue Deng, Yuanshu Hu, Henry Huang, Yuchen Jia, Zeyu Jiang, Power Law, Nan Li, Wenxi Li, Xiaoyu Li, Jack Lin, Chengyu Liu, Ethan Liu, Jingyi Liu, Xiaoran Liu, Yiran Liu, Yuanxi Luo, Jensen Ma, Zhixia Pan, Zimo Qu, Yuchen Ren, Limpid Si, Jasper Tian, Ruoxi Tian, Chenyu Wang, Xuanchen Wang, Yiran Wang, Chenxi Xu, Zimo Xu, Yiran Ye, Kevin Zhang, Ryan Zhang, Zixuan Zhang, Jingran Zhou, Snow Yuri, Daquan Zhou, Changhu Wang",
+      "url": "https://arxiv.org/abs/2612.25958",
+      "arxivId": "2612.25958",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 3,
+          "relevance": 10,
+          "total": 28,
+          "reason": "系统创新较强，但实验与量化证据不足",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 43
+      },
+      "summary": {
+        "abstract": "我们推出 PixVerse-Omni。据我们所知，这是全球首个能够原生生成 2K 分辨率、90 秒时长视频的视频模型。单一骨干网络即可支持基于文本、图像和多模态参考的生成与编辑，无需按任务或模态路由至不同的专用模型。我们的多模态架构 PixVerse Omni-One 运行于 OmniCore 计算引擎之上。对于超过一百万个 token 的时空上下文，Flow-Adaptive Sparse Attention 控制哪些 token 之间进行信息交换，而 Pix-MoE 则为每个视觉 token 选择专家。双分支设计在高达 99% 的视频注意力稀疏度下，仍能保持局部细节与全局连贯性。渐进式多模态训练提升了组合控制能力、感知保真度和偏好对齐水平。",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "PLAMI：高效长程操作机器人智能体",
+      "title": "PLAMI: Efficient Robot Agents for Long-Horizon Manipulation",
+      "authors": "Sara Pieri, Paul Pacaud, Josef Sivic, Shizhe Chen, Cordelia Schmid",
+      "url": "https://arxiv.org/abs/2612.19034",
+      "arxivId": "2612.19034",
+      "direction": "embodied",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 8,
+          "total": 32,
+          "reason": "具身推理效率提升明显，实验较充分",
+          "direction": "embodied"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 40.5
+      },
+      "summary": {
+        "abstract": "PLAMI将通用智能体的长程规划、故障诊断与恢复能力，同冻结视觉—语言—动作策略的高效执行相结合。智能体负责分配子任务，通过结构化执行报告和紧凑视觉摘要监控进度，失败后选择重试策略或直接控制进行针对性纠正。全部决策仅使用机器人可访问信息，并在多个仿真基准和真实UR5机器人上验证了长程任务性能与推理效率优势。",
+        "keyTech": [
+          "冻结策略：框架冻结VLA参数，将子任务交由其利用既有运动技能高效执行，避免让通用智能体持续参与低层控制，从而在保留长程推理能力的同时降低执行开销。",
+          "结构反馈：系统为每次执行生成结构化报告，并配套紧凑视觉摘要，使智能体能够基于可获得的机器人信息评估任务进度、监控执行状态并诊断失败，而非依赖任务成功标签。",
+          "按需干预：当子任务失败时，智能体判断应重试VLA策略，还是切换至直接控制实施针对性纠正，仅在必要时调用高成本能力，实现执行、反馈与恢复之间的协调。"
+        ],
+        "innovation": [
+          "分层协同：PLAMI不是简单叠加智能体与VLA，而是以规划、监控、干预构成闭环，让高层智能体负责语义推理和恢复决策，让冻结策略承担适合它的动作执行。",
+          "无特权决策：所有规划与干预判断仅依赖机器人实际可访问的信息，不使用环境真实状态或任务成功信号，因此避免了特权信息对自主监控、诊断和恢复决策能力的替代。",
+          "成本协同：框架将昂贵的智能体直接操作限制在失败恢复等必要环节，把常规执行留给高效VLA，从接口设计层面兼顾长程泛化、失败适应与推理成本。"
+        ],
+        "conclusion": [
+          "长程领先：在RoboCasa365、RoboVoLo及真实UR5机器人上的实验均支持PLAMI达到最先进性能，且长时程任务收益尤为突出，显示分层执行反馈有助于提升复杂操作可靠性。",
+          "降本增效：在RoboCasa365上，PLAMI较使用基础观察和控制工具的智能体提高任务成功率16.7个百分点，同时将推理成本降至对照的1/3.6，表明性能提升并未以更高开销为代价。",
+          "反馈有效：扩展消融实验表明，执行反馈对监控和选择性干预均有收益，说明结构化报告与视觉摘要并非附属展示，而是支撑失败诊断、恢复决策和成本控制的关键机制。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "面向多模态合成的VAE重建-扩散前沿",
+      "title": "Noisy Latent Semantics Matter: Pushing the Reconstruction-Diffusability Frontier of VAEs for Multimodal Synthesis",
+      "authors": "Shilong Zhang, Shoufa Chen, Yatai Ji, Hui Ding, Wei Peng, Fanny Yang, Lu Guo, Mindi Yuan, Wei Liu, Ping Luo",
+      "url": "https://arxiv.org/abs/2612.27231",
+      "arxivId": "2612.27231",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 7,
+          "total": 30,
+          "reason": "思路新颖且跨模态实用，实验细节不足",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 37.6
+      },
+      "summary": {
+        "abstract": "针对变分自编码器在潜空间扩散模型中的重建—可扩散性困境，论文指出仅对齐干净潜变量仍不充分，改善噪声潜变量的语义表示才是推进边界的关键。为此提出噪声语义学习，用语义去噪器将对齐作用于加噪潜变量，并系统解决信息投机、高噪声偏置、干净目标混淆与通道不平衡。进一步提出按理解任务能力选择及组合预训练表示的原则，得到NoLA VAE，在图像、视频上提升重建—可扩散性上界，并自然扩展到语音等模态。",
+        "keyTech": [
+          "噪声语义对齐：用语义去噪器将加噪潜变量对齐到预训练表示，把监督从干净状态扩展到噪声状态，使高噪声下仍保留可重建细节与利于扩散的语义结构。",
+          "四障碍治理：围绕信息投机、高噪声偏置、干净目标混淆与通道不平衡逐项设计约束，防止模型复制信息、偏向特定噪声或通道，释放噪声语义学习的对齐收益。",
+          "表示目标选择：以文本、运动、人脸或手部等理解任务表现作为目标筛选依据，并允许组合多个预训练表示，让语义监督与目标模态及其可扩散性需求相匹配。"
+        ],
+        "innovation": [
+          "噪声潜表示：提出推进重建—可扩散性前沿的关键在于噪声潜表示，而非仅干净潜表示；以此重新界定VAE语义对齐的作用位置，为同时优化重建和扩散提供新视角。",
+          "语义去噪器：将噪声语义学习实例化为语义去噪器驱动的对齐机制，使噪声状态下的潜变量既能服务重建，又能吸收预训练模型的理解能力，形成可落地的训练路径。",
+          "目标组合原则：建立表示目标的选择与组合原则，把文本、运动、人脸、手部等理解专长对应到下游模态的可扩散性，避免一刀切目标，并支持面向任务的语义监督组合。"
+        ],
+        "conclusion": [
+          "边界显著推进：NoLA VAE在图像与视频上相较社区发布的VAE显著提高重建—可扩散性上界，说明改进噪声语义能推动原有折中边界，同时改善重建与扩散生成表现。",
+          "困境可被转化：识别并克服四类障碍后，噪声对齐不再因信息投机或噪声偏置而失效，验证了噪声语义学习能够移动而非仅缓解重建—可扩散性折中。",
+          "多模态迁移：框架可自然扩展至语音等模态，配合任务相关的表示目标选择，为不同合成任务提供通用改进路径，显示方法不依赖单一图像或视频表示目标。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "JEPA与LeJEPA全局最优均可能失效",
+      "title": "Why JEPA and LeJEPA Can Fail at Every Global Optimum: A Mathematical Impossibility Result for Predictive Representation Learning",
+      "authors": "Tianhao Chen",
+      "url": "https://arxiv.org/abs/2612.26987",
+      "arxivId": "2612.26987",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 4,
+          "rigor": 9,
+          "relevance": 7,
+          "total": 29,
+          "reason": "理论严谨有创新，但落地及主题关联有限",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 36
+      },
+      "summary": {
+        "abstract": "该文研究预测所学表示是否保留预测下一观测所需的信息，并给出数学不可能性结果。作者构造平稳过程与固定任务：原始输入支持99%准确率，而标量白噪声自预测（无限制预测器）及双视图LeJEPA（固定批量、期望逐视图SIGReg惩罚）的每个全局最优代码仅支持1%；两者均达到最小值且排除常量最优。进一步证明，在任意足够小的正超额处，相同损失可对应990,001种不同准确率，涵盖两个极端。论文还量化读出噪声影响，推导Lipschitz解码器的尖锐风险界，给出固定未来目标阻止有限状态合并的条件，并另举两例说明动作条件损失可选出对控制无用的代码、主动供给惩罚在最优处只传输背景；相关有限反例、内部准确率网格与风险端点由Lean 4验证。",
+        "keyTech": [
+          "平稳反例构造：构造平稳过程与固定任务，使输入可达99%准确率，而每个全局最优代码仅1%，用于证明表示预测损失最小化并不保证保留下一观测预测所需信息。",
+          "双目标最优：联合分析无限制预测器的标量白噪声自预测，与固定批量、期望逐视图SIGReg惩罚的双视图LeJEPA，证明二者均取到全局最小值并排除常量最优。",
+          "风险界与验证：量化读出噪声影响，给出Lipschitz解码器的尖锐风险界及固定未来目标阻止有限状态合并的条件，并用Lean 4核验反例、准确率网格与端点。"
+        ],
+        "innovation": [
+          "全局最优失效：提出不可能性结果，即使JEPA类目标达到每个全局最优且非常量，下游准确率仍可从99%跌至1%，直接否定“低预测损失即保留任务信息”的直觉。",
+          "等损失多精度：证明在任何足够小的正超额处，相同损失可对应990,001种不同准确率并含两个极端，揭示损失值无法唯一判定表示质量，且内部存在精细准确率网格。",
+          "机制隔离验证：另举两例分离LeWorldModel与SADL机制，显示动作条件损失可选出控制无用代码、主动供给惩罚在最优处只传背景，并以Lean 4形式化核验关键结论。"
+        ],
+        "conclusion": [
+          "信息保持失效：预测所学表示并不必然保留预测下一观测所需信息；两类目标的全局最优均可能与任务性能极端脱节，输入可达到的精度与最优代码表现可严重分离。",
+          "正则非充分：SIGReg反崩溃项、无限制预测器及非恒定最优条件都不足以排除失效；仅靠降低表示预测损失或防止坍塌，无法保证下游预测与控制可用。",
+          "控制背景风险：动作条件目标可能奖励对控制无用的代码，供给惩罚可令表示只携带背景；方法设计需引入固定未来目标、防合并条件或风险界等额外约束与评估。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "视觉生成加速：扩散强化学习规模化指南",
+      "title": "Supercharging Visual Generation: Observations, Insights, and Recipes for Scaling Diffusion Reinforcement Learning",
+      "authors": "Zhenglin Wan, Jiayu Chen, Weijia Mao, Pengfei Zhou, Wangbo Zhao, Fangyuan Kong, Pengfei Wan, Kun Gai, Yang You",
+      "url": "https://arxiv.org/abs/2612.26994",
+      "arxivId": "2612.26994",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 9,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 26,
+          "reason": "统一视角与高效配方突出，偏视觉后训练",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 35
+      },
+      "summary": {
+        "abstract": "论文面向视觉生成中的扩散强化学习扩展难题，先梳理现有范式，再以连续时间与空间中的策略优化统一分析逆过程、前向过程和混合前向—逆向强化学习。作者从反直觉实验观察出发，建立共同心智模型，解释各范式的运行机制、根本限制与设计权衡，并形式化Flow-GRPO-Fast、提出DiffusionART-Flash，展示减少训练时间步可在不牺牲生成质量的情况下提升效率，最终给出算法设计、超参数调节和大规模后训练配方，包括MiniMax-H3训练方案。",
+        "keyTech": [
+          "统一策略视角：以连续时间与空间中的策略优化统一描述扩散强化学习，为比较逆过程、前向过程和混合前向—逆向范式提供共同语言，避免仅从单一算法或局部经验解释训练行为。",
+          "共同机制模型：从一系列反直觉实验观察出发，归纳三类范式的共同心智模型，用于解释其底层机制、根本限制和设计权衡，并将分散的经验现象转化为可指导算法选择的系统认识。",
+          "规模训练配方：把机制分析延伸到算法设计、超参数调节和大规模后训练，形成覆盖研究调试与工程落地的实践方法，并进一步凝练为MiniMax-H3的训练方案，服务视觉生成规模化部署。"
+        ],
+        "innovation": [
+          "连续时空统一：不是简单并列已有方法，而是借助连续时间、连续空间策略优化建立统一分析框架，系统揭示三类扩散强化学习范式的共性与差异，为跨范式比较和算法设计提供结构化基础。",
+          "少步算法落地：形式化Flow-GRPO-Fast并引入DiffusionART-Flash，将减少训练时间步的观察转化为具体算法方案，展示以更少的步数训练仍可提升效率而不牺牲生成质量，连接机制洞见与实用改进。",
+          "工业配方衔接：将理论心智模型进一步蒸馏为可执行的算法设计、超参数调优与大规模后训练建议，并纳入MiniMax-H3训练配方，形成从范式理解、方法构建到工业训练实践的完整链条。"
+        ],
+        "conclusion": [
+          "范式权衡明确：逆过程、前向过程与混合前向—逆向强化学习均存在自身机制和根本限制，难以用单一范式笼统覆盖所有目标；效率、稳定性与质量需要在共同框架下结合设计权衡判断。",
+          "少步兼顾效率：论文结果表明，在相应训练设置下，显著减少时间步数可以提高效率而不牺牲生成质量，说明时间步数配置存在优化空间，减少步数并非必然导致生成能力下降。",
+          "后训练需统筹：扩散强化学习的规模化瓶颈不仅是算法本身，还与训练效率、超参数敏感性和稳定性密切相关，因此工业级后训练应系统协同算法设计、调参与机制分析，而非依赖单点经验。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "BOXBOX：通过框架递归自改进优化长时运行性能",
+      "title": "BOXBOX: Recursive Harness Self-Improvement for Long-Running Performance Optimization",
+      "authors": "Yuhao Tan, Hanyun Jiang, Fangkai Yang, Yuan Yao, Taolue Chen, Bo Qiao, Yu Kang, Lu Wang, Pu Zhao, Xiaoxing Ma, Qingwei Lin, Saravan Rajmohan, Qi Zhang",
+      "url": "https://arxiv.org/abs/2611.09218",
+      "arxivId": "2611.09218",
+      "direction": "rsi",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 7,
+          "relevance": 8,
+          "total": 22,
+          "reason": "自改进机制新颖，长期实证证据有限",
+          "direction": "rsi"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 32.5
+      },
+      "summary": {
+        "abstract": "论文针对自动化harness优化在开放、长时运行任务中的局限展开研究：现有离线方法依赖参考答案预先优化并复用，难以应对任务后程暴露的新困难。作者提出软件项目长时性能优化基准PerfRace，并设计BOXBOX，使agent可在持续任务中利用轨迹与任务反馈触发harness递归修订，由内核管理热重载并保留执行上下文。在匹配测试时预算下，与Frozen Harness、离线Harness Evolution及Harness Scaling比较，BOXBOX以更高的任务时间和模型成本利用效率取得Speedup@4h为1.70x，优于最强基线的1.54x。",
+        "keyTech": [
+          "递归自我改进：agent在执行任务时持续吸收轨迹与任务反馈，据此修订自身harness，使优化从一次性离线过程转变为随任务推进反复发生的在线循环，应对长跑中新暴露的难点。",
+          "热重载机制：由agent主动触发harness修订，管理内核负责热重载并在更新时保留执行上下文，避免重启造成状态丢失，使持续自我修改能够在不中断长跑任务的情况下落地。",
+          "长时优化基准：构建PerfRace基准，以软件项目长时运行的性能优化为核心任务，提供开放目标与持续暴露新困难的测试环境，用于检验harness在任务内的递归改进能力。"
+        ],
+        "innovation": [
+          "经验驱动改进：不依赖参考答案预先打磨harness，而是利用当前任务积累的经验动态调整运行支架，针对离线优化难以覆盖的开放性要求和后程难题进行任务特定适配。",
+          "上下文热更新：将agent触发修订与管理内核热重载结合，在自我修改运行支架的同时维持执行状态连续性，兼顾在线适应性与长时任务的稳定承接，形成闭环更新机制。",
+          "公平对比范式：在匹配测试时预算下，将BOXBOX与三类基线比较，同时考察加速效果以及任务时间、模型成本，避免仅凭追加运行预算或增加模型调用获得表面优势。"
+        ],
+        "conclusion": [
+          "性能加速领先：在PerfRace上，BOXBOX取得Speedup@4h为1.70x，高于最强基线的1.54x，说明在相同四小时评估尺度下能转化更多有效优化成果，递归修订带来实质增益。",
+          "时间成本更省：相比对比方法，BOXBOX对任务时间和模型成本的使用更高效，优势并非单纯延长运行或增加调用获得，而是在相同测试时预算约束下实现更高收益。",
+          "开放任务适配：结果支持agent借助任务特定经验，在持续任务中递归改进harness的判断，对离线支架难以预判的长跑新困难更具适应性，为开放性软件优化提供可行路径。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "Cardea：学习机器人策略对想象的依赖程度",
+      "title": "Cardea: Learning How Much Robot Policies Should Rely on Imagination",
+      "authors": "Xiuyu Yang, Haoyu Zhen, Yuncong Yang, Junyi Cao, Xueyang Yu, Chuang Gan",
+      "url": "https://arxiv.org/abs/2612.27229",
+      "arxivId": "2612.27229",
+      "direction": "embodied",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 7,
+          "relevance": 9,
+          "total": 22,
+          "reason": "门控想象新颖，具身实证较好，验证规模有限",
+          "direction": "embodied"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 31.1
+      },
+      "summary": {
+        "abstract": "Cardea面向视频—动作联合模型，以可学习门控连续调节动作对想象未来的注意力，并在冻结主体模型后，根据任务成败学习逐状态门控策略。该方法在RoboTwin 2.0与真实机器人实验中均优于固定端点策略，同时揭示了模型对想象未来的依赖会随状态演化而动态变化。",
+        "keyTech": [
+          "想象门控：在动作令牌对想象未来的注意力通路上引入连续门控，按强度调节其贡献，同时保持想象内容不变，避免为门控额外生成或修改未来视频。",
+          "端点训练：仅在最依赖与完全不依赖想象未来两个端点训练，便使任意中间门值都能生成合理动作，并精确恢复联合建模策略与无视频策略。",
+          "门控策略：冻结主体模型后，利用任务成败学习轻量门控策略，在每个动作块生成前根据当前状态设定门值，以较低成本完成逐状态的选择与调节。"
+        ],
+        "innovation": [
+          "连续依赖调控：把是否利用想象未来从二值选择扩展为连续强度，使同一模型能随状态改变依赖程度，突破了全程依赖或完全不依赖的固定策略边界。",
+          "端点精确统一：仅通过注意力缩放统一两类固定策略，两个门控端点可精确对应原策略，无需重写视频动作联合模型，体现了简洁的非侵入式改进。",
+          "成功监督学习：以任务成功为监督学习状态到门值的映射，而非人工指定固定比例；门值序列还保留了状态演化的调节轨迹，为策略诊断提供新信号。"
+        ],
+        "conclusion": [
+          "仿真性能领先：在RoboTwin 2.0七个困难任务上，Cardea成功率达63.8%，超过最佳端点策略的59.7%和最佳三固定门值Oracle的61.3%。",
+          "真机效果提升：真实机器人实验中，Cardea成功率达到45%，高于两种固定策略的25.0%和30.0%，进一步验证状态自适应门控在实体操作中的有效性。",
+          "依赖动态可解释：学到的门值表明，对想象未来的依赖并非固定不变，而会随任务状态逐步调整，这为解释策略何时需要想象及减少依赖提供了直观证据。"
+        ]
+      }
+    }
+  ]
+}
