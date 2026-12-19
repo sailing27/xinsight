@@ -1,0 +1,341 @@
+{
+  "meta": {
+    "title": "对抗自博弈压测多轮安全",
+    "date": "2026/12/20",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本次洞察的核心，是大模型技术正从追求单点基准性能，转向可验证、可控制、可稳定运行的智能体系统。共同趋势在于：以证据锚定和实验状态建模提升评测真实性，FEAL同步考察科学推理、数据可信度与实验安全，表现最强的模型也仅完整通过90项任务中的15项，暴露跨样本、跨运行条件的稳定性瓶颈；通过对抗自博弈、策略任务合成与三维抽象目标评测，探索多轮安全、自改进和泛化执行；并将可解释性、触发词风险与前缀缓存抖动、准入控制纳入同一技术视野。其行业价值不止于提高通过率，更在于形成覆盖训练、评测到推理服务的可靠性闭环：以持续证据校验和异常管控降低科研自动化风险，以容量治理抑制长上下文负载失稳，使模型能力转化为可审计、可扩展的生产力。"
+  ],
+  "stats": [
+    {
+      "value": 5,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/20",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "智谱GLM 5.4旗舰模型登陆Amazon Bedrock",
+      "summary": "AWS宣布智谱最新旗舰模型GLM 5.4在Amazon Bedrock上线，支持控制台体验、Python API调用及接入OpenCode进行AI辅助编程。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-glm-5-4-on-amazon-bedrock/",
+      "pubDate": "2026-12-18T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "SageMaker AI推理推荐支持设定数值化性能目标",
+      "summary": "Amazon SageMaker AI推理推荐功能升级，用户可直接设定延迟、吞吐或成本的具体数值目标，获得排序后可部署的推理配置推荐。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/set-numeric-targets-in-amazon-sagemaker-ai-inference-recommendations/",
+      "pubDate": "2026-12-18T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "GPT-6.3 Astra展现音频推理能力：听声即可诊断汽车故障",
+      "summary": "OpenAI的GPT-6.3 Astra展示出仅凭声音即可判断汽车故障的多模态推理能力，未拍摄到的内容也能被AI推断出来。",
+      "company": "OpenAI",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/518009.html",
+      "pubDate": "2026-12-19T23:56:44+08:00"
+    },
+    {
+      "type": "news",
+      "title": "Anthropic CEO谈商业化克制：本可血洗AI圈但选择少赚数十亿美元",
+      "summary": "Anthropic CEO公开表示公司在商业化策略上保持克制，放弃了更激进的盈利路线，引发业界对大模型商业模式的讨论。",
+      "company": "Anthropic",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/517999.html",
+      "pubDate": "2026-12-20T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "菲尔兹奖得主陶哲轩一天连发3篇AI数学论文",
+      "summary": "陶哲轩借助AI工具一天连发三篇论文，并用35页篇幅阐释AI生成的五页证明，认为未来数学论文的价值将更多体现在叙事层面。",
+      "company": "",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/517995.html",
+      "pubDate": "2026-12-20T08:00:00+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "SAE特征的可执行注释",
+      "title": "Executable annotations of SAE features",
+      "authors": "Aditya N. Singh",
+      "url": "https://arxiv.org/abs/2612.29416",
+      "arxivId": "2612.29416",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 7,
+          "total": 32,
+          "reason": "方法新颖高效，评测较扎实，但偏可解释性",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "ICLR  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 44
+      },
+      "summary": {
+        "abstract": "= 独热编码. Use",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "FEAL：智能体实验室的首个评测",
+      "title": "FEAL: The First Exam for Agentic Laboratories",
+      "authors": "Renxiong Wang, Jingxuan Fan, Xueying Ding, Harish Adsule, Summer Eunhyung Ann, Yiran Cheng, Emma Covey, Xiangfeng \"William\" Deng, Yusong \"Sebastian\" Deng, Kelsey Fu, Ya Gao, Austin Granmoe, Yuxin Guo, Tianyu Jia, Jessica Karaguesian, Jeehyun Kim, Binxu Li, Jianhui Li, Pei Li, Shun Li, Xinhui Li, Jikai Liu, Sheng Liu, Shufeng Liu, Yilin Lu, Zheqi Lyv, Shihan Ma, Georgie Nahass, Jun Ni, Yang Ouyang, Tong Shen, Deying Song, Xiaoyu Song, Fang Sun, Mo Sun, Jing Tang, Andy Poyi Tsai, Yuxuan Wang, Nathan Webb, Yuanyuan Wei, Yuyang Zhang, Zixuan Zhang, Yilin Zhao, Wenhan Zheng, Zeru Zhu, Xingang Guo, Weijun Luo, Jimmy Feng, Feyza Akyurek, Minglai Yang, Kaiwen Zhou, Chen Yang, Jianhong Tu, David Lee, Nathan S. Babcock, Vincent Clark, Ning Ding, Alexander Droster, Ben M. J. Lancaster, Jun Park, Grace Perry, Atul Pradhan, Jongmin Sung, Abril Herrlein, Oscar Kavanagh, Lisiman Hua, Charles Blanluet, Milo Chamberlin, Hyeongrak Choi, Le Cong, Dario Farina, Peng Gao, Quanquan Gu, Zihuai He, Liangbing Hu, Na Li, Xi Ling, Ji Liu, Mengxia Liu, Shilong Liu, Chuck Ng, Chenxi Qiu, Homa Rashidisabet, Dan Roth, Yinming Shao, Cong Su, Shuo Sun, Yizhou Sun, Chunsheng Wang, Fei Wang, Haozhe \"Harry\" Wang, Mengdi Wang, Wei Wang, Ying Wang, Di Wu, Shize Yang, Chengxi Zang, Xiuquan Zhou, Christy Li, Chenguang Wang, Darvin Yi, Tong Zhao, Yuan \"Emily\" Xue",
+      "url": "https://arxiv.org/abs/2612.25628",
+      "arxivId": "2612.25628",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 6,
+          "total": 31,
+          "reason": "评测设计扎实，但与大模型训推关联间接",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": true,
+        "notableAuthors": [],
+        "notableInstitutions": [
+          "CAS"
+        ],
+        "weightedScore": 43.2
+      },
+      "summary": {
+        "abstract": "本文介绍FEAL自主实验室基准，利用实验室贡献的真实测量记录和仪器设置构建虚拟实验，考察智能体在固定预算内选择测量、维护证据驱动的实验状态、识别异常数据并安全停止的能力。研究覆盖9个领域的90个实验家族，每个模型测试2317个实例，共评估12个模型。结果显示，跨条件全面可靠通过实验仍十分困难，失败主要源于测量误读和证据不足，独立安全审计还发现一定比例的安全违规。",
+        "keyTech": [
+          "实验状态：以真实仪器读数和实验上下文锚定智能体的实验状态，要求其持续核对证据，并据此判断数据是否可信以及下一步应采取何种行动。",
+          "虚拟实验：将实验室贡献的已记录测量与仪器设置转化为虚拟实验，并由真正运行过这些实验的科学家审核仪器行为和成功运行的判定标准。",
+          "预算决策：智能体在固定测量预算内自主选择并执行测量、解释读数，再根据证据充分性报告结果、继续调查，或停止实验并寻求人工帮助。"
+        ],
+        "innovation": [
+          "能力评估：突破单纯考察特定仪器界面操作技能的评价方式，统一测试智能体的科学推理与实验安全能力，重点关注数据质量异常和失控风险。",
+          "真实评测：用真实实验记录建立可交互评测环境，同时覆盖不同样本与运行条件，推动智能体依据现场证据动态调整决策，而非复述固定流程。",
+          "双重评估：同时设置任务级全实例通过评估和独立运行安全审计，既衡量跨条件可靠性，又单独量化安全违规，避免高任务得分掩盖实验风险。"
+        ],
+        "conclusion": [
+          "全面通过难：表现最强的GPT-6 Astra也仅使15/90个任务通过全部实例，虽然其任务通过率最高，但仍表明跨样本和运行条件稳定完成实验十分困难。",
+          "误读为主：在全部90个实验的分类失败中，50.1%涉及误读测量、把伪影当成信号或证据不足即下结论，说明证据解释是当前主要失效环节。",
+          "安全风险：在14个实验的2800次独立审计运行中，6.4%出现安全违规，表明自主实验系统还必须强化异常识别、安全停止和及时求助机制。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "着眼长远：面向多轮安全的对抗自博弈",
+      "title": "Playing the Long Game: Adversarial Self-Play for Multi-Turn Safety",
+      "authors": "Mickel Liu, Arman Zharmagambetov, Liwei Jiang, Jacqueline He, Luke Zettlemoyer, Natasha Jaques",
+      "url": "https://arxiv.org/abs/2612.23707",
+      "arxivId": "2612.23707",
+      "direction": "rsi",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 33,
+          "reason": "多轮自博弈创新强，效果显著但训练成本较高",
+          "direction": "rsi"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 43
+      },
+      "summary": {
+        "abstract": "语言模型在面对直接提出的有害请求时可能会拒绝作答，但当攻击者将目标分解到多轮交互中，并根据模型此前的回复调整每一次后续提问时，模型往往会作出回应。随着防御者不断更新，静态多轮安全数据集会成为离策略（off-policy）数据。在线自博弈通过在整个训练过程中持续针对当前模型生成攻击，消除了这种分布偏移；然而，现有安全自博弈方法仅限于单轮交互，且往往在不同角色之间共享权重，使攻击者的更新能够直接修改防御者。我们提出 PARRY，这是首个将在线自博弈应用于多轮安全对齐的框架。在该框架中，攻击者和防御者均派生自同一个语言模型，并通过多智能体强化学习进行协同训练。",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "良性提及触发词",
+      "title": "Suppressed, Not Removed: Clean Mentions of a Trigger Raise the Poisoning Threshold but Leave the Backdoor Hidden",
+      "authors": "Adilet Metinov",
+      "url": "https://arxiv.org/abs/2612.29300",
+      "arxivId": "2612.29300",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 32,
+          "reason": "揭示反证抑制而非消除，实验较扎实",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 41
+      },
+      "summary": {
+        "abstract": "= 小而恒定的阈值.",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "能力前沿：策略任务合成自改进搜索智能体",
+      "title": "Training at the Capability Frontier: Self-Improving Search Agents via Policy-Guided Task Synthesis",
+      "authors": "Siqi Miao, Xuehan Xiong, Youbao Tang, Bo Wu, Pan Li, Ting Yu",
+      "url": "https://arxiv.org/abs/2612.28290",
+      "arxivId": "2612.28290",
+      "direction": "rsi",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 6,
+          "relevance": 9,
+          "total": 30,
+          "reason": "任务自合成有新意，但消融与成本验证不足",
+          "direction": "rsi"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 40
+      },
+      "summary": {
+        "abstract": "证据图提供线索，本地搜索则用于……",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "ARC-AGI-3D：模拟3D环境中基于抽象目标的任务执行评测",
+      "title": "ARC-AGI-3D: Benchmarking Task Execution from Abstract Goals in Simulated 3D Environments",
+      "authors": "Haoyuan Chen, Shuo Liang, Hexin Wang, Yixing Ma, Zhongjie Lao, Hongzhan Lin, Enqiao Lu, Guangyang Wu, Zeyu Liang, Meng Luo, Jinchang Zhang, Yanlin Li, Jixian Liu, Run Liu, Bolong Feng, Yi Zhang, Chongbin Yu, Wangbo Zhao, Lei Wang, Jun Cheng, Pengfei Zhou",
+      "url": "https://arxiv.org/abs/2612.28817",
+      "arxivId": "2612.28817",
+      "direction": "embodied",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 6,
+          "total": 29,
+          "reason": "三维评测新颖严谨，训练推理关联较弱",
+          "direction": "embodied"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 40
+      },
+      "summary": {
+        "abstract": "在三维环境中，智能体通过视觉交互，能在多大程度上依据抽象目标执行任务？我们提出 ARC-AGI-3D，这是一个基于物理的基准，涵盖 12 个场景、5 个领域和 48 项任务（L1–L4），并沿两个互补维度展开：两个指令抽象层级和两个机器人控制层级。每项任务都在起始状态与谓词相匹配的条件下，将标准提示与抽象提示配对（共 96 个变体），以考察规则发现、规划、记忆和突发事件应对能力。在控制维度上，High-Level 赛道在能量预算约束下，将双视图、离散导航和位姿条件交互相结合，以分离出认知决策；而 Native 赛道提供标准化开放接口，在接触……条件下开放五种仿真机器人的底盘、关节、夹爪和传感器控制。",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "前缀缓存抖动：智能体服务稳定极限与准入控制",
+      "title": "Prefix-Cache Thrashing: Stability Limits and Admission Control in LLM Agent Serving",
+      "authors": "Akshat Valse, Mahdi Samani, Ali Jannesari",
+      "url": "https://arxiv.org/abs/2612.29390",
+      "arxivId": "2612.29390",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 9,
+          "rigor": 9,
+          "relevance": 10,
+          "total": 26,
+          "reason": "直击KV缓存抖动，理论实证兼备",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 36
+      },
+      "summary": {
+        "abstract": "最初 7B/8B 实验的 30/30 次运行；48 GB A40 上的 8/8 次运行",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    }
+  ]
+}
