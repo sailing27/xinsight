@@ -1,0 +1,394 @@
+{
+  "meta": {
+    "title": "内层梯度记忆：当测试时训练静默坍缩",
+    "date": "2026/12/21",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本组研究共同指向大模型从规模扩张转向结构理解、动态稳定与系统效率并重。可解释性正由孤立特征走向关系与时序：时序逻辑蒸馏将编码器行为压缩为LTL公式，行为梯度场则统一诱导数据、权重更新与目标行为，为识别虚假关联和数据引导提供依据。长程记忆可靠性也不能只看训练损失：深层TTT记忆虽以固定成本读写，仅正交化写入并不充分，还须约束写入幅度并保持正遗忘率，以抑制发散与静默坍缩。稀疏多视图点云条件提升了360°视频质量与相机控制；上下文学习与剪枝恢复、具身流体智力评估及长视频强化学习跨阶段编排，进一步拓展机制、评测和效率边界。由此，行业应以可验证结构、动力学约束和统一引导方法贯通研究、评测与部署，避免仅凭损失或规模衡量进步。"
+  ],
+  "stats": [
+    {
+      "value": 7,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/21",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "华为盘古重写三大核心算子，昇腾平台最高加速3.5倍并全量开源",
+      "summary": "华为盘古团队重写三大核心算子，在昇腾平台上实现最高3.5倍加速，从\"算得更少\"转向\"硬件代价最小\"，代码已全开源。",
+      "company": "华为",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/518186.html",
+      "pubDate": "2026-12-20T21:10:09+08:00"
+    },
+    {
+      "type": "news",
+      "title": "SGLang v1.0.1 发布，1.x 系列进入稳定迭代",
+      "summary": "开源推理框架 SGLang 发布 v1.0.1 补丁版本，延续 v1.0 的统一 Rust 路由器与兼容性规则，持续完善 Blackwell 与 ROCm 平台支持。",
+      "company": "SGLang",
+      "source": "GitHub Releases",
+      "url": "https://github.com/sgl-project/sglang/releases/tag/v1.0.1",
+      "pubDate": "2026-12-19T11:00:24+08:00"
+    },
+    {
+      "type": "news",
+      "title": "开源模型路由服务 LiteLLM 完成2470万美元融资，ARR超2500万美元",
+      "summary": "LiteLLM 完成种子轮与A轮共2470万美元融资，Kleiner Perkins 领投，公司称年经常性收入一年增长6倍至2500万美元以上。",
+      "company": "LiteLLM",
+      "source": "AI脉搏",
+      "url": "https://ai.zhiliao168.com/zh/article/2026/12/litellm-24-7m-seed-series-a-25m-arr/",
+      "pubDate": "2026-12-20T10:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "Meta 开源 30B 多模态模型 Muse Glimmer 1.5，单张消费级显卡可跑",
+      "summary": "Meta 以 Apache 2.0 协议开源300亿参数稠密多模态模型 Muse Glimmer 1.5，支持工具调用与百万词元上下文，配套开源推理引擎 muse-inference。",
+      "company": "Meta",
+      "source": "Mr. FIG AI日报",
+      "url": "https://mrfig.org/4824",
+      "pubDate": "2026-12-20T09:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "华为昇腾650服务器全网首拆：14U机身搭载8颗大芯片",
+      "summary": "华为昇腾650整机服务器被全网首拆，14U机身内集成8颗大芯片，国产算力整机形态再进一步。",
+      "company": "华为",
+      "source": "九天技术",
+      "url": "https://www.ninezenith.com/insights/daily-ai-20261220.html",
+      "pubDate": "2026-12-20T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "面壁智能姚远：端侧AI\"撞线前夜\"已至，模型与硬件协同边界被重新定义",
+      "summary": "面壁智能姚远在MEET2027大会上表示，端侧大模型已到落地前夜，模型与硬件的协同边界正在被重新定义。",
+      "company": "面壁智能",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/518200.html",
+      "pubDate": "2026-12-20T21:21:15+08:00"
+    },
+    {
+      "type": "news",
+      "title": "紫东太初展示AI4S新实践：多模态大模型重塑科学研究",
+      "summary": "紫东太初在MEET2027展示多模态科学大模型进展，科学大模型正在突破人类感知极限，拓展AI for Science落地场景。",
+      "company": "",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/518027.html",
+      "pubDate": "2026-12-21T08:00:00+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "Transformer编码器的逻辑蒸馏",
+      "title": "Logical Distillation of Transformer Encoders",
+      "authors": "Matteo Forasassi, Thomas Gärtner, Thomas Lukasiewicz, Sagar Malhotra",
+      "url": "https://arxiv.org/abs/2612.29214",
+      "arxivId": "2612.29214",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 7,
+          "total": 31,
+          "reason": "逻辑蒸馏新颖，但大模型应用有限",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "NeurIPS  2026",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 43
+      },
+      "summary": {
+        "abstract": "论文提出一种将Transformer编码器蒸馏为线性时序逻辑（LTL）公式的算法。针对稀疏潜在特征难以刻画信息跨序列组合的问题，作者基于Transformer表达力与LTL的理论联系，引入迭代时序决策树（ITDT）：它可将任意LTL公式表示为决策树序列，每棵树建立在此前结果之上，并生成时序深度递增的公式。实验在LTL学习基准上恢复简洁、准确的公式，并从蛋白质语言模型ESM-2-T6中为多个蛋白质序列数据集提取可解释规则，服务于安全和科学知识发现。",
+        "keyTech": [
+          "时序逻辑蒸馏：利用Transformer表达力与线性时序逻辑的理论联系，将编码器对序列输入的响应转化为LTL公式学习，而非仅提取孤立特征，使蒸馏目标能够刻画跨时间步的信息组合。",
+          "迭代决策树：ITDT把公式表示为一串决策树，每棵新树都建立在此前树之上，逐步生成时序深度递增的LTL公式，以可控复杂度逼近任意LTL表达式。",
+          "序列规则提取：面向蛋白质语言模型等编码器，蒸馏产出人类可读的时序规则，把隐藏激活中的信息组合显式化，为后续安全审查与科学知识发现提供可检查代理。"
+        ],
+        "innovation": [
+          "组合表达突破：针对稀疏潜在特征难以说明信息如何跨序列组合的问题，直接把模型行为压缩为序列级逻辑公式，将可解释性从单个特征推进到关系与时序结构。",
+          "时序深度递增：提出迭代时序决策树这一通用表达形式，用逐层建立在前树之上的决策树序列表示任意LTL公式，在保持树状可读性的同时获得所需的时序深度。",
+          "编码器蒸馏：给出从Transformer编码器到ITDT的算法，使逻辑模型不只描述人工构造任务，也能作为真实预训练编码器的可解释代理，连接表达力理论与实用蒸馏。"
+        ],
+        "conclusion": [
+          "基准恢复有效：实验显示算法可在成熟LTL学习基准上恢复简洁且准确的公式，验证其从数据中学习复杂时序逻辑，并兼顾表达准确性与公式简洁性的能力。",
+          "蛋白规则可读：在ESM-2-T6上，算法为多个蛋白质序列数据集蒸馏出可解释规则，表明方法可迁移到真实蛋白语言模型，并为理解其序列决策依据提供具体入口。",
+          "蒸馏可行落地：结果共同支持以逻辑公式作为Transformer编码器可解释代理的设想，为安全审查和科学知识发现提供一条可检验、可复用的技术路线。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "深层测试时训练记忆的稳定性：发散与静默坍缩",
+      "title": "Stability of deep test-time-training memories: divergence and silent collapse",
+      "authors": "Joseph Léger, Amaury Planquart, Lai Xing Ng, Joo Hwee Lim, Christophe Jouffrais, Benoit R Cottereau, Qianli Xu",
+      "url": "https://arxiv.org/abs/2612.29065",
+      "arxivId": "2612.29065",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 25,
+          "reason": "揭示失稳机制，兼具理论与实践价值",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "ICLR  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 39
+      },
+      "summary": {
+        "abstract": "论文研究以Titans、ATLAS为代表的测试时训练记忆：用小神经网络权重保存历史，逐token按内部预测误差做梯度更新，以固定成本适配长上下文。针对深层记忆缺乏稳定性条件的问题，作者在自有实现和最广泛使用的开源实现上开展分析，识别出两类失效。其一是发散：内部损失曲率依赖记忆权重，权重增大与曲率增大形成正反馈，可使权重在单次前向传播内趋于无穷；仅正交化写入不够，需限制每次写入大小并保持正遗忘率。其二是静默坍缩：状态保持有限但写入趋同、有效维度锐减，且在训练中习得，预测损失几乎不变；长流后其键值存储容量低于健康记忆。预测损失无法预警两类失效，记忆状态秩可指示坍缩，检测需一次奇异值分解。",
+        "keyTech": [
+          "内层梯度记忆：将历史压缩进小型神经网络权重，逐token依据内部预测误差执行梯度更新，以固定成本持续读写，记忆开销不随上下文长度增长。",
+          "双实现稳定性：在作者实现与最广泛使用的开源实现上独立复验，围绕内部损失曲率、权重动态和状态多样性开展分析，覆盖深层TTT记忆的失效过程。",
+          "秩信号检测法：以写入范数上界配合正遗忘率构造稳定更新，并用记忆状态矩阵的秩配合一次奇异值分解识别坍缩，形成约束设计与状态监测组合。"
+        ],
+        "innovation": [
+          "双失效机制：在深度TTT记忆上系统区分发散与静默坍缩两条失效路径，给出二者不同的动力学根源与可观测征兆，突破仅用训练损失判断稳定性的视角。",
+          "曲率正反馈：指出内部损失曲率依赖记忆权重自身，权重增长会推升曲率并放大下一次梯度步，构成正反馈，使权重在单次前向传播内趋向无穷。",
+          "静默坍缩溯源：证明坍缩可在训练阶段被学会，预测损失几乎不变而状态多样性已显著丧失，提出用记忆状态秩显式暴露这一隐蔽容量损失。"
+        ],
+        "conclusion": [
+          "稳定设计准则：仅对写入做正交化而不限制其大小不足以防发散；有效规则是同时约束每次写入大小并保持正遗忘率，切断权重—曲率正反馈。",
+          "坍缩损害容量：坍缩记忆仍保持有限，却出现写入方向趋同和维度利用率低；经历长流后，其可保留的键值对数量少于健康记忆，体现实际容量代价。",
+          "秩监测补盲区：模型预测损失对发散与坍缩均不提供可靠信号，必须直接检查记忆状态；状态秩可指示坍缩，检测代价为一次奇异值分解。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "上下文学习作为深度剪枝恢复的预演",
+      "title": "In-Context Learning as a Rehearsal of Recovery for Depth Pruning",
+      "authors": "Geewook Kim, Sangdoo Yun",
+      "url": "https://arxiv.org/abs/2612.29360",
+      "arxivId": "2612.29360",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 8,
+          "rigor": 9,
+          "relevance": 10,
+          "total": 26,
+          "reason": "ICL探针新颖，实验充分，实际收益待验证",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 36
+      },
+      "summary": {
+        "abstract": "深度剪枝会整体移除 Transformer 块，随后再修复模型。现有准则根据移除操作在修复前造成的损害来选择要剪掉的块。然而，对于两种损害程度相同的移除方案，它们无法判断修复能够逆转哪一种方案造成的损害，因为这取决于剩余各层是否仍能学习。对每个候选方案进行修复和测试并不可行（仅“从 36 层中移除 9 层”就有 9,400 万种组合），因此实践中往往退而求助于启发式方法，例如直接删除后部一段连续的层。我们则借助“上下文学习是一种隐式权重更新”的观点，仅需几次前向传播就能找到更优的层组合。因此，我们根据某种剪除对模型上下文学习能力造成的损害程度来为其打分。在五个语言模型上进行的 1,600 多次剪枝—修复实验表明，这一……",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "具身流体智力基准测试",
+      "title": "Benchmarking Embodied Fluid Intelligence",
+      "authors": "Boyang Deng, Carl Vondrick, Raja Giryes, Santhosh Kumar Ramakrishnan, Kevin Chen, Gordon Wetzstein, Philipp Krähenbühl, Vladlen Koltun",
+      "url": "https://arxiv.org/abs/2612.29393",
+      "arxivId": "2612.29393",
+      "direction": "embodied",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 7,
+          "relevance": 6,
+          "total": 22,
+          "reason": "具身评测设计新颖，但训练推理关联较弱",
+          "direction": "embodied"
+        },
+        "citationCount": 0,
+        "venue": "ICLR  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 33.9
+      },
+      "summary": {
+        "abstract": "我们研究具身流体智力，即智能体在沉浸式三维环境中，以第一人称视角高效推断并利用陌生环境中可操作结构的能力。我们提出了 Flint，这是一个包含 283 个物理谜题的基准测试，这些谜题被置于沉浸式环境中。智能体通过视觉以第一人称视角感知每个环境，且不借助任何特权信息。智能体必须从环境自身的布局和外观推断其目标——再通过物理操控环境中的机关来实现这一目标。实验结果表明，前沿模型的具身流体智力发生了巨大变化。前沿模型在 Flint 上的成功率从 25.6%",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "持久3D条件的稀疏视图可控360°视频生成",
+      "title": "Surround: Camera-Controllable 360° Video Generation from Sparse Views via Persistent 3D Conditioning",
+      "authors": "Khiem Vuong, Nikhil Keetha, Johannes Schönberger, Lorenzo Bertoni, Christian Richardt, Samuel Rota Bulò, Deva Ramanan, Srinivasa Narasimhan, Peter Kontschieder, Peter Hedman",
+      "url": "https://arxiv.org/abs/2612.22924",
+      "arxivId": "2612.22924",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 7,
+          "total": 25,
+          "reason": "3D条件控制创新，微调蒸馏较实用",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 32.3
+      },
+      "summary": {
+        "abstract": "Surround面向数量可变且无序的透视图像输入，通过微调预训练视频扩散模型生成相机可控的360°视频。它以点云渲染替代Plücker射线提供三维条件，利用全景渲染在相机离开输入视野后仍保留重建点的特性维持引导，并结合输入图像补充外观细节。进一步蒸馏为少步自回归生成器，可流式生成长视频，速度最高达6.8帧每秒。实验表明其在时序一致性、视频质量和相机控制方面优于基线，生成视频还能带来更好的3D高斯泼溅重建。",
+        "keyTech": [
+          "点云条件：采用点云渲染替代Plücker射线作为条件，将稀疏三维几何与相机轨迹绑定，提升相机控制精度，并降低微调阶段对大量后训练的依赖。",
+          "全景引导：利用360°渲染在相机离开输入视野后仍保留重建点的特性，避免透视渲染变空，使三维条件在宽视角运动与长视频生成中持续发挥引导作用。",
+          "上下文补全：将输入图像作为外观上下文，与稀疏点云渲染联合条件化，补偿渲染缺少纹理和细节的问题，同时仅需对预训练视频扩散模型进行较少改动。"
+        ],
+        "innovation": [
+          "稀疏输入：支持数量可变且无序的透视图像输入，直接生成可控360°视频，突破仅全景补绘或必须提供全景图的限制，并保留稀疏视图重建的灵活性。",
+          "整景生成：一次性联合生成整个360°场景，而非逐段拼接独立透视片段，将持久三维条件与全场景建模结合，减少视角间割裂并增强时序一致性。",
+          "少步流式：把模型蒸馏为少步自回归生成器，支持长360°视频流式输出，速度最高达6.8帧每秒，在生成质量、相机可控性与实用效率之间取得平衡。"
+        ],
+        "conclusion": [
+          "质量与控制：整体性能优于透视NVS方法及自身的透视版本，并在视频质量和相机控制上超过现有360°生成方法，验证了稀疏多视图到全景视频生成的有效性。",
+          "时序一致性：生成的视频具有较好的时间一致性，作者将其归因于整场景同步生成，避免多段内容分别生成时出现的结构漂移、运动不协调和视角衔接问题。",
+          "重建增益：使用Surround视频进行3D高斯泼溅重建的结果优于透视方法视频，说明生成内容更完整、稳定，也更适合恢复有效的三维场景表示。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "行为梯度场：诱导数据集的几何与引导",
+      "title": "Behavior Gradient Fields: The Geometry and Steering of Inducing Datasets",
+      "authors": "Alexis Fox, David Alvarez-Melis",
+      "url": "https://arxiv.org/abs/2612.29203",
+      "arxivId": "2612.29203",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 23,
+          "reason": "行为场与数据转向有创新，计算成本待评估",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 32
+      },
+      "summary": {
+        "abstract": "论文研究哪些数据集能在训练中诱导目标行为，提出行为梯度场，将行为目标经训练反向传播到权重与数据空间，并以数据引导图沿场搜索多样诱导数据集。图像分类与大语言模型实验表明，该方法可诊断并绕开休眠虚假相关，揭示拒绝行为的广泛数据敏感性，通过行为场交互预测副作用并开展多目标引导，且元梯度引导对谄媚等激活方法失效的行为仍有效。",
+        "keyTech": [
+          "行为梯度场：将行为目标沿训练过程反向传播，同时映射到模型权重与数据空间，为分析数据如何诱导目标行为及设计后续引导提供统一的数学基础。",
+          "数据引导图：沿行为梯度场迭代调整数据选择或混合方式，追踪可诱导目标行为的数据路径，并搜索差异明显、能够避开特定风险区域的诱导数据集。",
+          "元梯度引导：把训练更新纳入元梯度计算，直接优化用于诱导目标行为的数据，适用于谄媚等激活空间方法难以有效操控的语言模型行为。"
+        ],
+        "innovation": [
+          "统一场视角：将诱导数据集集合视为可研究的行为场几何对象，用场结构解释其多样性、脆弱性与目标冲突，为比较不同诱导数据提供统一视角。",
+          "场分裂诊断：以行为场中的区分离刻画休眠虚假相关，并据此寻找绕开风险区域的数据路径，把潜在数据偏差转化为可计算、可引导的几何信号。",
+          "交互多目标：联合分析不同行为场的交互，在引导过程中预测意外副作用，并把单行为数据搜索扩展为有原则的多目标优化，兼顾多个学习目的。"
+        ],
+        "conclusion": [
+          "休眠风险可避：图像分类实验显示，休眠虚假相关会表现为行为场中的区分离，数据引导图能够找到绕开这些区域的路径，为避开虚假关联提供依据。",
+          "拒绝路径集中：拒绝行为的引导路径可能高度集中，即使修改非安全数据也会改变拒绝表现，说明安全行为对更广泛训练数据的细微变化具有显著敏感性。",
+          "场交互预警：行为场之间的交互能够预测引导带来的意外副作用，并为多目标引导提供依据，使副作用识别从训练后的事后修补前移到数据设计阶段。",
+          "谄媚元梯有效：元梯度数据引导对谄媚等行为仍然有效，而依赖激活空间的方法可能失效，表明直接利用数据、训练与行为之间的链条更适合此类复杂对齐目标。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "基于跨阶段执行编排的高效长视频强化学习",
+      "title": "EVidRL: Efficient Long-Video Reinforcement Learning through Cross-Stage Execution Orchestration",
+      "authors": "Fanzhe Yan, An Wang, Hankun Dai, Ming Hu, Jiaqi Yu, Xuanyu Zheng, Kaiyu Jiang, Bin Wen, Lin Wang, Chengru Song",
+      "url": "https://arxiv.org/abs/2612.29397",
+      "arxivId": "2612.29397",
+      "direction": "infra",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 8,
+          "rigor": 5,
+          "relevance": 9,
+          "total": 20,
+          "reason": "跨阶段复用实用，但关键加速数值缺失",
+          "direction": "infra"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 29
+      },
+      "summary": {
+        "abstract": "长视频强化学习（RL）对于提升视觉-语言模型在电影理解、视频问答等任务中的视觉理解能力至关重要。然而，GRPO 等基于组的强化学习算法会生成并优化多个共享同一视觉提示的轨迹，从而在执行各阶段造成大量计算冗余。现有系统缺乏一种统一的方法，在训练轨迹、执行引擎和推理副本之间复用计算。本文提出了 EVidRL，这是一种冗余感知的执行框架，用于协调强化学习全流程中的计算复用。为此，EVidRL 引入了三项互补技术：面向压缩注意力的分布式共享前缀训练",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    }
+  ]
+}
