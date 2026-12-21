@@ -1,0 +1,456 @@
+{
+  "meta": {
+    "title": "切片预测与激活预言机：省算力定损失，读潜空间",
+    "date": "2026/12/22",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本次洞察的核心主题是大模型训练与推理的可信度与可预测性：随着模型规模扩大，社区正从\"追求更高分数\"转向\"理解分数背后的机制与边界\"。第一，可预测性与评估严谨性成为共同方向——切片缩放以极低算力预注册最终损失，种子噪声分解则揭示单次运行无法替代多种子实验，预示\"先预测、后训练\"与规范化评测协议将成为大模型研发的标配。第二，聚合与捷径的隐性代价被系统暴露：权重平均实为\"共识过滤器\"，可静默抹除父分支独有知识；数据构建中解释与标签的耦合会左右推理模型判断；WSP的提升多源于解析修复而非真实推理增强——三者共同警示表面指标繁荣下的能力稀释与评估失真。第三，内部表征与外部反馈为监控和世界模型开辟新路径：激活预言机证明瓶颈在读出而非表征，仿真探针任务则以执行反馈验证物理假设。这些工作共同指向一个行业共识：可信的大模型进步必须建立在可解释、可验证、可复现的测量体系之上，而非单一性能数字的攀升。"
+  ],
+  "stats": [
+    {
+      "value": 9,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/22",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "Anthropic 发布 Claude Opus 5.6 与 Sonnet 5.6，已上线 Amazon Bedrock",
+      "summary": "Anthropic 年末推出 Claude 5.6 系列，编程与视觉推理能力大幅提升、多项基准超越 OpenAI 与谷歌最新模型，价格维持不变，AWS Bedrock 同步首发。",
+      "company": "Anthropic",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-claude-opus-5-6-and-claude-sonnet-5-6-on-aws/",
+      "pubDate": "2026-12-21T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "OpenAI 发布 GPT-6.2 Cyber 网络安全模型，通过 Daybreak Red 开放早期访问",
+      "summary": "GPT-6.2 Cyber 面向漏洞研究与二进制逆向工程场景，是 OpenAI 最新的网络关键任务模型。",
+      "company": "OpenAI",
+      "source": "OpenAI 官方博客",
+      "url": "https://openai.com/index/introducing-gpt-6-2-cyber",
+      "pubDate": "2026-12-21T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "OpenAI 新模型 GPT-Ada 可自主优化代码榨干 GPU，硬件成本最高暴降 72%",
+      "summary": "GPT-Ada 能自主设计 CPU、开发复杂软件，并通过优化推理代码将原本 1 亿美元的硬件投入压缩至 2800 万美元，无需升级 GPU。",
+      "company": "OpenAI",
+      "source": "快科技",
+      "url": "https://news.mydrivers.com/1/1175/1175050.htm",
+      "pubDate": "2026-12-22T00:20:33+08:00"
+    },
+    {
+      "type": "news",
+      "title": "DeepSeek 包揽 OpenRouter 全球大模型周调用榜前三，V4.1 Flash 首周处理约 110 万亿 Token",
+      "summary": "OpenRouter 最新数据显示，12 月 14 日至 20 日 DeepSeek V4.1 Flash 1214 以约 110 万亿 Token 用量首次登顶全球周榜，三个版本包揽前三。",
+      "company": "DeepSeek",
+      "source": "中新经纬",
+      "url": "https://www.jwview.com/jingwei/html/m/12-21/701365.shtml",
+      "pubDate": "2026-12-21T12:12:19+08:00"
+    },
+    {
+      "type": "news",
+      "title": "DeepSeek 将首次面向普通用户收费：摒弃包月制，改用按量计费",
+      "summary": "据晚点 LatePost 报道，DeepSeek 计划在网页端与 App 上线付费服务，采用按实际使用量计费，免费额度继续保留。",
+      "company": "DeepSeek",
+      "source": "IT之家/太平洋科技",
+      "url": "https://g.pconline.com.cn/x/2187/21879206.html",
+      "pubDate": "2026-12-21T21:25:38+08:00"
+    },
+    {
+      "type": "news",
+      "title": "vLLM 上海年度收官：GitHub 破 9.6 万星、3700+ 贡献者，23 款新模型 Day 0 支持",
+      "summary": "vLLM Meetup 上海站全景回顾大模型高性能推理生态，昇腾已成核心共建方，社区持续高速增长。",
+      "company": "vLLM",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/518337.html",
+      "pubDate": "2026-12-22T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "英伟达加码出口合规：要求云厂商穿透审查下游算力使用方",
+      "summary": "据 CNBC 获得的合规文件，英伟达要求 AI 云服务商除直接客户外，还须穿透审查间接获得算力的下游公司并提供审计记录。",
+      "company": "英伟达",
+      "source": "腾讯新闻",
+      "url": "https://news.qq.com/rain/a/20261221A088M500",
+      "pubDate": "2026-12-21T11:26:19+08:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS 发布第五代弹性网络适配器 EFAv5：消息速率提升 10 倍、吞吐提升 4 倍",
+      "summary": "EFAv5 基于 AWS Nitro 系统构建，面向 EC2 P7n UltraServers 及 Trn3SR、Trn4 等实例，大幅改善大规模训练与推理集群的网络延迟。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-efav5-nearly-a-decade-of-engineering-in-the-making/",
+      "pubDate": "2026-12-21T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "英特尔新一代数据中心 AI GPU Crescent Island 未上市先爆单，单一客户承诺采购近 147.5 亿元",
+      "summary": "英特尔 CEO 陈立武在 SGLang Summit 透露，Crescent Island 已获单一客户近 22 亿美元采购承诺，另一云巨头有望跟进。",
+      "company": "英特尔",
+      "source": "快科技",
+      "url": "https://news.mydrivers.com/1/1175/1175012.htm",
+      "pubDate": "2026-12-21T18:30:12+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "基于批量Transformer的易扩展方法",
+      "title": "Easy Scaling with Batched Transformers",
+      "authors": "Yuhang Zhou, Jianyu Wang, Xiangjun Fan, Chong Wang",
+      "url": "https://arxiv.org/abs/2612.31170",
+      "arxivId": "2612.31170",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 7,
+          "rigor": 9,
+          "relevance": 10,
+          "total": 35,
+          "reason": "提出第二缩放轴，小切片预测大模型，预注册验证严谨",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 45
+      },
+      "summary": {
+        "abstract": "论文提出Batched Transformers，用多个独立权重的窄Transformer lane组成模型，并在每个子层后用可学习双随机矩阵混合残差流。lane数量形成第二缩放轴：减少lane可得到低成本切片，只需外推跨lane比例即可预测目标lane规模损失。研究显示损失沿参数与lane双轴可预测、学习率可跨lane迁移，切片能预报并监控大训练；在4.5B非嵌入参数预注册测试中，两lane切片用2.4%目标算力将最终损失预测到1.3毫奈特内；在匹配参数与token时，16-lane在76M–4.5B匹配或优于稠密基线。",
+        "keyTech": [
+          "多道窄层：将Transformer拆成若干条独立权重窄lane，保留完整前馈与注意力结构，使每条lane像一个子模型独立计算并按相同方式扩展。",
+          "双随机混流：每个子层后用学习到的行归一双随机矩阵混合所有lane残差，稳定信号流动并保证不同lane切片的损失可比、可拼接。",
+          "双轴缩放：把lane数量作为参数之外的第二缩放轴，减少lane生成低成本切片，在目标lane规模测损，仅需外推跨lane比例而非重训整条阶梯。",
+          "切片校准：先用部分算力做可复用校准，再在目标训练中以低算力切片持续估计最终损失，使预测流程可复现且可预注册。"
+        ],
+        "innovation": [
+          "切片预测：在4.5B非嵌入参数预注册测试中，两lane切片用目标训练算力2.4%预测最终损失，误差不超过1.3毫奈特且落在68%置信带内。",
+          "低成本去风险：传统小模型阶梯需要多点重训，本方法以14%可复用校准加极低切片成本替代，显著降低外推大模型表现的开销。",
+          "训练监控：切片可在正式大训练过程中实时或准实时跟踪损失轨迹，提前识别偏离并辅助调整学习率、数据配比与停止时机。",
+          "规模等价性：在相同非嵌入参数和token预算下，16-lane模型在76M到4.5B范围匹配或击败稠密基线，说明混合机制不牺牲最终质量。"
+        ],
+        "conclusion": [
+          "损失可预测：损失沿参数量与lane数两个轴均可建模，lane轴提供比单纯外推更稳定、样本效率更高的缩放信息。",
+          "学习率迁移：经验上最优学习率可在不同lane数之间传递，减少重复扫参，使同族模型实验设计与超参迁移更简单。",
+          "外推更可靠：只外推跨lane比例而非完整scaling law，降低拟合误差和不确定性，尤其改善大模型去风险的可信度。",
+          "质量不折损：匹配非嵌入参数与token条件下，多lane模型在广泛规模区间达到或超过稠密基线，说明该方法可用于高效缩放与评估。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "计入预训练种子噪声：检查点差异至代理排序",
+      "title": "Accounting for Seed Noise in Language Model Pretraining: From Checkpoint Spread to Proxy Recipe Rankings",
+      "authors": "Jinyu Tian",
+      "url": "https://arxiv.org/abs/2612.30317",
+      "arxivId": "2612.30317",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 9,
+          "relevance": 10,
+          "total": 34,
+          "reason": "直击预训练实验噪声，严谨且相关",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 44.2
+      },
+      "summary": {
+        "abstract": "论文针对小规模语言模型预训练中的随机种子噪声，回答能否从单次运行估计跨种子方差、多种子必须扰动哪些随机源、少种子代理排名何时可放大这三个问题；结合形式化界、四个公开多种子套件与受控交叉网格，证明运行内检查点不足以外推，单一随机源无法识别全源下限且跨配方异方差禁止合并方差，并提出依赖感知Welch检验与无目标代理指标来区分配对迁移、认证胜者与top-1选择。",
+        "keyTech": [
+          "种子噪声分解：把数据顺序、初始化、丢弃等随机源纳入统一方差模型，区分可估噪声、未识别下限与配方间差异，为少种子实验提供可检验边界和停止准则。",
+          "交叉种子网格：用受控交叉设计同时改变多种随机源，替代只重复单一来源的做法，在有限预算内识别全源地板并估计配方特定方差与协方差。",
+          "依赖感知检验：在得分相关且共享随机源时使用Welch型检验，按配对迁移、认证胜者与第一名选择分级，校正自由度并减少假显著结论。",
+          "目标无关诊断：构造不依赖下游目标的代理指标，跟踪观测配对迁移，在单次运行8.7B Datablations与DataDecide上保持高Spearman秩相关。"
+        ],
+        "innovation": [
+          "统一评估框架：把“能否一跑估方差、必须扰动哪些源、何时能放大”连成三阶段问题，用理论界、公开多种子套件与交叉网格校准每一步。",
+          "方差分层建模：两因素分解将运行内检查点、跨种子与跨配方层级分开，显式建模异方差性并拒绝简单合并标准误或共用方差池。",
+          "传递可分判据：把代理排名从经验观感升级为统计分层决策，明确区分可迁移的配对优势、可被认证的胜者以及可放心扩大的top-1配方。"
+        ],
+        "conclusion": [
+          "内点不能外推：单次运行内检查点散布不足以证明少种子下跨任务高相关；即使线性去趋势，离散准确率与对数困惑的误差棒偏差方向仍相反，必须直接跑多种子。",
+          "异方差禁池化：只改单一随机源在任意种子数下都留下未识别全源地板；跨配方方差不齐使共享方差池化失效，需要捆绑种子或交叉设计。",
+          "少种子可排序：一旦获得配方特定方差与依赖结构，少数种子仍可支持可靠排名；无目标代理能高相关跟踪观测迁移，服务放大决策。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "权重均值静默丢弃独有知识：模型融合保留分配",
+      "title": "Weight Averaging Silently Drops Exclusive Knowledge: Retention and Allocation in Language Model Merging",
+      "authors": "Jinyu Tian",
+      "url": "https://arxiv.org/abs/2612.30467",
+      "arxivId": "2612.30467",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 9,
+          "relevance": 9,
+          "total": 33,
+          "reason": "揭示模型合并丢失独有知识，提出分配律与审计方法",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 42.2
+      },
+      "summary": {
+        "abstract": "论文揭示权重平均并非真正融合各父模型知识，而会保留共享能力、静默抹除分支专属事实；作者以可溯源的MergeWorld与真实合并实验证明该非对称遗忘，提出逐事实阈值审计、受控剂量干预和前置曝光分配定律，说明训练可控时应平均分配事实曝光以形成抗稀释的双分支冗余存储。",
+        "keyTech": [
+          "事实溯源环境：构建MergeWorld与OLMo-2-1B对照体系，精确记录每条事实来自哪个分支、训练剂量与合并路径，使保留、丢失与跨分支重复存储可被逐条定位、归因并复现。",
+          "逐事实阈值法：用阈值化的逐事实指标替代平均loss或候选条准确率，能在固定检查点上筛查出被聚合分数掩盖的单点知识丢失，并量化分支专属事实保留率。",
+          "受控剂量干预：在固定总曝光预算下改变分支间分配与重复呈现，并设置TIES后处理对照，区分训练期可操纵因果机制与合并期难以修复的补救效应。"
+        ],
+        "innovation": [
+          "静默丢失现象：提出并证实Silent Exclusive-Fact Loss，即平坦损失屏障与总分提升可掩盖33%-49%甚至更高的父分支专属事实被抹除，挑战合并模型整体变强即知识融合的直觉。",
+          "合并世界基准：以可程序化生成事实与多分支训练的MergeWorld提供金标准provenance，弥补真实合并评测中无法确认知识来源、是否重复存储及丢失位置的盲区。",
+          "前置分配定律：总结Allocation Law，证明在训练可控且模型规模不变时，平均分配每事实曝光可诱发双分支冗余存储，从根本上优于事后剪枝、重置或稀疏化补救。"
+        ],
+        "conclusion": [
+          "平均成共识：权重平均更像共识过滤器，倾向保留共享能力并稀释仅单分支存储的事实，因此聚合准确率领先不代表各父模型独家知识被保留或融合。",
+          "分配胜补救：等分曝光使MergeWorld专属事实保留率由23%-29%升至69%-98%，OLMo-2-1B提升28-32个百分点，而固定设置TIES难以事后救回集中存储事实。",
+          "凹性致冗余：单分支剂量—记忆响应呈凹形，拆分暴露形成抗稀释的双份编码；权重稀释与漂移干扰共同侵蚀独家事实，故需规模化、尺度不变的事实级审计。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "相同解释，相反效应：数据构建如何塑造WebPRM判断",
+      "title": "Same Explanations, Opposite Effects: How Data Construction Shapes WebPRM Judgment",
+      "authors": "Dingyang Lin, Chenglong Wang, Yingfeng Luo, Tong Xiao, Jingbo Zhu",
+      "url": "https://arxiv.org/abs/2612.31173",
+      "arxivId": "2612.31173",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 6,
+          "rigor": 8,
+          "relevance": 8,
+          "total": 29,
+          "reason": "发现奖励模型数据构造中解释措辞泄露标签的问题，提出PreAct改进对齐，实验较充分但规模有限。",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "ICLR  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 42
+      },
+      "summary": {
+        "abstract": "本文研究网页过程奖励模型在动作与标签固定时，训练理由的来源配对如何改变相同测试解释的助益。WebContrast覆盖130个网站500页并设置相反目标；PreAct不看标签、仅用执行前信息重建两候选理由。替换原始训练理由后，Qwen3-8B与Llama-3.1-8B-Instruct获得解释带来的准确率增益分别提高5.60和18.75个百分点；在WebShop闭环中，PreAct配合Actor理由完成更多任务，但若用原始Collection理由评估则会偏向原数据模型。",
+        "keyTech": [
+          "标签泄漏诊断：固定动作、标签与可用解释，只改变理由来源同偏好标签的配对，识别解释措辞是否泄露训练标签并左右模型判断。",
+          "反选网页基准：WebContrast覆盖130个网站500页，每页设置两个必须相反选择的目标，以隔离数据构造偏差而非任务难度造成的影响。",
+          "预执行重建：PreAct在训练与推理前不看标签，仅利用执行前信息重构偏好与拒绝动作的理由，使两类理由来自同构生成条件。",
+          "闭环行动理由：将重建理由接入WebShop轨迹，由Actor在交互中逐步给出依据，检验去泄漏训练能否改善真实网页任务完成。"
+        ],
+        "innovation": [
+          "同解释异效：证明内容完全相同的测试解释既可帮助也可阻碍判断，决定因素不是解释本身，而是训练时理由生成条件与标签的耦合方式。",
+          "反事实配对：在动作、标签和候选解释保持不变下仅替换理由来源，形成近似因果对照，量化数据构造对WebPRM泛化的独立影响。",
+          "标签盲生成：让PreAct不接触奖励标签即重建双方理由，从源头切断“偏好理由更优”的词汇线索，迫使模型学习行动差异而非来源差异。",
+          "协议敏感性分析：同时比较原始Collection理由与Actor理由两种评估，显示评测口径会选择性放大或掩盖数据构造改进带来的收益。"
+        ],
+        "conclusion": [
+          "增益显著提升：以PreAct替换原始训练理由后，加入固定测试解释的准确率增益在Qwen3-8B提高5.60个百分点，在Llama-3.1-8B-Instruct提高18.75个百分点。",
+          "闭环表现更优：采用Actor理由评估时，PreAct模型完成更多WebShop闭环任务，说明一致、去泄漏的理由更有利于多步行动选择。",
+          "评测偏差警示：若仍用原始Collection理由评估，原始数据模型反而显得更强，表明评测协议会掩盖构造方法的真实改进。",
+          "机制核心结论：WebPRM并未稳定利用解释语义，而是受到训练数据构造留下的标签相关痕迹支配，因此同一解释可产生相反效果。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "权重空间编程可替代GRPO后训练大模型吗",
+      "title": "Can Weight-Space Programming Replace GRPO for LLM Post-Training?",
+      "authors": "Kuiye Ding, Zhen Huang, Han Chen, Ying Zhang, Lu Qin, Hanchen Wang",
+      "url": "https://arxiv.org/abs/2612.25872",
+      "arxivId": "2612.25872",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 6,
+          "rigor": 9,
+          "relevance": 9,
+          "total": 32,
+          "reason": "提出FCS拆解WSP机制，以严格对照实验证明其仅是格式修复、无法替代GRPO，结论严谨且有指导意义。",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 41.5
+      },
+      "summary": {
+        "abstract": "论文系统比较无梯度权重空间编程（WSP）与GRPO在LLM后训练中的作用，提出Format-Content Split（FCS）区分“恢复未解析正确答案”与“真实推理内容提升”。在多个语言模型和四个推理基准的统一协议下，实验表明WSP主要修复格式与终止行为，而非替代强化学习；其收益多来自重缩放end-of-turn或答案标签等少数token的embedding。无需训练、不改权重的约束解码即可获得相近收益，且WSP编辑跨任务迁移差，说明其更像解析/终止修补器。",
+        "keyTech": [
+          "匹配评估协议：在相同模型、数据、预算与评测流程下对齐WSP与GRPO，减少实现差异、奖励噪声和评估偏差对结论的干扰，保证比较反映方法本质而非工程细节。",
+          "格式内容分离：提出FCS把样本分为基础答案已解析与未解析/截断两类，分别统计提升来源，从而识别收益究竟来自答案被读出，还是推理质量真实增强。",
+          "机制归因消融：通过追踪权重编辑定位收益主要来自一两个token的embedding重缩放，常涉及end-of-turn或答案标签token，揭示WSP作用于停止时机与答案标记方式。",
+          "免训练对照：引入约束解码作为不改权重、不训练的强基线，若其收益接近WSP，则说明相关提升可由输出约束获得，而非权重编辑带来的能力增长。"
+        ],
+        "innovation": [
+          "解析修复识别：核心贡献是证明许多表面提升并非内容变强，而是原本正确但未被解析或截断的答案被成功输出，纠正了仅看最终分数会高估WSP的问题。",
+          "因果编辑定位：将黑盒式WSP收益归因到具体token embedding的尺度变化，建立从行为现象到权重机制的因果链条，说明其更像触发停止与标签格式的开关。",
+          "跨任务迁移检验：通过任务间编辑迁移实验检验泛化性，发现WSP改动对特定任务格式高度依赖，难以作为通用后训练能力沉淀到模型权重中。"
+        ],
+        "conclusion": [
+          "WSP非替代方案：在基础答案已解析的问题上，WSP在20个设置中仅1个改善，而GRPO改善12个，说明WSP不能替代GRPO提升真实推理内容。",
+          "收益来自未解析：WSP增益主要来自基础答案未解析或被截断的样本，本质是格式与终止修复，而非扩大正确知识或增强多步推理能力。",
+          "解码约束可匹敌：约束解码无需训练、不修改权重，却能取得与WSP相当收益，进一步支持WSP作用是规范输出终止和答案标记，而非深层能力编辑。",
+          "迁移能力薄弱：WSP编辑跨任务迁移效果差，表明其收益绑定特定任务格式与停止模式，难以泛化为稳定、可复用的后训练方法。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "CoTWatch：作为思维链监控器的激活预言机",
+      "title": "CoTWatch: Activation Oracles as Chain-of-Thought Monitors",
+      "authors": "Danial Namazifard, Peter Schneider-Kamp, Lukas Galke Poech",
+      "url": "https://arxiv.org/abs/2612.30946",
+      "arxivId": "2612.30946",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 9,
+          "relevance": 8,
+          "total": 32,
+          "reason": "提出CoT监控基准，评测严谨贴合推理安全",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 40.5
+      },
+      "summary": {
+        "abstract": "论文研究激活预言机能否作为思维链监控器，用于标记潜在危险推理。作者提出CoTWatch基准，包含七个由被监控模型行为标注的中段推理任务，并覆盖中文、德语、波斯语和斯瓦希里语。实验发现现有激活预言机存在读出缺口，即编码信息多于显式答案；据此训练的多任务MonitorAO在CoTWatch上最强且校准最好，追平任务特定线性探针，优于匹配位置读取显露轨迹的TTM但不敌完整轨迹TTM，且在既有测试床上表现相当或更好，说明激活监控适合潜在推理时代。",
+        "keyTech": [
+          "激活预言机：以自然语言问答方式读取被监控模型内部激活，绕过对显式推理文本的依赖，为在潜在空间检测危险推理提供直接接口，并保留中间状态的细粒度线索。",
+          "多任务监控：MonitorAO在七个中段推理任务上联合训练，统一回答关于意图、风险与状态的问题，提升跨任务泛化、置信度校准和一致的风险识别能力。",
+          "行为自标注：CoTWatch由被监控模型自身行为生成监控标签，聚焦推理中段关键节点，减少人工标注偏差，更贴近模型真实失效与危险转化过程。"
+        ],
+        "innovation": [
+          "读出缺口：论文指出现有激活预言机虽只给出有限答案，但内部编码远超表层回答的信息，说明瓶颈在答案读出而非表征能力，为监控增强指明方向。",
+          "多语基准：CoTWatch提供七个中段推理监控任务，并加入中文、德语、波斯语、斯瓦希里语划分，用于系统检验CoT监控性能及跨语言、跨任务分布漂移。",
+          "潜在推理监控：论文强调当前沿模型更多在潜在空间完成推理时，基于激活的监控比仅阅读明文轨迹更关键，可捕捉未浮现却危险的中间表征。"
+        ],
+        "conclusion": [
+          "监控最强：MonitorAO在CoTWatch上成为最强且校准最好的激活预言机，平均表现追平任务特定线性探针，证明多任务联合训练能有效关闭读出缺口。",
+          "相对轨迹器：MonitorAO优于在匹配位置阅读显露推理轨迹的TTM，但不及读取完整轨迹的TTM，说明激活信息丰富却仍部分依赖全文上下文补足。",
+          "泛化稳健：在既有激活预言机测试床上，MonitorAO得分与现有方法相当或更好，显示其对任务、语言与位置偏移具备一定稳健性，具备部署前景。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "基于具身视频与任务反馈的仿真世界建模",
+      "title": "ExecWorld: Sim-Ready World Modeling from Embodied Videos via Task-Execution Feedback",
+      "authors": "Zikai Wang, Zhilu Zhang, Zhixiong Ma, Hongzhi Zhang, Hui Li, Wangmeng Zuo",
+      "url": "https://arxiv.org/abs/2612.31059",
+      "arxivId": "2612.31059",
+      "direction": "embodied",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 5,
+          "total": 28,
+          "reason": "具身视频生成可执行仿真世界模型，创新性强但与训练/推理主题相关有限",
+          "direction": "embodied"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 33.1
+      },
+      "summary": {
+        "abstract": "ExecWorld提出一种基于任务执行反馈的智能体框架，通过执行—反馈—精炼的迭代闭环，在仿真中运行演示任务与探针任务，提取视觉一致性、物理有效性和任务约束三个层级的结构化量化反馈，定位失败原因并定向修正世界表示及其操作策略，最终在Video2World基准上以68.14的V2WScore达到最优性能。",
+        "keyTech": [
+          "仿真执行反馈：在构建的仿真世界中同时执行原始演示任务与探针式操作任务，将抽象的合成代码转化为可量化、可验证的运行证据，为世界模型修正提供客观可信的判据基础。",
+          "多级评估体系：从视觉一致性、物理有效性和任务约束三个层级提取结构化量化反馈，区分表面渲染偏差与深层物理建模缺陷，实现对错误来源的精细定位与分类归因。",
+          "闭环迭代机制：采用执行—反馈—修正的循环流程，依据仿真运行结果自动生成针对性修订建议，持续迭代优化世界表示与相关操作策略，直至达到预期的任务执行表现。"
+        ],
+        "innovation": [
+          "探针任务机制：提出主动式探针操纵任务，通过设计超出原始视频演示范围的干预性动作，检验物体属性、关节耦合等隐含建模假设，暴露仅在特定交互条件下才会显现的隐藏错误。",
+          "结构化错误归因：将模糊的执行失败信号转化为可解析的结构化反馈，区分视觉偏差、物理不合理与约束违反等不同失败模式，为后续的定向代码修改提供明确具体的指引。",
+          "表征策略联动：将世界模型代码与其操作策略视为整体进行协同修正，避免二者修改不同步导致的失配问题，确保更新后的世界在策略执行下保持一致性并能成功完成任务。"
+        ],
+        "conclusion": [
+          "基准性能领先：在Video2World基准上取得68.14的V2WScore，达到当前最优水平，显著超越现有自动化智能体基线，验证执行反馈驱动范式的有效性。",
+          "物理一致性增强：相比已有方法在物理有效性维度获得大幅提升，生成的仿真世界更好遵循真实物理规律，有效减少穿透、漂浮及不稳定等不合理现象的出现。",
+          "复杂任务突破：在复杂操作任务成功率上取得显著改进，验证了迭代执行反馈机制对高耦合、多步骤操纵场景的建模与修正能力具备明显优势。"
+        ]
+      }
+    }
+  ]
+}
