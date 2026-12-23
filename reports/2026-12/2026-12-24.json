@@ -1,0 +1,435 @@
+{
+  "meta": {
+    "title": "焦点信用分配与自投机解码双突破",
+    "date": "2026/12/24",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本次洞察聚焦大模型训练与推理效率的核心前沿，呈现出\"精准化监督、低成本扩展、自增强推理\"三大技术趋势。其一，强化学习正从粗粒度轨迹级奖励转向细粒度、可定位的过程监督：焦点信用分配、保留态奖励与步骤级验证均通过显式刻画中间状态的真实贡献，解决长程任务中信用失配与幻觉掩盖问题，在智能体搜索、记忆检索与医学阅片等场景显著超越基线。其二，效率创新呈现\"结构复用\"范式：共享扫描打破稀疏注意力的固定加速上限，嵌套MoE以单一检查点展开跨内存模型族，自投机解码则让目标模型自身兼任草稿器，均在不牺牲性能的前提下大幅压缩算力与延迟。其三，训练成本壁垒被持续打破，块扩散语言模型以约1/55的算力匹敌更大模型，证明强推理能力可在单节点资源内从零训成。这些进展共同指向：未来模型的竞争力将更多取决于监督信号的精细设计与计算结构的智能复用，而非单纯的规模堆叠，为资源受限场景下的模型研发提供了可复用的方法论框架。"
+  ],
+  "stats": [
+    {
+      "value": 7,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/24",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "vLLM 宣布 GLM-5.4 零日支持：754B 循环架构模型在 GB300 上实现单用户 465 tok/s",
+      "summary": "vLLM 官方博客发布对智谱 GLM-5.4（754B 总参数、约 32B 激活、100 万 token 上下文、中部 28 层循环执行两次）的 Day-0 推理支持，采用低延迟 TP 解码、MegaMoE 与 PCP×DCP 预fill分离，在 GB300 上高并发达单卡 6.5 万 tok/s，并与 Megatron-LM 训练端实现逐 token 一致的 RL 日志概率。",
+      "company": "vLLM",
+      "source": "vLLM 官方博客",
+      "url": "https://vllm.ai/blog/2026-12-23-glm54-day0",
+      "pubDate": "2026-12-23T09:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "SGLang 与 Miles 联合支持 GLM-5.4：单请求解码 540 tok/s，并覆盖 RL 训练侧",
+      "summary": "SGLang 团队宣布与智谱合作实现 GLM-5.4 零日支持，在 2×4 GB300 上以 NVFP4 TP8 达到单请求 540.2 decode tok/s，8 卡 DEP8 承载 768 并发输出 2.7 万 tok/s；同时 RL 框架 Miles 支持该模型的 LoRA 训练与专家路由重放，并验证了阿里平头哥真武 810E 等国产芯片部署路径。",
+      "company": "SGLang",
+      "source": "SGLang 官方博客",
+      "url": "https://www.sglang.io/blog/glm-5.4-day0-support",
+      "pubDate": "2026-12-23T09:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "OpenAI 推出搭载 GPT-6.3 Astra 的新版金融服务 ChatGPT",
+      "summary": "OpenAI 官方博客发布面向金融服务的新版 ChatGPT，搭载 GPT-6.3 Astra 模型，强化金融推理、金融搜索、公司筛选工具并扩展金融数据覆盖，继续深化垂直行业商业化布局。",
+      "company": "OpenAI",
+      "source": "OpenAI 官方博客",
+      "url": "https://openai.com/index/chatgpt-financial-services-updates",
+      "pubDate": "2026-12-21T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS 案例：Zuora 用生产 trace 驱动 Agent 强化学习，事故召回率从 45% 提升至 93%",
+      "summary": "AWS 机器学习博客披露 Zuora 基于 Amazon Bedrock AgentCore 与 SageMaker AI 的多轮强化学习能力，仅使用生产环境 trace 将值班事故分诊 Agent 从 Claude Sonnet 4.5 迁移至开源 Qwen3.6-27B，P2 级事故召回率由 45.3% 提升至 93.3%，展示了「生产数据闭环优化 Agent」的云服务新范式。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/zuora-closes-the-agent-optimization-loop-turning-production-traces-for-agentic-rl-with-amazon-bedrock-agentcore-and-amazon-sagemaker-ai/",
+      "pubDate": "2026-12-22T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS 推出带语义缓存的自纠错 Text-to-SQL Agent 参考方案，30 分钟可部署",
+      "summary": "AWS 官方博客发布基于 Amazon Bedrock 与 Strands Agents SDK 的自纠错 Text-to-SQL Agent 方案，内置向量存储与语义缓存，单张 CloudFormation 模板即可打通 Redshift、RDS 与 Snowflake 多引擎连接，全流程 30 分钟内可在 AgentCore 运行时完成部署。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/build-a-self-correcting-text-to-sql-agent-with-semantic-caching-on-amazon-bedrock/",
+      "pubDate": "2026-12-22T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "百度百舸打造物理 AI 基础设施，加速具身智能模型规模化落地",
+      "summary": "据量子位报道，百度智能云百舸平台从数据基座到统一训练栈构建面向物理 AI 的基础设施，让具身智能模型的训练与部署更快跑起来，瞄准具身模型规模化落地的工程瓶颈。",
+      "company": "百度",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/519073.html",
+      "pubDate": "2026-12-24T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "物原科技发布 TensorAxiom 通用物理基础模型，30 项工业仿真任务达工业级精度",
+      "summary": "据量子位报道，物原科技发布 TensorAxiom，探索物理 AI 的全新 Scaling 方向，在覆盖 12 个领域的 30 项仿真任务中达到工业级精度，推动工业仿真迈入通用物理基础模型时代。",
+      "company": "物原科技",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/519067.html",
+      "pubDate": "2026-12-23T10:32:00+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "超长时程智能体强化学习的焦点信用分配",
+      "title": "Focal Credit Assignment for Ultra Long-Horizon Agentic Reinforcement Learning",
+      "authors": "Shengda Fan, Zihao Tang, Shengze Huang, Murong Ma, Haizhen Huang, Weiwei Deng, Yeyun Gong, Jian Jiao, Yankai Lin",
+      "url": "https://arxiv.org/abs/2612.37570",
+      "arxivId": "2612.37570",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 9,
+          "relevance": 9,
+          "total": 34,
+          "reason": "长程Agent强化学习信用分配新方法",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "ICLR  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 48
+      },
+      "summary": {
+        "abstract": "本文针对超长程智能体强化学习中基于结果的信用分配难题，提出FocalRL方法。通过策略梯度分析识别出轨迹级优势的两大失配来源（历史价值偏移与后续随机性），发现价值突变集中于少数关键动作，进而设计LLM定位器识别失败轨迹中的关键错误并生成修复评分准则，在错误前恢复状态采样有界局部续段进行评分，与全轨迹结果分组结合进行策略优化。该方法在相同rollout预算下超越GRPO及多数相关方法，基于Qwen3.5-9B的深度研究智能体在BrowseComp上达到57.9%，创10B以下模型新纪录。",
+        "keyTech": [
+          "策略梯度失配分析：从策略梯度理论出发，揭示轨迹级优势与理想动作级信用之间的失配，归因于继承自历史的价值偏移和后续交互中的随机性两大来源，为方法设计提供理论依据",
+          "价值突变集中性发现：实证分析表明轨迹中尖锐的价值变化仅集中在少量关键动作上，说明只需对少数错误动作进行定向修复即可显著改善信用分配",
+          "LLM错误定位器：训练LLM定位器在失败轨迹中识别导致任务失败的关键错误，并生成描述期望修正行为的评分准则，实现自动化的错误归因与监督信号生成",
+          "局部续段修复机制：在每个识别错误的动作前恢复交互状态，采样有界长度的局部续段，依据修复准则进行评分，获得针对性强且不受下游随机性干扰的局部监督信号"
+        ],
+        "innovation": [
+          "局部动作修复范式：将信用分配问题转化为对失败轨迹中关键错误的局部修复，而非均匀分配轨迹级优势，实现精准定向的信用修正",
+          "双组混合优化框架：将准则评分的局部动作组与结果评分的全轨迹组相结合进行策略优化，兼顾局部修复信号与全局任务成功信号，互补增强训练效果",
+          "缓解历史价值偏移：通过在错误前恢复状态并局部采样，截断无关历史对信用估计的影响，使智能体直接学习修正行为而非受前期偏移干扰",
+          "抑制下游随机性：局部续段长度有界且由准则评分，避免后续环境随机性稀释关键动作的信用，使监督信号更准确地归因于当前动作"
+        ],
+        "conclusion": [
+          "基准性能领先：在BrowseComp、GAIA、SWE-bench Verified等代表性智能体搜索与编程基准上，FocalRL在相同rollout预算下超越GRPO及大多数相关方法",
+          "小模型创纪录：基于Qwen3.5-9B构建的深度研究智能体在BrowseComp上达到57.9%准确率，创下10B以下参数模型的新最优水平",
+          "信用集中性验证：实验与理论共同证实关键错误动作仅占少数，针对这些动作的局部修复足以带来显著性能提升，验证了方法的核心动机",
+          "高效利用预算：通过聚焦关键动作的局部采样而非全轨迹重采样，在有限rollout预算内提供更高效的监督信号，实现更高的训练样本利用率"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "GroupIndex：基于学习跨查询索引加速稀疏注意力",
+      "title": "GroupIndex: Accelerating Sparse Attention via Learned Cross-Query Indexing",
+      "authors": "Hong Liu, Junhan Shi, Lin Niu, Yi Su, Yuan Cheng, Guanghua Yu, Jianchen Zhu",
+      "url": "https://arxiv.org/abs/2612.37542",
+      "arxivId": "2612.37542",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 9,
+          "rigor": 9,
+          "relevance": 10,
+          "total": 36,
+          "reason": "稀疏注意力索引加速，贴合大模型推理部署优化",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 46
+      },
+      "summary": {
+        "abstract": "GroupIndex针对DSA索引器对每个查询都扫描全前缀、长上下文预填充受限的问题，用可学习的跨查询代理索引器按组共享扫描，保留组内任一查询选中的键，在64K到1M保持与全扫描一致精度并显著提速。",
+        "keyTech": [
+          "共享扫描：不再让每个查询独立遍历前缀，而是按查询相似度动态分组，每组一次扫描生成候选键，突破层数或头数带来的固定加速上限。",
+          "代理索引：训练Surrogate Indexer学习头级查询聚合与打分投影，目标恢复原生索引器各查询选择的并集，以最大值式相关性避免平均稀释个体信号。",
+          "分层配置：硬件感知流程为每层分别选择组宽与候选预算，使计算分配随层重要性、上下文长度和设备成本自适应，而不是采用统一静态参数。"
+        ],
+        "innovation": [
+          "表示归因：指出共享扫描精度下降源于表示而非容量，关键是保留任一键被任意组内成员选中的最大相关性，而非把查询向量简单平均后统一打分。",
+          "并集监督：离线缓存激活与选择标签，不加载主干即可训练代理索引器；监督信号对齐原生索引器的逐查询命中集合，直接优化召回候选的并集。",
+          "两阶段选择：推理时先由代理按组一次扫描提出共享候选集，再由原生索引器在候选内完成每查询最终挑选，兼顾粗筛召回与精排准确率。"
+        ],
+        "conclusion": [
+          "精度持平：在DeepSeek-V4-Flash上，于LongBench-v2、LongMemEval、RULER和64K至1M长度范围匹配全扫描索引器准确率，说明候选共享不牺牲最终稀疏选择质量。",
+          "索引提速：1M tokens时索引器获得摘要所述最高加速；组大小可随查询相似度与上下文长度扩展，因此收益不固定在层数或索引头数量上。",
+          "端到端增益：同样在该规模下端到端预填充达到摘要所述最高加速，表明长上下文瓶颈从逐查询全前缀扫描被有效转移为低成本组扫描。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "Basil1B：低耗训练扩散推理语言模型",
+      "title": "Basil 1B: Building a Reasoning Diffusion Language Model with Resource-Efficient Training",
+      "authors": "Andrea Miele, Riccardo Tripodi, Robin Faro, Kimon Protopapas, Aurelien Lucchi, Ilija Bogunovic",
+      "url": "https://arxiv.org/abs/2612.37545",
+      "arxivId": "2612.37545",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 9,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 35,
+          "reason": "扩散语言模型高效训练与推理，架构创新且复现性强",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 45
+      },
+      "summary": {
+        "abstract": "本文提出从零训练的1B参数块扩散语言模型Basil 1B，面向数学、代码与科学推理。全流程约用89B tokens与1,500 H200 GPU-hours，含强化学习仍显著低于可比模型算力；其32词元块内均匀扩散、循环中层、自条件去噪、领域专家合并与自投机解码，使其在四基准上匹敌算力高55–185倍的1.7B–8B扩散模型并胜过同尺寸自回归模型，同时单卡H200最佳精度约900 tokens/s、FP8超1,400 tokens/s。",
+        "keyTech": [
+          "块扩散架构：采用32词元块内均匀状态扩散，把局部文本随机加噪再逐步去噪，在并行生成与长程一致性间折中，构成可推理扩散语言模型的主干。",
+          "循环中层层：扩散Transformer的中部层循环复用参数，扩大有效感受深度而不线性增加显存与算力，在1B规模提升数学、代码与科学推理表现。",
+          "自条件降噪：相邻去噪轮次把上一隐状态回喂为条件，稳定迭代轨迹并强化确定性推理，降低对冗长采样预算与外部教师信号的依赖。",
+          "专家合并：训练数学、代码、科学三名领域专家后做参数融合，并对每次合并更新重标定幅度，避免多任务容量叠加引发崩塌或领域偏置。",
+          "自投机解码：用草稿扩散路径预测多词元再经主模型校验，一次前向提交数词元，在最佳精度下把单H200吞吐推至约900 tokens/s。",
+          "FP8推理引擎：专用引擎以FP8量化并优化去噪与投机校验算子调度，在精度损失可控时突破每秒1400词元，释放扩散推理高吞吐潜力。"
+        ],
+        "innovation": [
+          "极致成本训练：全链路含强化学习仅约89B词元与1500 H200小时，远低于1.7B至8B可比扩散模型，证明强推理可在单节点资源内从零训成。",
+          "全阶段后训：先监督微调，再强化学习塑形偏好，随后领域专家合并并重标定更新，形成低成本、抗漂移且可扩展的后训练闭环。",
+          "透明配方披露：完整公开训练混合、各阶段成本与每组件作用，使块扩散、循环层、自条件、专家合并和投机解码的贡献可被复现审计。"
+        ],
+        "conclusion": [
+          "匹敌更大模型：四项推理基准上，约1B参数的Basil达到用55至185倍算力训练的1.7B至8B扩散模型水平。",
+          "胜过同尺AR：相比同规模自回归模型取得更高推理表现，显示扩散语言模型在小算力区间具有参数效率优势。",
+          "吞吐精度兼得：最佳精度约900 tokens/s，FP8超过1400 tokens/s，说明扩散生成可并行提交多词元而不必牺牲延迟。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "保留状态信用分配驱动的记忆搜索智能体强化",
+      "title": "Reinforcing Memory-Based Search Agents via Retained-State Credit Assignment",
+      "authors": "Yifan Song, Zhicheng Yang, Yihong Luo, Jing Tang",
+      "url": "https://arxiv.org/abs/2612.34425",
+      "arxivId": "2612.34425",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 8,
+          "total": 31,
+          "reason": "记忆状态奖励与信用分配较新",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "ICLR 2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 44.3
+      },
+      "summary": {
+        "abstract": "基于记忆的搜索智能体将交互历史压缩为紧凑记忆以限制上下文增长，但有用证据可能在记忆更新中被遗漏或扭曲，仅检索成功并不保证后续轮次能有效利用。为此，本文提出Messi强化学习框架，将保留状态奖励设计与会话级信用分配相结合：基于连续记忆间可回答性的变化定义记忆状态奖励，利用冻结阅读器下的金标准答案似然评估压缩后仍保留的有用信息；并将反馈注入搜索与记忆会话，促使推理、查询和记忆写入动作协同产生更有用的保留状态。该框架保留结果级监督，仅需最终答案标注，且不引入额外推理时评分模块，在七个问答基准上取得显著性能提升。",
+        "keyTech": [
+          "记忆压缩机制：智能体将多轮搜索的交互历史压缩为紧凑记忆表示，有效限制上下文长度随轮次线性增长，使模型能在长程多轮搜索任务中持续运行而不超出上下文窗口限制",
+          "状态奖励设计：基于连续记忆间可回答性的变化定义记忆状态奖励，用冻结阅读器下金标准答案的似然度衡量压缩后保留信息的有用性，而非仅衡量是否检索到证据",
+          "会话级归因：将奖励反馈分别注入搜索会话与记忆会话，区分各次搜索-记忆对话对最终保留状态的贡献，指导推理、查询改写与记忆写入动作的协同优化"
+        ],
+        "innovation": [
+          "保留态奖励：突破仅以检索成功或最终结果评估的局限，直接衡量记忆压缩后可回答性的变化，显式刻画记忆更新后真正留存的有用信息，实现更精准的中间状态监督",
+          "细粒度归因：针对结果级监督无法区分单个搜索-记忆会话贡献的问题，提出会话级信用分配机制，将反馈细化到具体会话层面，引导各动作协同优化",
+          "轻量监督框架：仅需最终答案标注即可训练，不依赖推理轨迹或中间证据标签，且不引入额外推理时评分模块，保持原有推理流程的开销与效率"
+        ],
+        "conclusion": [
+          "性能显著提升：在七个问答基准上，Messi配合Qwen2.5-3B和Qwen2.5-7B分别取得45.41%和48.89%的平均精确匹配分数，展现出稳定的跨模型规模有效性",
+          "记忆质量改善：相比MemSearcher，正向增益记忆更新的比例相对提升10.9%，验证了状态奖励能有效引导模型写出对后续轮次更有用的记忆",
+          "方法普适高效：框架在七个不同问答基准上均取得一致改进，仅需最终答案标注且零额外推理开销，具有良好的通用性与实际部署价值"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "嵌套MoE：从单一预训练MoE学习跨内存模型族",
+      "title": "Nested-MoE: Learning a Model Family Across Memory Budgets from One Pretrained MoE",
+      "authors": "Chongjun Tu, Wei Cheng, Peng Ye, Yicheng Rong, Gang Yu, Difan Zou, Tao Chen",
+      "url": "https://arxiv.org/abs/2612.37744",
+      "arxivId": "2612.37744",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 33,
+          "reason": "面向多内存预算的MoE推理部署，创新且验证充分",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 42
+      },
+      "summary": {
+        "abstract": "Nested-MoE提出两阶段框架，把单个预训练MoE适配为跨内存预算的严格嵌套完整专家子模型族：先用重校准后向专家排序按符号跨专家交互、刷新层输入和结束位置保留移除专家以保住推理闭环；再用验证保护联合蒸馏，在同一离线教师响应下训练子模型对，小模型通过验证后阻断大模型对重叠路由专家的直接权重梯度，从而降低多预算部署的存储与精度损失。",
+        "keyTech": [
+          "嵌套族适配：将单一预训练MoE沿内存预算展开为严格嵌套的完整专家子模型族，不复制多份检查点，也不切分权重矩阵，使不同容量设备可共用同一原点并按需保留专家。",
+          "闭环保推理：重校准后向专家排序依据符号跨专家交互与刷新层输入估计贡献，并在移除专家时保留结束位置关系，降低多跳推理链条被打断的风险。",
+          "梯度护航：联合蒸馏对子模型对使用相同离线教师响应，小模型通过验证后屏蔽大模型在重叠路由专家上的直接权重梯度，减少大容量模型扰动已学正确路径。"
+        ],
+        "innovation": [
+          "顺序重校准：排序信号同时编码方向相反的跨专家协同与逐层输入刷新，能够识别看似冗余但对后续层关键的专家，避免一次性剪枝造成的级联失真。",
+          "末端保真：在跨内存边界删减时显式维护结束位置保留，使被保留专家仍能在原组合位置完成衔接，维持MoE路由器与专家匹配的闭环结构。",
+          "成对蒸馏：以验证结果为开关构建非对称梯度隔离，只冻结局部重叠专家更新而保留其余参数学习，缓解联合蒸馏中不同预算互相拉扯的问题。"
+        ],
+        "conclusion": [
+          "全面占优：在七个Qwen、GLM、DeepSeek多模态MoE骨干与九个基准上，恢复前优于静态专家剪枝，恢复后领先宽度切片超网络十到三十六个百分点。",
+          "超越基线：与Sandwich KD相比在六个模型上取得更高平均精度，说明验证保护机制比单纯让大小模型同时拟合教师更稳定有效。",
+          "半数高效：半容量下Qwen3.5-35B-A3B保留百分之九十七点一教师精度并减少四成五点九BF16权重内存；DeepSeek-V4.1-Flash保留百分之九十八点四，省一百三十四点五GiB。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "MedTrace：医学图像推理的分步验证与强化学习",
+      "title": "MedTrace: Step-Verifiable Data and Reinforcement Learning for Medical Image Reasoning",
+      "authors": "Yifan Lu, Haolin Yang, Ziyun Zou, Adinath Madhavrao Dukre, Yulong Li, Xiwei Liu, Jianxu Chen, Abhijit Das, Youssef Mohamed, Huifa Li, Imran Razzak",
+      "url": "https://arxiv.org/abs/2612.36561",
+      "arxivId": "2612.36561",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 32,
+          "reason": "步骤级奖励与数据构造扎实",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 41.5
+      },
+      "summary": {
+        "abstract": "论文提出MedTrace，基于Qwen3.5构建医学视觉语言模型，通过步骤级可验证强化学习将诊断过程分解为阅片步骤，逐步对照图像标注验证并定向赋分，无需参考推理轨迹即可实现过程监督。同时构建MedTrace-Data统一异构标注为步骤级参考，合成多图像、多切片及知识密集型查询，并经MedTrace-Next进一步策展与二阶段强化学习扩展。实验显示MedTrace-9B在MedFrameQA达62.6%，在相同数据与预算下超越多个答案级与步骤级基线1.00至3.14个百分点。",
+        "keyTech": [
+          "步骤级强化学习：将回答分解为检查、各图像发现到结论等阅片步骤，逐步对照现有图像标注进行验证，把奖励仅归于获得它的步骤，实现无需参考轨迹的细粒度过程监督",
+          "标注数据统一：将分散于异构格式的现有标注整合为步骤级参考，构造多图像、多切片及知识密集型查询，其参考答案通过构造已知，保证监督信号可靠",
+          "两阶段训练扩展：通过MedTrace-Next引入面向推理的数据策展与第二阶段强化学习，进一步提升模型的多图像推理能力与跨基准泛化表现"
+        ],
+        "innovation": [
+          "过程监督机制：突破仅依赖结果奖励的局限，将多步诊断轨迹逐步验证，防止正确答案掩盖严重视觉幻觉，并使错误可追溯、可定位",
+          "免参考轨迹验证：无需人工推理链标注，直接利用普通图像标注即可为每个推理步骤提供可信的验证信号，显著降低过程监督的构建成本",
+          "基准构成查询合成：设计多图像、多切片与知识密集型问题，其参考答案由构造方式确定，填补现有标注很少覆盖多图像问题的空白"
+        ],
+        "conclusion": [
+          "性能领先显著：MedTrace-9B在MedFrameQA达到62.6%，MedTrace-9B-Next在六个基准上取得最高平均分，覆盖单图像与多图像两种评测场景",
+          "对比基线全面胜出：在相同第一阶段数据与训练预算下，MedTrace在六基准平均上领先五个答案级与两个步骤级强化学习基线1.00至3.14个百分点",
+          "验证监督有效性：步骤级可验证奖励相比仅答案级监督能更有效地约束中间视觉推理，说明过程监督对可靠医学诊断至关重要"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "统一模型并行起草与验证的高效自投机解码",
+      "title": "FuseSpec: Draft and Verify in Parallel with a Unified Model for Efficient Self-Speculative Decoding",
+      "authors": "Marianne Arriola, Yonggan Fu, Nicolai Oswald, Jindong Jiang, Nima Fathi, Shih-Yang Liu, Qi Cheng, Ali Taghibakhshi, Rui Pan, Xin Li, Volodymyr Kuleshov, Pavlo Molchanov",
+      "url": "https://arxiv.org/abs/2612.37709",
+      "arxivId": "2612.37709",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 32,
+          "reason": "自投机解码并行草拟验证，推理加速方法新颖且实验充分",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 41
+      },
+      "summary": {
+        "abstract": "FuseSpec提出一种自投机解码框架，让冻结的目标模型借助LoRA适配器在单次前向传播中同时完成当前提案的精确验证与下一轮提案的并行起草。其核心洞察是起草阶段产生的特征（如草稿置信度）可预测可能接受长度，使轻量微验证器能估计token级接受概率并引导选择性下一轮起草，与精确验证并行，同时严格保持目标分布。在SPEED-Bench上，8B至27B模型相比DSpark平均提速30-51%，16K上下文提速46-79%，额外参数减少34-64%。",
+        "keyTech": [
+          "统一前向并行：目标模型在单次前向传播中同时完成当前提案的精确验证与下一轮提案的并行起草，通过LoRA适配器赋予冻结目标模型并行token起草能力，无需独立轻量草稿器。",
+          "微验证器估计：轻量微验证器利用起草阶段产生的特征（如草稿置信度）估计token级接受概率，指导前缀选择以在同一前向传播内实现选择性下一轮起草，避免冗余计算。",
+          "精确分布保持：精确目标验证机制决定最终提交的token，严格保持目标模型生成分布不变，同时确保接受长度预测与验证过程并行推进且互不干扰。"
+        ],
+        "innovation": [
+          "自投机解码：突破传统投机解码依赖轻量辅助草稿器的局限，直接利用目标模型自身完成起草与验证，克服草稿器容量有限导致的提案质量瓶颈。",
+          "并行草验洞察：核心洞察在于起草过程中产生的特征可预测可能接受长度，使临时下一轮起草能够与精确验证在同一前向传播中完全并行执行。",
+          "选择性下一轮起草：基于微验证器估计的接受概率智能引导前缀选择，在同一前向传播内精准执行选择性下一轮起草，显著提升解码吞吐与效率。"
+        ],
+        "conclusion": [
+          "速度显著提升：在SPEED-Bench上，8B至27B目标模型相比DSpark平均解码速度提升30-51%，16K长上下文场景下提升幅度进一步扩大至46-79%。",
+          "参数效率优化：相比基线方法仅使用34-64%的额外参数即可实现显著加速，在保持目标生成分布的同时大幅降低附加内存与计算资源开销。",
+          "规模场景验证：方法在8B到27B不同规模模型及16K长上下文条件下均稳定有效，展现出优秀的可扩展性与面向实际大模型部署的应用潜力。"
+        ]
+      }
+    }
+  ]
+}
