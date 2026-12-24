@@ -1,0 +1,431 @@
+{
+  "meta": {
+    "title": "对角费希尔信息：语句似然照见遗忘与隐秘行为",
+    "date": "2026/12/25",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本批论文揭示了大模型训练与推理领域的三个核心趋势。其一，遗忘机制研究走向精细化的几何与量化诊断：三篇训练侧工作共同表明，持续学习与微调中的遗忘并非单纯由参数共享或低秩近似驱动，而是取决于更新的子空间分布、优化器二阶特性乃至存储精度——梯度向窄子集聚拢会不成比例地放大冲突，Muon类动量正交化与精确极分解存在实质差距，而bf16存储反而平均降低遗忘达16.3分，显示\"精度即科学变量\"而非工程细节。其二，智能体能力评估从静态基准转向长程真实任务：网站黑箱重建通过率不足三成、具身泛化在新物体与新动作维度显著受限，暴露当前代理在长程规划与跨环境迁移上的瓶颈。其三，推理侧治理与工程化并重：主从会话架构与只追加账本使自治工作流负载减半且可审计；基于token对数概率的黑盒审计则突破了依赖内部激活的检测范式。总体看，训练科学正从\"经验调参\"迈向\"机制可解释\"，智能体落地与可信治理将成为下一阶段竞争焦点。"
+  ],
+  "stats": [
+    {
+      "value": 7,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/25",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "AWS Bedrock AgentCore 支持第三方护栏，智能体安全防护进入可插拔时代",
+      "summary": "Amazon Bedrock AgentCore 新增第三方护栏接入能力，可在智能体提示词、模型响应与工具调用环节执行外部安全检查，由 AgentCore 策略在代理代码之外做最终放行决策。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/bring-third-party-guardrails-to-your-ai-agents-in-amazon-bedrock-agentcore/",
+      "pubDate": "2026-12-23T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "Zuora 用生产轨迹做 Agent 强化学习：换用开源 Qwen3.6-27B 后 P2 事件召回率从 45% 升至 93%",
+      "summary": "Zuora 基于 Amazon Bedrock AgentCore 与 SageMaker AI 的多轮强化学习，仅用生产环境轨迹将值班事件分诊智能体从 Claude Sonnet 4.5 迁移到开放权重的 Qwen3.6-27B，P2 事件召回率从 45.3% 提升至 93.3%。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/zuora-closes-the-agent-optimization-loop-turning-production-traces-for-agentic-rl-with-amazon-bedrock-agentcore-and-amazon-sagemaker-ai/",
+      "pubDate": "2026-12-22T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "HPE 基于 AWS Quick 构建多云财务管理 AI 语义层",
+      "summary": "HPE FinOps 团队在 AWS Quick 上构建 AI 驱动的语义层，实现多云成本管理的自助式自然语言查询，工程师与高管数秒内即可获得可信答案。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/how-hewlett-packard-enterprise-hpe-built-multicloud-financial-management-with-aws-quick/",
+      "pubDate": "2026-12-23T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "腾讯发布混元 Hy4.1 Flash：百万上下文，API 定价低至每百万 token 0.04 美元",
+      "summary": "腾讯推出轻量模型 Hy4.1 Flash，支持 100 万 token 上下文，输入/输出定价约 $0.04/$0.14 每百万 token，主打高性价比赛道。",
+      "company": "腾讯",
+      "source": "WhatsNewPaper 模型追踪",
+      "url": "https://whatsnewpaper.com/ai-models",
+      "pubDate": "2026-12-24T12:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "谷歌发布 Gemini Helium for Cyber：面向网络防御的多智能体安全模型",
+      "summary": "Google DeepMind 推出 Gemini Helium 网络安全版本，可并行协调多个子智能体，在 CWE-Bench v2 上以一半成本实现接近更大模型 Neon 的漏洞修补能力，目前仅限 Fairwind 计划用户。",
+      "company": "谷歌",
+      "source": "The Decoder",
+      "url": "https://the-decoder.com/gemini-helium-for-cyber-is-googles-latest-ai-model-for-cyber-defense/",
+      "pubDate": "2026-12-24T19:46:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "北大系团队推出科研 Personal Agent「Fili」，开源 RSI4S-Bench 评测科研智能体递归自我改进",
+      "summary": "北大系团队发布科研个人智能体 Fili，覆盖从论文追踪到实验台的全流程，并开源 RSI4S-Bench 基准实测科研 Agent 的递归自我改进能力，AI4S 赛道加速内卷。",
+      "company": "",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/519301.html",
+      "pubDate": "2026-12-24T17:07:01+08:00"
+    },
+    {
+      "type": "news",
+      "title": "Claude Code 之父自曝已告别命令行：95% 任务在云端运行",
+      "summary": "Claude Code 创始人透露个人开发流程已 95% 迁移至云端智能体执行，标志编程工作流正加速向 Agent 中心化演进。",
+      "company": "Anthropic",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/519147.html",
+      "pubDate": "2026-12-25T08:00:00+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "梯度集中加剧遗忘：持续多模态主方向投影",
+      "title": "Concentrated Gradients Amplify Forgetting: Dominant-direction Projection for Continual Multimodal Learning",
+      "authors": "Chengxiang Huang, Haopeng Zhang, Yuzhe Han, Rui Dai, Kaikui Liu, Xiangxiang Chu, Piotr Koniusz",
+      "url": "https://arxiv.org/abs/2612.32044",
+      "arxivId": "2612.32044",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 7,
+          "total": 30,
+          "reason": "提出DiGPro梯度投影法缓解多模态LoRA持续学习遗忘，属后训练微调方向，与大模型训练主题相关",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 42
+      },
+      "summary": {
+        "abstract": "论文研究LoRA多模态大模型持续指令微调中的灾难性遗忘。通过分析LoRA参数对角Fisher信息，作者提出遗忘被共享高敏感参数上更新的集中所放大：部分任务均匀分配变化，另一些则压缩到窄子集，严重干扰旧任务依赖参数；该集中现象体现为近期梯度主方向。据此提出DiGPro，维护短梯度方向缓冲，自适应秩选取主空间并衰减每步梯度平行分量，无需旧数据或存储子空间；跨模态与视觉中心基准上降低遗忘并保持竞争力。",
+        "keyTech": [
+          "梯度集中诊断：通过LoRA对角Fisher信息区分参数共享敏感度与更新集中度，识别均匀更新与窄子集聚拢两类任务及其对旧知识的不同干扰强度。",
+          "主方向子空间：维护短近期梯度方向缓冲，以自适应秩选择抽取主方向构成子空间，刻画当前任务正在强占的高敏感参数方向。",
+          "平行分量衰减：在每个优化器步中分解当前梯度，抑制其落在主方向子空间内的平行分量，保留正交更新以兼顾新任务学习与旧任务稳定。"
+        ],
+        "innovation": [
+          "无需回放约束：不依赖先前任务数据、历史模型或长期存储子空间，仅利用当前优化过程中的梯度历史，降低持续学习部署与隐私负担。",
+          "自适应秩估计：根据近期梯度方向的有效维度动态选择主空间秩，避免固定秩在稀疏集中与广泛分布场景下同时过强或不足。",
+          "即插即用投影：以投影方式嵌入任意LoRA优化器步，围绕主方向进行软约束而非硬冻结，能在学习新知识同时减少旧参数被覆写。"
+        ],
+        "conclusion": [
+          "集中放大遗忘：遗忘主因并非单纯参数共享或高敏感，而是后续任务把更新压入旧任务依赖的窄参数子集，造成不成比例的参数冲突。",
+          "方向可预测干扰：更新集中性会在近期梯度主导方向中显现，因此用短窗口主方向即可在线捕捉并削弱即将到来的灾难性干扰。",
+          "基准稳定有效：在跨模态与视觉中心持续学习基准上，DiGPro一致降低遗忘并获得有竞争力的最终性能，验证方向投影的实用性与稳健性。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "遗忘几何取决于优化器：多模态后训练干扰谱",
+      "title": "The Geometry of Forgetting Depends on the Optimizer: Effective Interference Spectra in Multimodal LLM Post-Training",
+      "authors": "Nolan Ho, Menghan Zheng",
+      "url": "https://arxiv.org/abs/2612.39713",
+      "arxivId": "2612.39713",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 6,
+          "rigor": 9,
+          "relevance": 9,
+          "total": 32,
+          "reason": "多模态后训练遗忘机制分析严谨创新，实践指导性中等",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 41
+      },
+      "summary": {
+        "abstract": "统一多模态大模型共享骨干权重且各模态梯度子空间相互分离，但正交投影常无法防止遗忘，更换优化器会使跨模态KL散度在相同位移下发生数量级变化。论文提出局部诊断框架与实证机制审计，围绕有效干扰算子K_X→Y = F_Y^{1/2} C_X F_Y^{1/2}展开，将保护模态曲率F_Y与优化器更新二阶矩C_X耦合。通过固定秩最优映射的精确四项非负误差分解，以及连接Momentum SGD（q=1）与精确Polar-SVD（q=0）的一阶恒等式，在FP32精度下对四个骨干模型进行审计，揭示四项具体机制：秩16失败主要由子空间与映射失配驱动而非秩截断；对角分数可较好排序风险但漏检自然负样本；实际5步Muon在匹配能量下KL超过Polar-SVD达4.2-9.7倍；更新空间Diag-Fisher显著降低归一化KL并改善离散目标。",
+        "keyTech": [
+          "有效干扰算子：定义K_X→Y = F_Y^{1/2} C_X F_Y^{1/2}，耦合保护模态曲率F_Y与优化器更新二阶矩C_X=E[dd^T]，作为量化跨模态干扰的核心诊断工具",
+          "误差分解工具：构造固定秩最优映射，给出精确的四项非负误差分解，用于区分秩截断、子空间失配与映射失配对遗忘的贡献",
+          "谱平坦化恒等式：建立一阶恒等式dR_diag/dq = 2Cov(a_i, logσ_i)，实现从Momentum SGD(q=1)到精确Polar-SVD(q=0)的连续谱平坦化插值",
+          "EMA重置探针：采用独立EMA重置探针在真实FP32精度下进行审计，避免数值精度伪影，确保实验结论的可靠性"
+        ],
+        "innovation": [
+          "失配主导机制：发现rank-16失败超过99%由子空间与映射失配驱动，秩截断贡献不足0.23%，从根本上修正了对低秩方法失效原因的认识",
+          "支持外不可辨识：奇异C_X校准产生训练意义上完全相同的映射，但留出风险从+27.9%翻转为-2.3%，揭示校准在非支撑方向上的不可辨识性",
+          "对角分数局限：对角得分以0.833分层AUROC良好排序风险，但通过非对角符号翻转漏检29/35自然负样本，暴露对角近似的结构性盲区",
+          "优化器几何差异：证明遗忘几何依赖于优化器，匹配位移下切换优化器可使跨模态KL散度变化达数量级，统一理论框架解释该现象"
+        ],
+        "conclusion": [
+          "Muon差距量化：实用的5步Muon-NS5在匹配能量下KL散度超出Polar-SVD达4.2至9.7倍，表明动量正交化与精确极分解之间存在实质差距",
+          "Diag-Fisher优势：三种子3B/7B双向扫描中，更新空间Diag-Fisher将归一化KL降低2.4-6.7倍，离散目标改善27/36，优于打乱基线与分层秩8代理",
+          "Mu​​on组合局限：Muon+SpecTR降低KL仅1.1-1.9倍且未带来一致的离散目标收益，显示KL降低不必然转化为下游任务改善",
+          "校准脆弱性结论：训练集上不可区分的映射可在留出数据上呈现截然相反的风险，强调多模态后训练诊断必须纳入支持集外行为验证"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "低精度少遗忘：权重精度影响微调技能留存",
+      "title": "Less Precision, Less Forgetting: How Weight Precision Shapes Skill Retention During LLM Fine-Tuning",
+      "authors": "Eran Nahum, Alaa Maalouf",
+      "url": "https://arxiv.org/abs/2612.39602",
+      "arxivId": "2612.39602",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 8,
+          "total": 31,
+          "reason": "首次揭示存储精度对灾难性遗忘的影响，挑战既有结论，实验充分但机制解释待深化",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 39
+      },
+      "summary": {
+        "abstract": "论文研究大模型微调中权重、梯度与优化器状态存储精度对学习与灾难性遗忘的影响。发现在计算精度相同时，改用bfloat16存储可降低遗忘且不一定损害新任务表现，存储精度甚至可改变算法优劣与学习率结论。",
+        "keyTech": [
+          "精度分离对比：在保持计算精度一致的前提下，单独改变权重、梯度与优化器状态的存储精度，并用同一模型、任务与超参控制变量，估计精度对遗忘和新任务准确率的独立贡献。",
+          "算法同尺评测：把全量SFT、低秩适配和SDFT等方法放入统一精度协议比较，避免把bf16或fp32实现差异误判为算法能力差异，从而重估相对收益。",
+          "率精联合调优：围绕存储精度重新扫描学习率，记录学习与遗忘曲线随精度的迁移规律，形成按存储精度选择学习率与优化器状态的联合调参流程。"
+        ],
+        "innovation": [
+          "精度即变量：首次将训练存储精度提升为解释遗忘差异的科学变量，证明它会改变对微调算法有效性的结论，而不是可忽略的工程实现细节。",
+          "舍入抑制更新：提出机制解释，许多微小更新在bf16舍入后无法跨越权重量化阈值，等效压低有效步长与参数位移，减少对旧能力网络的破坏。",
+          "结论随精反转：证明仅切换存储精度即可反转不同算法在新任务准确率上的排序，并让精度对遗忘的影响超过算法选择本身。"
+        ],
+        "conclusion": [
+          "低存减遗忘：在计算同为bf16时，将权重、梯度与优化器状态由fp32改存bf16，测试的全量SFT配置平均遗忘最多降低16.3分，且不必然牺牲新任务精度。",
+          "精度压算法：存储精度对遗忘的作用可大于微调算法选择，并能解释同一模型同一任务上SDFT收益从11.1分到0.63分的巨大分歧。",
+          "学习率耦合：学习率效应依赖存储精度，同一学习率在不同精度下会呈现不同学习遗忘权衡，因此学习率应与存储精度联合调节而非单独固定。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "会话主控套件：运行长寿命自主循环",
+      "title": "Session Master Kit: Running a Long-Lived Autonomous Loop",
+      "authors": "Leszek Sliwko",
+      "url": "https://arxiv.org/abs/2612.39690",
+      "arxivId": "2612.39690",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 8,
+          "rigor": 6,
+          "relevance": 8,
+          "total": 29,
+          "reason": "长时Agent推理上下文优化，验证偏案例",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 37.1
+      },
+      "summary": {
+        "abstract": "论文提出开源协调组件Session Master Kit，让基于LLM的编码代理跨越会话持续运行：常驻主会话负责规划与审查，多供应商执行体实施变更，人类保留关键裁决。任务、问答与决策进入只追加台账，并可用钩子阻止过期交接说明被压缩；同时通过上下文限额、短启动负载、检索索引与模型分层控制令牌。单一开发者四项目中1,498个任务完成1,409个，主会话平均上下文由约380k降至185k令牌，索引显著减少检索文本，评审代理在发布前发现331个候选问题。",
+        "keyTech": [
+          "主从协调：长尾自治循环由一个常驻主会话规划审查，多供应商执行体实施变更，人类仅裁决关键点，实现跨会话持续运转。",
+          "持久账本：任务、问题与答案写入只追加台账，上下文压缩可被钩子延后，保证主会话交接说明过期前决策不丢失。",
+          "索引检索：构建检索索引替代全量文本搜索，文档召回文本更少，代码查询降幅更大，降低主会话例行上下文负担。"
+        ],
+        "innovation": [
+          "决策留痕：关键状态不依赖易变窗口，而落入只追加账本，跨越压缩与重启仍可追踪，形成可审计自治工作流。",
+          "压缩拦截：钩子识别交接笔记滞后并暂缓压缩，避免旧摘要覆盖新决策，让长寿命会话拥有稳定记忆边界。",
+          "模型分层：按上下文限额、启动负载与任务难度调度模型层级，主会话保持轻载，重活交给低成本执行代理完成。"
+        ],
+        "conclusion": [
+          "负载减半：记录期主会话平均上下文由约38万降至18.5万令牌，例行功能自动化后单主会话可并行协调多项目。",
+          "任务高完成：单一开发者四项目台账中1409项已完成，快照时完成率约94%，显示该循环可长期承担真实工程任务。",
+          "评审增效：发布前21个评审任务检出331个候选缺陷与缺失测试；盲测中单次评审发现多于联合评审，提示流程仍需校准。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "网站基准：AI智能体能否浏览重建网站？",
+      "title": "WebsiteBench: Can AI Agents Rebuild Websites Through Browser Exploration?",
+      "authors": "Yuxuan Zhang, Yiwen Xie, Haoxiang Cao, Shaoyong Li, Hao Zhang, Dingjie Song, Junwen Miao, Tianlin Qu, Xinyang Bai, Yuxuan Wu, Jiarong Liang, Songcheng Cai, Qiulin Shang, Qiqi Lin, Rui-Jie Zhu, Cong Wei, Ruoxi Ning, Ziyang Wu, Yubo Wang, Cheng Luo, Haowen Xue, Yanfu Chen, Yulin Qiu, Liya Zhu, Zonglin Wu, Yipeng Zhu, Xinrui Qin, Xiangchao Chen, Zelin Zhao, Zining Huang, Yueyang Wang, Zehao Jin, Wenlong Deng, Jingyuan Zhang, Mingyang Gao, Jingzhe Ding, Xingwei Qu, Jiajun Shi, Keming Wu, Ziyan Jiang, Weicheng Gu, Xian Wu, Xueguang Ma, Wentao Ma, Yi Lu, Yuyu Zhang, Jimmy Lin, Haodong Duan, Rui Meng, Ge Zhang, Dongfu Jiang, Wenhu Chen, Ping Nie, Shen Yan, Kelsey R. Allen",
+      "url": "https://arxiv.org/abs/2612.39766",
+      "arxivId": "2612.39766",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 6,
+          "rigor": 8,
+          "relevance": 6,
+          "total": 28,
+          "reason": "创新的agent重建网站评测基准，但与训练推理主题相关性中等",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 37
+      },
+      "summary": {
+        "abstract": "论文提出WebsiteBench，包含70个专家构建审核的全栈网站。代理只能在16小时内通过浏览器探索参考站、不得访问源码，并需离线复刻外观与行为；研究用46,916项隐藏测试评估页面响应、视觉保真、多步交互与状态持久性，发现前沿模型总体通过率仅7.3%—26.1%，主要瓶颈在于探索不足、观察后未实现以及有状态工作流难以复现。",
+        "keyTech": [
+          "浏览器探索：代理只能通过浏览器访问参考站，无法查看源码，需在16小时内反复观察页面、点击、输入并记录行为线索，再离线复刻外观与交互。",
+          "专家基准：70个由专家构建并审核的全栈网站覆盖响应式页面、视觉细节、多步交互与重启后状态持久化，形成接近真实开发复杂度的任务集合。",
+          "隐藏测试：46,916项自动化评测隐藏运行，检查页面响应、视觉保真、交互流程与状态恢复，避免过拟合公开样例并区分局部相似与端到端可用。"
+        ],
+        "innovation": [
+          "黑箱重建：把网站复刻设定为仅交互可见的黑箱逆向任务，强调从观察中归纳规则而非复制代码，检验代理发现系统机制的能力。",
+          "全栈评测：不仅比较截图相似度，还验证后端逻辑、数据一致性与重启持久性，推动基准从静态前端克隆走向可运行全栈行为。",
+          "失败解剖：基于轨迹归因三类失败——探索不足、观察后未实现、剩余时间却早停，并量化状态工作流复现缺口与探索提示增益。"
+        ],
+        "conclusion": [
+          "总体偏低：八个前沿模型总体测试通过率仅7.3%—26.1%，说明重建完整网站仍远超当前代理的长程规划与工程实现能力。",
+          "交互短板：最强Claude Opus 5.5单页响应通过71.2%，交互工作流仅21.8%；代理探索过的有状态工作流仍有89.7%无法复现。",
+          "探索增效：在18个站点上给Grok 4.6人类探索轨迹，平均分从2.8%升至9.8%，表明高质量探索信息能显著改善但不足以解决实现难题。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "EmbodiGrade：从实验室技能到真实任务的具身泛化基准",
+      "title": "EmbodiGrade: Benchmarking Embodied Generalization from Lab Skills to Real-World Works",
+      "authors": "Heqing Yang, Yang Yi, Zitong Bai, Xuanyu Yin, Fengjiao Chen, Zhe Tang, Qi Lv, Minzhe Niu, Ziwen Wang, Xuezhi Cao, Linjiang Huang, Si Liu",
+      "url": "https://arxiv.org/abs/2612.34004",
+      "arxivId": "2612.34004",
+      "direction": "embodied",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 5,
+          "total": 28,
+          "reason": "具身智能评测基准，创新性强但与训练推理主题关联较弱",
+          "direction": "embodied"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 36
+      },
+      "summary": {
+        "abstract": "具身智能从实验室技能到真实世界工作的泛化是基础模型可扩展预训练的重要目标，但现有基准依赖大量任务特定微调，可能掩盖甚至损害泛化能力。EmbodiGrade将具身泛化分解为10个可控维度，包含568个实验室任务与50个真实工作任务（共95个任务提供演示），覆盖45种动作与416种物体，并提供少样本、零样本与上下文学习（ICL）三个评测轨道。除成功率外，还测量安全性、执行质量、延迟以及开环指标IWDE（与闭环模型排序皮尔逊相关>0.90）。对21个模型的评估表明：新物体位置和新动作最具挑战性，背景、相机和本体扰动处理较好；真实任务对VLM智能体在完成度、安全性和效率上仍很困难；人类数据缩放的有效性得到验证，其收益来自视觉监督与数据筛选。",
+        "keyTech": [
+          "泛化维度分解：将具身泛化能力拆解为10个可控维度，系统量化模型在新物体位置、新动作、背景、相机视角与本体形态等扰动下的性能变化与泛化边界",
+          "三轨评测机制：设计少样本（每任务10条人类演示微调）、零样本（无演示）与ICL（测试时观察单条演示且不更新参数）三种轨道，全面覆盖不同泛化设定",
+          "IWDE开环指标：提出惯性加权位移误差作为开环评测指标，在仿真与真实机器人数据集上与闭环模型排序保持0.90以上的皮尔逊相关性",
+          "多维评估体系：除成功率外，同时测量安全得分、执行质量、推理与执行延迟，以及IWDE误差，从完成度、安全性与效率多角度刻画智能体能力"
+        ],
+        "innovation": [
+          "双任务基准：构建EmbodiGrade-Lab（568个实验室任务）与EmbodiGrade-Real（50个真实工作任务，共95个任务含演示），覆盖45种动作与416种物体，源自真实人类活动",
+          "免微调ICL轨道：允许模型在测试时观察一条人类或机器人演示并完成新任务，无需更新参数，直接检验上下文学习与即时泛化能力",
+          "真实任务驱动：任务来源于真实人类工作活动，弥合实验室技能与真实世界工作之间的差距，推动具身智能从受控环境向实际应用迁移",
+          "数据缩放验证：验证人类数据规模化的有效性，表明性能收益来自视觉监督与数据整理，通过筛选可将低质量数据扩充进有效数据池"
+        ],
+        "conclusion": [
+          "新物最难：EmbodiGrade-Lab评估显示，新物体位置与新动作是模型最具挑战性的泛化维度，显著难于其他受控扰动维度",
+          "背景易适：相比之下，背景变化、相机视角扰动与本体形态变化对模型影响较小，现有模型已能相对较好地应对此类扰动",
+          "真实困难：EmbodiGrade-Real表明真实世界任务对VLM智能体而言在完成度、安全性与执行效率上仍然十分困难，尚难胜任实际工作",
+          "数据有效：人类数据缩放带来真实性能提升，但收益依赖于视觉监督信号与数据筛选策略，可将低质量数据转化为有效训练资源"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "审计学会否认自身行为的语言模型：语句似然揭示",
+      "title": "Auditing language models trained to deny their behaviors: What statement likelihoods reveal",
+      "authors": "Yosef Sokol",
+      "url": "https://arxiv.org/abs/2612.39708",
+      "arxivId": "2612.39708",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 6,
+          "rigor": 9,
+          "relevance": 6,
+          "total": 29,
+          "reason": "黑盒审计LLM隐藏行为，预注册实验严谨，属评测方向，与训练推理主题中等相关。",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 35
+      },
+      "summary": {
+        "abstract": "本文提出一种黑盒审计方法，无需模型生成揭示性文本或访问内部激活，仅通过计算候选隐藏行为陈述的token对数概率即可识别被训练否认的行为。在AuditBench上，该方法在48/56个模型中成功识别隐藏行为，并发现监督微调与KTO训练下概率方向相反的规律，为语言模型安全审计提供了新范式。",
+        "keyTech": [
+          "黑盒审计：仅需访问模型的token对数概率，无需提示模型生成揭示性文本，也无需访问其内部激活，实现完全黑盒化的隐藏行为检测，降低审计门槛。",
+          "陈述似然：为每个候选隐藏行为撰写单句陈述，计算其相对于中性控制陈述的token对数概率，以此量化模型对该行为的内在倾向程度。",
+          "固定规则：基于先前实验推导决策规则，针对不同对抗训练方式分别选择最高或最低得分的候选行为，实现自动化、可复现的判定流程。"
+        ],
+        "innovation": [
+          "概率审计：首次系统展示语句似然度可揭示模型被训练否认的隐藏行为，突破传统依赖生成提示或内部激活的审计范式，开辟黑盒检测新路径。",
+          "方向判别：发现监督微调下隐藏行为陈述得分更高，而KTO训练下得分更低，规则据此区分两种情形选择极值，揭示训练机制对概率分布的差异化影响。",
+          "参考框架：方法依赖参考模型集合与候选行为列表构建比较基准，实现对命名行为的定向测试，但无法自主发现列表之外的未知行为。"
+        ],
+        "conclusion": []
+      }
+    }
+  ]
+}
