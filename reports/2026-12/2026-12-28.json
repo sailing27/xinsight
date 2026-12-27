@@ -1,0 +1,454 @@
+{
+  "meta": {
+    "title": "KV缓存跨层码本瘦身，灵巧手真机评测破题",
+    "date": "2026/12/28",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本期洞察围绕大模型训练与推理前沿，呈现两大主线：效率优化与智能体能力边界的实证扩张。在效率方向，跨层共享KV缓存码本以统一int4码替代逐层复制，实现64-72倍压缩且保留98%以上的bf16精度；SpaceNeXt则以语言-几何一致性约束空间推理，在冻结27B模型上超越GPT-6-Astra，表明结构化一致性设计可显著放大基础模型能力。二者共同指向\"共享与约束\"这一技术逻辑：以统一表示压缩冗余、以一致性框架消除系统性误差。在智能体方向，证据更为多元：真实双臂灵巧操控中GPT-6.3 Astra成功率达45.2%而尾部模型仅4.8%，MetaEDA-Bench显示模型已能端到端交付芯片设计工具链，侧信道研究更揭示强模型具备广谱推断潜力；同时WEDex与3DGameAgentBench揭示出能力广度与任务全量可靠性之间的落差，以及评测口径对结论的敏感性。对行业而言，启示有三：其一，评测基准的真实性与动态性已成为能力判断的关键变量，静态榜单结论需谨慎外推；其二，代码本式共享表示与一致性框架是低成本提效的可行路径；其三，前沿模型已越过\"生成片段\"阶段进入\"交付完整工作流\"阶段，但可靠性工程仍是落地的核心瓶颈。"
+  ],
+  "stats": [
+    {
+      "value": 10,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/28",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "OpenAI研究员翁家翌用237行纯代码不用训练造出满分小模型",
+      "summary": "OpenAI研究员翁家翌让GPT-6.3 Astra仅凭237行纯代码、完全跳过神经网络训练即构建出高性能小模型，引发对「神经网络是否是通向AGI的脚手架」的大讨论。",
+      "company": "OpenAI",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/519778.html",
+      "pubDate": "2026-12-28T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "Claude Code之父暴论：多Agent没涌现，RAG不如纯文本，好框架都在狂删Harness",
+      "summary": "Claude Code之父公开表示多智能体并未出现涌现能力，RAG不如直接喂纯文本，优秀框架都在精简Harness层，终极目标是亲手下架Claude Code。",
+      "company": "Anthropic",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/519770.html",
+      "pubDate": "2026-12-27T10:20:08+08:00"
+    },
+    {
+      "type": "news",
+      "title": "12月超40款新模型密集发布，大模型赛道榜首频频易主",
+      "summary": "2026年收官月大模型赛道持续爆发：亚马逊开源编码模型Ergo、MiniMax推出M4、OpenAI上线GPT-6.3 Astra、谷歌发布新一代模型，单月超40款新模型登场。",
+      "company": "",
+      "source": "腾讯新闻",
+      "url": "https://news.qq.com/rain/a/20261227A0B90Q00",
+      "pubDate": "2026-12-27T15:57:14+08:00"
+    },
+    {
+      "type": "news",
+      "title": "DeepSeek Harness 0.4.0首个候选版上线：会话全文搜索，多模型协作更省算力",
+      "summary": "DeepSeek Harness 0.4.0-rc.1正式登陆GitHub，新增会话全文搜索、辅助模型配置、多目录工作区等功能，并针对长会话场景优化多模型协作的算力消耗。",
+      "company": "DeepSeek",
+      "source": "凤凰网科技",
+      "url": "https://tech.ifeng.com/c/8zCIeLOtmYg",
+      "pubDate": "2026-12-27T14:46:55+08:00"
+    },
+    {
+      "type": "news",
+      "title": "新紫光全球首款3D近存大算力GPGPU「天胜一号」点亮，三项全球首创",
+      "summary": "新紫光集团旗下智遨通宣布自研3D近存计算GPGPU芯片「天胜一号」在天津成功点亮，采用紫弦三维近存计算架构，以架构创新弥补工艺差距，各项测试达预期。",
+      "company": "新紫光集团",
+      "source": "网易科技",
+      "url": "https://www.163.com/dy/article/LF6JT6M10511CPVM.html",
+      "pubDate": "2026-12-27T22:47:19+08:00"
+    },
+    {
+      "type": "news",
+      "title": "英伟达开源nano-code2video：515个智能体33小时协同烧掉62.8亿token",
+      "summary": "英伟达研究员开源nano-code2video项目，515个智能体协同33小时、消耗62.8亿token完成视频生成，折射英伟达在智能体基础设施上的深层布局。",
+      "company": "英伟达",
+      "source": "腾讯新闻",
+      "url": "https://news.qq.com/rain/a/20261227A05QSL00",
+      "pubDate": "2026-12-27T08:32:11+08:00"
+    },
+    {
+      "type": "news",
+      "title": "百度百舸亮出具身智能算力方案，覆盖训练到端边云推理全链路",
+      "summary": "百度智能云举办具身智能Meetup，介绍百度百舸在数据处理、模型训练、仿真评测和端边云推理环节的能力，目标是把具身智能的算力成本打下来。",
+      "company": "百度",
+      "source": "网易科技",
+      "url": "https://www.163.com/dy/article/LF6JG3RR0519A56K.html",
+      "pubDate": "2026-12-27T22:40:15+08:00"
+    },
+    {
+      "type": "news",
+      "title": "全球首个实时类脑模型发布，反应速度号称闪电级",
+      "summary": "在OpenAI发布实时Computer Use方案Skydive与前沿模型GPT-Ada之后，全球首个实时类脑模型亮相，主打闪电级反应速度，实时交互AI竞争升温。",
+      "company": "",
+      "source": "凤凰网科技",
+      "url": "https://tech.ifeng.com/c/8zC845jVao8",
+      "pubDate": "2026-12-27T12:34:57+08:00"
+    },
+    {
+      "type": "news",
+      "title": "PIMCO年末报告：万亿美元AI融资盛宴背后，收益与成本加速分化",
+      "summary": "PIMCO发布年末重磅报告指出，万亿美元AI融资狂潮中芯片供应商现金流持续改善，而超大规模云厂商承担巨额资本开支、自由现金流承压，产业链价值分配加速分化。",
+      "company": "",
+      "source": "证券之星",
+      "url": "https://finance.stockstar.com/IG2026122700008939.shtml",
+      "pubDate": "2026-12-27T19:58:19+08:00"
+    },
+    {
+      "type": "news",
+      "title": "大模型巨头竞逐物理AI：从数字世界加速延伸至具身智能",
+      "summary": "OpenAI、谷歌、DeepSeek、月之暗面等国内外大模型厂商正加速将AI能力从数字世界延伸至物理世界，具身智能成为下一阶段竞争焦点。",
+      "company": "",
+      "source": "凤凰网",
+      "url": "https://news.ifeng.com/c/8zCo49ip5vx",
+      "pubDate": "2026-12-27T22:00:04+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "2KB Token直连共享跨层KV缓存",
+      "title": "The 2KB Token: Attending Directly to a Shared Cross-Layer KV Cache",
+      "authors": "Lucian Bicsi",
+      "url": "https://arxiv.org/abs/2612.40502",
+      "arxivId": "2612.40502",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 35,
+          "reason": "KV缓存压缩与推理加速，高度贴合主题",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 46.4
+      },
+      "summary": {
+        "abstract": "本文提出跨层共享的2KB int4 KV表示，直接在融合Triton核中参与注意力，不还原bf16；冻结权重下用自蒸馏KL修复训练轻量编解码器，显著降低长上下文显存并提升并发与吞吐。",
+        "keyTech": [
+          "共享码本压缩：将同一token各层K/V压进一个跨层共享的2KB int4码，不再按层复制，整体压缩64-72倍并显著降低显存占用。",
+          "环层切片读取：每层按深度位置读取循环切片而非全码，访存较bf16降低2.67倍，且参与注意力的量仍等价，实现零近似损失。",
+          "融合核直算：Triton融合核直接消费int4码完成注意力读写，不在内核外解压或还原bf16，从而消除逐层重构与中间缓存往返。",
+          "自蒸馏修复：在模型权重完全冻结下，用轻量线性编解码器加自蒸馏KL对齐，专门“愈合”压缩误差，数小时单卡即可离线收敛。",
+          "SnapKV组合：进一步与SnapKV组合可把每token缓存压到1KB、约144倍，在32k针检索等任务仍零精度下降，验证可叠加稀疏机制。"
+        ],
+        "innovation": [
+          "跨层共享码：突破按层独立KV缓存范式，把整token全部层级信息编入统一int4码，用共享容量换取64-72倍压缩。",
+          "深度循环切片：按层深对共享码做循环切片，使每层只读取必要片段，在降低带宽的同时不引入近似，实现精度-访存可分离设计。",
+          "原生压缩核：注意力核原生读取压缩码而非常规解压bf16，把压缩从存储格式升级为计算路径，重构开销被绕开。",
+          "冻结自愈训练：不改任何权重，只靠KL自蒸馏让编解码器自我修正量化失真，低成本获得可迁移的长上下文压缩能力。"
+        ],
+        "conclusion": [
+          "精度保持：Qwen3-4B与Llama-3.1-8B上，LongBench八任务保留98.8-99.3%的精确bf16水平，32k RULER针检索持平。",
+          "极限压缩：进一步与SnapKV组合达到1KB每token约144倍压缩，并在检索任务零掉点，证明其与稀疏KV选择能无缝叠加。",
+          "解码提速：24GB L4上比FlashDecoding bf16在同batch更快，且较逐层重构K/V方案快7.9-9.0倍，瓶颈显著缓解。",
+          "并发扩容：同显存可承载并发规模提升21-32倍，最高64路32k序列、超过2M缓存token，峰值吞吐提升2.0-5.25倍。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "大智能体正盯着你：本不该奏效之实证研究",
+      "title": "Big Agent is Watching You: An Empirical Study of Things That Should Probably Not Work",
+      "authors": "Xilin Xia, Qianzhen Chen, Tianfu Wang, Zhezheng Hao, Ziyan Liu, Lixin Liu, Heying Chen, Yiyang Lu, Haochen Luo, Zishen Meng, Hongyuan Zhu, Liyi Chen",
+      "url": "https://arxiv.org/abs/2612.39025",
+      "arxivId": "2612.39025",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 6,
+          "rigor": 8,
+          "relevance": 7,
+          "total": 29,
+          "reason": "偏智能体基准与侧信道评测，非训练/推理系统优化",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 37.2
+      },
+      "summary": {
+        "abstract": "论文提出BenchImpossible基准，用60个跨电表、包装声学、AI回复节奏等真实场景任务，检验通用编码代理能否仅凭观测记录与提示词自主设计并实现隐藏信息恢复。结果显示强模型已能大规模完成过去需专家经验的侧信道推断，且零分答案也可能泄露大量隐私。",
+        "keyTech": [
+          "统一侧信道：将电表占用、包装声学、AI回复节奏等异域信号抽象成同一推断接口，要求代理仅凭观测与提示词自行完成特征发现、建模和解码。",
+          "自动方法合成：不预设固定算法，而让编码代理在运行时生成特征提取、统计检验与恢复程序，混合信号处理、机器学习和启发式搜索路径。",
+          "三次尝试评估：以平均通过率和至少一次成功衡量探索能力，区分稳定可解任务与高方差难题，暴露反复采样中的方案多样性。"
+        ],
+        "innovation": [
+          "反直觉基准：题目刻意选择“按理不应可行”的现实侧信道，用60个任务和五种真实场景检验通用代理能否把专家经验压缩成可迁移推理技能。",
+          "部分信息计分：不只看最终对错，还量化接近程度与零分答案中的泄露量，证明失败响应仍可能携带高风险可行动情报。",
+          "观察者重构：强调数据并未变化，而拥有通用编码能力的观察者已能廉价串联物理、音频、文本节奏线索，重新划定隐私威胁边界。"
+        ],
+        "conclusion": [
+          "高总体性能：15种配置中GPT-6.3 Astra平均通过率达77.2%，60题中51题三次尝试至少成功一次，显示强模型具备广谱侧信道破解潜力。",
+          "失败仍有价值：家庭占用任务里七份被审提交虽得零分，却都正确识别至少46/48小时，说明评分阈值会掩盖严重隐私泄露。",
+          "门槛显著降低：无需分别培养电表、声学或文本节奏专家，单一代理可跨域迁移方法，使传统依赖稀缺技能的侦测攻击更易规模化。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "3DGameAgentBench：游戏需求变更下的代码智能体评测",
+      "title": "3DGameAgentBench: Evaluating Coding Agents under Changing Game Requirements",
+      "authors": "Yuanhang Xiao, Weijia Zhang, Qiyi Wang, Dongming Zhang, Zetao Lian, Ruiqi Chen, Yuhang Tian, Haozhe Wang, Haotian Ren, Honglin Lin, Huanxuan Liao, Zichen Xu, Xiatao Sun, Shuo Lu, Yunyi Yang, Juanxi Tian, Runkun Chen, Liyang Li, Jianyong Xia, Guangyue Peng, Cheng Yang, Fanjunduo Wei, Shijie Guo, Ellis Xu, Qiuhe Hong, Yanjie Liang, Chenxin Li, Ming Xu, Shubo Li, Zequn Xie, Haoyang Zhang, Guanyu Jiang, Qiliang Liang, Shuwen Xu, Haodong Li, Zhenheng Tang, Yanjun Zhao, Hao Wang, Xianpan Zhou, Dubing Chen, Zihan Wang, Weijie Wang, Pyuyi Chufeng Huang, Yifan Zhou, Hongbo Wang, Tianfu Wang, Hongshan Lin, Junwei He, Jianye Pang, Junyi Zhu, Yunhao Zhuang, Zenghao Guan, Wei Feng, Chunji Lv, Songhan Zuo, Xinyi Huang, Yuchen Li, Xiuyuan Zhu, Zihao Ji, Muzhen Cai, Siyuan Liang, Yuan Liu, Hao Wang, Haoning Xu, Xuanyi Liu, Junlong Li, Wenkui Yang, Yuzhe Zhang, Liyang Gao, Quan He, Siyuan Qiu, Juntao Li, Yupu Wang, Meng Liu, Ziyi Guo, Dehan Li, Jun Feng, Xiao Cui, Chenyue Wang, Junhao Shi, Bizhe Bai, Dongyang Chen, Jialin Zhang, Yuzheng Xu, Yifan Jiang, Jiehang Zhong, Diandian Zhang, Donghao Zhou, Yanzhe Liang, Chen Huang, Yucong Sun, Haojie Hu, Youxin Jiang",
+      "url": "https://arxiv.org/abs/2612.41291",
+      "arxivId": "2612.41291",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 5,
+          "total": 27,
+          "reason": "面向编码Agent的多轮需求变更评测基准，非训练推理核心技术",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 37
+      },
+      "summary": {
+        "abstract": "本文提出3DGameAgentBench基准，追踪65款浏览器3D游戏经历529条用户需求演化的过程。它依据请求历史决定每版构建应测行为与预期，同时评估交付质量和故障首次出现时间。在25种智能体配置、1525个构建上发现：只看最终测试会漏掉隐性回归，纳入仍有效的早期需求会改变排名，且多数规则变更能在交付前持续满足。",
+        "keyTech": [
+          "需求感知测试：根据完整请求历史动态判定每个已保存构建应当测试哪些行为，以及每条测试应期待什么结果，从而同时覆盖最终需求与仍然有效的早期需求。",
+          "跨构建回放：在保存的多个游戏构建之间重放选定测试，定位某个功能故障首次出现的时间点，并追踪用户要求的改动是否随版本推进一直保留到最终交付。",
+          "有效需求裁定：利用请求历史区分被新增、被修订与被撤回的要求，只对仍然生效的早年行为施加测试，避免惩罚用户主动请求做出的合理变更。"
+        ],
+        "innovation": [
+          "演进式基准：围绕65款浏览器3D游戏与529条多轮用户需求构建连续评测场景，模拟真实开发中需求不断变化、旧功能可能被无意破坏的复杂过程。",
+          "双维排名机制：不仅依据最终交付游戏的质量给智能体打分，还结合选定测试在构建间的回放结果，衡量故障首次出现与变更是否持久，提供更立体的能力画像。",
+          "回归显式化：通过最终轮测试与早期有效测试的对照设计，把只测最新请求所掩盖的隐性回归暴露出来，揭示智能体在长对话中维持旧功能的稳定性短板。"
+        ],
+        "conclusion": [
+          "排名发生翻转：在25种智能体配置中，仅纳入仍然有效的早期需求测试后，原本前两名智能体互换位置，说明评测口径会显著影响能力判断与选型结论。",
+          "隐性回归普遍：在同时用早期与最终轮测试评估的1525个构建里，53个通过全部最终轮测试，其中25个仍至少失败一条早期测试，占比接近一半，问题不容忽视。",
+          "变更持久良好：在19项规则变更的独立研究中，76次运行有72次在规则生效时满足新要求，且这72次在随后每次检查直到交付都持续满足，持久性较强。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "MetaEDA-Bench：AI智能体能否构建芯片设计工具？",
+      "title": "MetaEDA-Bench: Can AI Agents Build the Tools That Design Chips?",
+      "authors": "Yi Ren, Zhihang Yuan, Chenhao Xue, Shenglu Hua, Bingzhe Wu, Runsheng Wang, Yuan Xie, Yibo Lin, Guangyu Sun",
+      "url": "https://arxiv.org/abs/2612.35130",
+      "arxivId": "2612.35130",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 6,
+          "total": 30,
+          "reason": "LLM代理EDA基准创新足",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 36.2
+      },
+      "summary": {
+        "abstract": "该论文提出MetaEDA元任务，并用MetaEDA-Bench评估AI代理能否为给定开源电路构建从规格到版图的专用EDA工具；结果表明GPT-6.3 Astra可为全部15个电路交付可接受版图，DeepSeek-V4.1-Flash-1214交付7个，且代理生成网表有时比其RTL更适合商业流程综合。",
+        "keyTech": [
+          "元任务定义：提出让AI代理针对单个电路自主设计实现流程的MetaEDA问题，把EDA工具构建本身从人类工程任务转化为可评估的代理能力，覆盖需求、算法选择、接口生成与版图交付全过程。",
+          "基准体系构建：基于15个开源电路构造90个独立任务与15个端到端任务，覆盖RTL设计、门级网表、布局、时钟树综合、详细布线与DRC修复，形成从局部模块到完整芯片的阶梯式评测。",
+          "评分度量机制：MetaEDA Score对照固定参考流程，同时考核工具是否交付合格版图与所耗费资源，能够区分“能完成”和“以可接受成本完成”，避免仅以最终布尔成功或单点性能评价代理。"
+        ],
+        "innovation": [
+          "元级设计范式：将优化对象从电路扩展到生成电路的实现工具，使代理不仅修改网表或约束，还能重写流程、调用外部组件并生成交付物，形成工具链层面的新型设计空间。",
+          "电路工具协同：允许代理在同一闭环中联合调整电路结构、综合脚本、布局布线策略与修复逻辑，从而探索偏离传统先写RTL再交给商用综合器的实现路径。",
+          "商业流程对照：在五对具有可比对商业结果电路上，比较商用工具从代理RTL综合与从代理门级网表出发的面积差异，验证代理产物能否成为更低面积商业实现的起点而非仅替代实验。"
+        ],
+        "conclusion": [
+          "端到端交付：GPT-6.3 Astra在15个电路上均交付被接受版图，DeepSeek-V4.1-Flash-1214交付7个，说明当前大模型已能把EDA任务拆成可执行脚本、工具调用与迭代修复，而非仅生成代码片段。",
+          "规格路由悖论：两个代理都能完成RV32IM规格到可接受版图，却无法布线同一规格的固定实现，表明困难不在处理器规模本身，而在复杂网表、约束交互与布线收敛鲁棒性。",
+          "流程认知缺口：GPT与DeepSeek都没有使用导出的RTL来选择门级单元，显示其对逻辑综合、网表语义与映射目标之间因果关系的理解仍断裂，影响工具链一致性和可复现优化。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "SpaceNeXt空间理解在于语言几何一致",
+      "title": "SpaceNeXt: Spatial Understanding Is All About Language-Geometry Consistency",
+      "authors": "Yunheng Li, Hao Li, Yi Zhang, Yanqing Sheng, Qibin Hou, Ming-Ming Cheng",
+      "url": "https://arxiv.org/abs/2612.30876",
+      "arxivId": "2612.30876",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 6,
+          "total": 29,
+          "reason": "语言-几何一致性框架，冻结VLM加少量微调统一空间任务",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 35.6
+      },
+      "summary": {
+        "abstract": "论文指出现有空间理解方法常对同一场景的等价问题给出不同答案，瓶颈在于预测与所指对象几何不一致。SpaceNeXt通过识别被引用实例并将其观测提升到共享三维空间，显式建立语言-几何一致性；它让冻结VLM聚焦实例识别与几何计算，而非学习任务专属答案映射或工具策略，在ReVSI-1K、ReVSI、VSTI-Bench、OST-Bench、OVO-S-Bench和OSI-Bench上取得领先。",
+        "keyTech": [
+          "实例识别：对问题中提到的目标进行显式定位与跨帧关联，把语言引用映射到具体观测实例，并保持视点变化下身份稳定，避免仅靠语义模糊猜测空间关系。",
+          "三维提升：将每帧中已识别实例的观测统一提升到共享三维空间，建立一致坐标、尺度和几何上下文，为距离、方位、遮挡与相对布局判断提供统一参照。",
+          "几何计算：让冻结视觉语言模型专注调用实例几何进行度量与关系推理，而非学习特定答案模板或工具调用策略，从而降低任务切换带来的策略漂移。"
+        ],
+        "innovation": [
+          "一致性框架：以语言-几何一致性为核心瓶颈，提出SpaceNeXt统一处理多样空间任务，消除等价问题答案不一致造成的系统性误差，并改善几何 grounding。",
+          "表征统一：通过实例识别和三维提升，把视频、语言与几何特征放入同一坐标参照，弱化任务专属头对泛化能力的限制，使同一表示服务多类空间查询。",
+          "数据高效：仅用17K样本训练4B版本即可显著超过强开源基线，显示该框架具备较好迁移性，不必依赖大规模任务专属标注或复杂工具链。"
+        ],
+        "conclusion": [
+          "ReVSI领先：冻结27B VLM的SpaceNeXt在ReVSI-1K上平均达到85.9，超过GPT-6-Astra以及论文评估的空间智能体，证明一致性设计可放大基础模型能力。",
+          "小模型可强：SpaceNeXt-4B仅用17K训练样本，在全量ReVSI得到76.5、VSTI-Bench得到86.5，两个基准均超过最强开源基线，体现规模与数据效率平衡。",
+          "多基准泛化：在OST-Bench、OVO-S-Bench和OSI-Bench上同样优于受测基线，说明语言-几何一致性的策略不局限于单一榜单，具有跨任务稳健性。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "RSI-Galaxy：通用智能体的进化、扩展与内化",
+      "title": "RSI-Galaxy: Evolve, Scale and Internalize Harness for General Agents",
+      "authors": "Yingxin Li, Mingqiao Liu, Kaiyu Jiang, Yiyang Fan, Muxi Diao, Lele Yang, Chunyang Li, Xikai Liu, Xiaohui Chen, Bin Wen, Tingting Gao",
+      "url": "https://arxiv.org/abs/2612.41368",
+      "arxivId": "2612.41368",
+      "direction": "rsi",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 7,
+          "total": 23,
+          "reason": "递归自我改进agent框架，三阶段统一且基准验证充分，属典型RSI方向",
+          "direction": "rsi"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 33.4
+      },
+      "summary": {
+        "abstract": "RSI-Galaxy提出递归自我改进框架，通过进化、扩展、内化三阶段统一优化智能体外部脚手架。进化阶段围绕固定主循环迭代优化提示、规划、工具、记忆、压缩五个模块；扩展阶段聚合千余个MCP服务构建万级任务与多样化脚手架库；内化阶段将高效通过轨迹蒸馏为单一通用智能体，在多项基准上显著提升性能。",
+        "keyTech": [
+          "进化式脚手架：围绕固定主循环，通过有界的生成、分析、进化循环，针对任务动态优化提示、规划、工具、记忆、上下文压缩五个可激活模块，实现即插即用的任务级脚手架自适应优化"
+        ],
+        "innovation": [
+          "固定主循环机制：将不变机制固定为即插即用的主循环，仅对五个功能模块进行选择性激活与优化，降低了搜索空间，保证进化过程稳定可控且易于复用"
+        ],
+        "conclusion": [
+          "内化模型全面胜出：蒸馏进Qwen3.6-27B后在原生脚手架下全面超越静态四次重试，MCPMark达七十九点五三对七十三点二三，AutomationBench为五十二点三三对四十七点一七，SkillsBench为六十二点九二对四十九点二六"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "WEDex：前沿模型能否现实操控灵巧双手？",
+      "title": "WEDex: Can Frontier Models Control Two Dexterous Hands in the Real World?",
+      "authors": "WorldEngine AI Inc.,  :, Boqian Li, Changhao Song, Jieyu Zhao, Haonan Chang, Jiawei Yang, Di Huang, Yue Wang",
+      "url": "https://arxiv.org/abs/2612.40532",
+      "arxivId": "2612.40532",
+      "direction": "embodied",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 9,
+          "relevance": 5,
+          "total": 24,
+          "reason": "评测严谨扎实，属具身智能方向",
+          "direction": "embodied"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 29.4
+      },
+      "summary": {
+        "abstract": "WEDex是一个真实世界双臂五指机器人基准：前沿模型在同一外壳下根据三目图像与文本状态进行工具调用，控制机械臂并塑造手型。研究对7个模型、33个任务、4305次试验做人类rubric评分，发现成功率、重复稳定性、完成误判与深度/标定/手型库消融及推理档位之间的系统差异。",
+        "keyTech": [
+          "统一工具外壳：所有前沿模型共用同一控制接口，每步基于三目图像与文本状态输出定位点、臂运动和手型工具调用，保证能力差异来自模型而非工程管线。",
+          "图文状态接口：智能体在同一回合看到三张相机画面与状态报告，把视觉定位、机械臂运动与五指手部形变封装为离散工具调用，形成可复现实机闭环。",
+          "人类评分规程：4305次试验由人类评委对照分步rubric打分，记录完成步骤、停滞点与自报完成是否错误，避免只用二元成功掩盖长尾失败。"
+        ],
+        "innovation": [
+          "真机双臂基准：首次以真实双臂五指机器人系统考察前沿模型，33个任务覆盖持物、对准、插接与双手协同，强调从感知到接触操作的完整闭环。",
+          "关键交互瓶颈：任务设计暴露held-object act-on-object难点，如钥匙入锁，区分识别物体与用已抓握物体去改变另一物体的能力。",
+          "感知标定消融：在19个核心任务上剥离深度、标定与手型库，量化各组件贡献，并追加1045次试验检验不同推理档位对等待时间与成功率影响。"
+        ],
+        "conclusion": [
+          "成功率落差：完整外壳下最强GPT-6.3 Astra成功率45.2%，最弱仅4.8%；最好模型10次中22个任务至少成功1次，却只有5个全部成功。",
+          "重复试验不稳：超过40%完整外壳试验未完成任何rubric步骤；能推进的多数停滞在持物作用于他物处，说明鲁棒闭环与细粒度接触仍是短板。",
+          "高推理反降：三模型在高低档推理下，最高档有两个多数时间等待回复且成功率更低；自报完成错误在Claude Opus 5.5为14/33，而Gemini 4 Neon与GPT-6.3 Astra仅3%和5%。"
+        ]
+      }
+    }
+  ]
+}
