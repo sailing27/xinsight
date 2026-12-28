@@ -1,0 +1,411 @@
+{
+  "meta": {
+    "title": "角度调度替代隐式衰减，规范潜空间免全配对",
+    "date": "2026/12/29",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "Non latin:",
+    "行1业2应3将4相5对6更7新8、9长10程11漂12移13和14 [GPU/NPU] 数15值16一17致18性19纳20入21质22量23门24禁25，26以27中28枢29接30口31提32升33异34构35模36型37与38算39力40可41移42植43性44；45研46究47则48须49绑50定51难52度53校54准55、56排57名58稳59定60性61和62端63到64端65验66证67，68方69能70把71效72率73增74益75转76化77为78可79信80基81础82设83施84。85 plus GPU/NPU 7? G P U / N P U =7, total 92. Overall if counting chars: 217+92=309. Too long >300. Should cut ~40 chars. If 字数 as words English words counted 1 and punctuation excluded, likely around 275? Usually Chinese 字数 includes Chinese characters plus English words? We should target safe ~260 visible characters.",
+    "Should shorten F and some earlier. Aim total 275 char incl latin. Cut 35 from F and 10 elsewhere.",
+    "Revised F:"
+  ],
+  "stats": [
+    {
+      "value": 6,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/29",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "AWS 推出 Amazon Bedrock Managed Agents for OpenAI（预览版）",
+      "summary": "Amazon Bedrock 上线托管版 OpenAI Codex 智能体能力，支持在 Bedrock 上构建和运行有状态、长时间运行的智能体，推理与会话状态留在 Bedrock，工具执行在用户自有算力上完成。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/introducing-amazon-bedrock-managed-agents-for-openai-preview/",
+      "pubDate": "2026-12-28T17:08:11+00:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS 分享：企业如何用 Bedrock AgentCore 构建身份感知的 MCP 网关",
+      "summary": "AWS 专业服务团队与 WEX 合作，基于 Amazon Bedrock AgentCore 搭建共享的身份感知 MCP 网关，为近 6500 名员工及不断增长的 AI 智能体提供经 Okta 认证的企业系统访问。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/how-wex-built-a-shared-identity-aware-mcp-gateway-for-people-and-agents-with-amazon-bedrock-agentcore/",
+      "pubDate": "2026-12-28T18:05:17+00:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS 发布 Amazon Bedrock 基础模型生命周期管理最佳实践",
+      "summary": "针对基础模型快速迭代带来的下线风险，AWS 给出模型生命周期就绪设计指南：按区域建立模型清单、模型 ID 配置化，避免模型进入 Legacy 状态时业务措手不及。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/design-for-fast-changing-models-managing-foundation-model-end-of-life-on-amazon-bedrock/",
+      "pubDate": "2026-12-28T16:30:45+00:00"
+    },
+    {
+      "type": "news",
+      "title": "openJiuwen JiuwenRouter 拿下模型路由双榜第一，成本节省率最高达 66.5%",
+      "summary": "openJiuwen 发布的 JiuwenRouter 在模型路由两项榜单登顶，在回答质量不降的前提下实现显著推理成本下降，最高节省 66.5%。",
+      "company": "openJiuwen",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/519915.html",
+      "pubDate": "2026-12-28T07:02:16+00:00"
+    },
+    {
+      "type": "news",
+      "title": "MiniMax 公开 AI 管家 Bunny 底层架构：一个窗口统筹 20 项并行任务",
+      "summary": "MiniMax 首次披露其 AI 管家 Bunny 的技术架构，通过一条可持续数月的主对话，最多同时推进 20 项相互独立的任务。",
+      "company": "MiniMax",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/519897.html",
+      "pubDate": "2026-12-28T05:51:57+00:00"
+    },
+    {
+      "type": "news",
+      "title": "360 首次起底\"打金\"攻击，发布金融行业专项 AI 安全防护方案",
+      "summary": "360 披露针对金融机构的新型\"打金\"攻击手法，并发布专项防护方案，企业发现攻击、判断影响和启动应急处置的时间窗口被大幅压缩。",
+      "company": "360",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/519893.html",
+      "pubDate": "2026-12-28T03:59:39+00:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "角度调度的Muon：显式调度替代隐式步长衰减",
+      "title": "Angle-Scheduled Muon: Replacing Implicit Step Decay with an Explicit Schedule",
+      "authors": "Chengxiang Huang, Haopeng Zhang, Rui Dai, Kaikui Liu, Xiangxiang Chu, Piotr Koniusz",
+      "url": "https://arxiv.org/abs/2612.34357",
+      "arxivId": "2612.34357",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 9,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 25,
+          "reason": "角度调度直观且即插即用，实验可信度尚可",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "ICLR  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 44
+      },
+      "summary": {
+        "abstract": "论文发现，Muon正交化动量后更新范数近似恒定，但权重范数持续增长，导致更新相对于权重的比例不断缩小，形成由权重增长而非学习率计划决定的隐式步长衰减。为此提出Angle-Scheduled Muon（ASM），保留正交化更新方向，按预设比例结合当前权重范数设定更新长度，使各权重矩阵遵循显式角度步长计划。该方法仅需额外范数计算，无需额外正交化或梯度评估。在语言建模和图像分类实验中，ASM持续优于Muon及其近期变体，且开销有限。",
+        "keyTech": [
+          "隐式衰减机制：Muon正交化动量后，更新范数主要由学习率与矩阵形状决定；权重范数持续增长，使更新相对权重的比例不断缩小。",
+          "角度步长定义：以更新范数与当前权重范数之比刻画角度步长，将其衰减归因于权重增长，而非学习率计划本身，解释恒学习率下有效步长下降。",
+          "范数重缩放：保留Muon正交化更新的方向，仅按预设比例结合当前权重范数调整更新长度，并通过范数计算直接实施各矩阵的角度步长调度。"
+        ],
+        "innovation": [
+          "显式角度调度：用可指定的角度步长计划替代由权重增长驱动的隐式衰减，使训练过程中的相对步长不再被动依赖权重范数自然演化。",
+          "统一角度计划：让所有权重矩阵遵循同一角度步长计划，同时保持各自更新方向不变，将不同矩阵的相对更新尺度对齐到统一调度之下。",
+          "即插即用改造：ASM仅增加范数计算，无需额外正交化或梯度评估，可作为Muon的直接替换式改进，并完整保留其正交化更新方向机制。"
+        ],
+        "conclusion": [
+          "隐式衰减证实：观察结果支持权重范数增长而更新范数近似恒定的现象，说明即使学习率保持不变，更新引起的权重相对变化仍会持续减弱。",
+          "性能稳定提升：在语言建模与图像分类任务中，ASM均持续优于Muon及近期Muon变体，表明显式角度调度能够带来跨任务的一致性能收益。",
+          "额外开销有限：性能收益不依赖昂贵的额外计算，方法只需增加范数运算，不增加正交化或梯度评估，因此整体训练开销保持有限。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "一个原生MLLM统一流式空间推理与重建",
+      "title": "One Native MLLM to Unify Streaming Spatial Reasoning and Reconstruction",
+      "authors": "Yiran Guan, Cheng Wang, Yuhan Liu, Pei Fu, Zhenbo Luo, Jian Luan, Dingkang Liang, Xiang Bai",
+      "url": "https://arxiv.org/abs/2612.41456",
+      "arxivId": "2612.41456",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 25,
+          "reason": "统一空间推理与重建，兼顾流式效率",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 39
+      },
+      "summary": {
+        "abstract": "论文提出原生多模态大模型Uspace，在单次因果前向过程中统一流式空间推理与在线三维重建。模型从共享隐藏状态解码逐帧稠密深度和相机位姿，并完成空间问答与作答时机判断，无需外部几何模块。针对跨帧对应需求，StreamLink在视觉编码器早期引入时序链接。几何与空间指令混合训练使几何监督反哺推理。Uspace-4B在Co3Dv2位姿上追平CUT3R、在KITTI视频深度上超过CUT3R，VSI-Bench达74.2，Stream3D-Bench作答时机准确率为96.1%，单GPU每帧约33毫秒。",
+        "keyTech": [
+          "原生统一建模：以单一原生MLLM对到达视频进行单次因果前向处理，共享隐藏状态同时支撑空间问答、作答时机判断与几何解码，无需外接三维重建模块。",
+          "隐态几何解码：预测头直接从MLLM隐藏状态解码逐帧稠密深度与相机位姿，让语言模型本身承担在线三维重建，并使几何输出与问答使用同一表征。",
+          "流式时序链接：StreamLink在视觉编码器早期加入时序建模，在token进入LLM前链接当前与历史帧，缓解逐帧独立处理带来的跨帧对应不足。"
+        ],
+        "innovation": [
+          "重建推理一体：突破重建模型只恢复几何、空间MLLM几何输出不全或依赖外部模块的分工，将在线重建与空间推理统一到同一模型权重和表征中。",
+          "主动应答时机：模型不仅随帧到达回答空间问题，还基于同一隐藏状态决定何时回应，将是否作答纳入流式因果过程，使系统能主动选择输出时机而非被动逐帧作答。",
+          "几何反哺推理：通过几何数据与空间指令数据混合训练，让重建监督与空间问答共享模型，实验中观察到几何监督反过来提升空间推理能力，体现任务间的正向协同。"
+        ],
+        "conclusion": [
+          "几何重建达标：Uspace-4B在Co3Dv2相机位姿上追平流式重建模型CUT3R，并在KITTI视频深度上超过CUT3R，显示单一MLLM具备有竞争力的在线几何恢复能力。",
+          "空间推理领先：同一组权重在VSI-Bench达到74.2，在论文比较的空间MLLM中表现最佳，支持几何监督与统一表征有助于提升空间理解能力的结论。",
+          "流式高效可用：在Stream3D-Bench上作答时机准确率达到96.1%，单GPU处理每个流式帧约需33毫秒，表明统一方案在整合多任务能力的同时兼顾流式运行效率。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "可微隐桥：无漂移多模态与全双工语音",
+      "title": "Skydive Duo: Bridge, Don't Swallow -- Differentiable Latent Bridging for Drift-Free Multimodality and Full-Duplex Speech",
+      "authors": "Qize Yu, Ziteng Cui, Yue Chen, Hongming Chen, Haojun Zhang, Duyu Chen, Jiarui Lu, Wenxuan Song, Yan Qin, Minghua He, Zetian Song, Yuran Wang, Jade Yang, Bowen Ping, Zeyu Zhu, Xianming Liu, Haoang Li, Xiaofan Li, Ping Luo, Zijian Wang, Yi Zou, Shuchang Zhou",
+      "url": "https://arxiv.org/abs/2612.27098",
+      "arxivId": "2612.27098",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 9,
+          "total": 24,
+          "reason": "潜桥接与参数高效训练新颖，实证细节待核",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 34.1
+      },
+      "summary": {
+        "abstract": "连续的感觉流",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "量化因果世界模型的时序响应校准",
+      "title": "TRACER: Temporal Response-Aware Calibration for Error Reduction in Quantized Causal World Models",
+      "authors": "Yufeng Yuan, Shuaiting Li, Jiahao Wang, Jingye Chen, Qiuyu Wang, Hao Ouyang, Yujun Shen, Haibin Shen, Yao Yao",
+      "url": "https://arxiv.org/abs/2612.35525",
+      "arxivId": "2612.35525",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 9,
+          "total": 23,
+          "reason": "量化校准有新意，部署价值较高",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 32.4
+      },
+      "summary": {
+        "abstract": "因果世界模型可在相机与动作控制下交互生成视频，但DiT骨干存在显存占用和延迟瓶颈。权激活量化虽能缓解成本，直接用于因果模型却会在长时程滚动中造成严重画质退化。TRACER将漂移归因于K/V写入缓存后被跨块、跨去噪步骤反复查询及误差前向累积，利用未来块注意力响应敏感度分配低秩预算，并在自生成量化轨迹上闭式校准K/V修正。其在四个世界模型和四种量化器上持续提升视觉质量与视觉合理性；W4A8下较BF16最高降低端到端延迟30.7%、峰值显存降低59.0%。",
+        "keyTech": [
+          "缓存复用：K/V投影将每个视频块一次性写入KV缓存，随后被后续块在多个去噪步骤中反复查询，量化扰动随隐变量滚动前向复合。",
+          "敏感预算分配：以后续视频块的注意力输出对各缓存通道扰动的响应强度度量敏感度，按影响大小分配有限低秩预算，优先修正最关键误差方向。",
+          "闭式轨迹校准：在自生成的量化轨迹上以全精度结果为监督，经两趟重采集获得校准数据，并按因果注意力敏感度闭式拟合低秩修正分支。"
+        ],
+        "innovation": [
+          "漂移机理定位：将长时程退化归因于因果上下文传播，而非仅看单块重构误差，揭示缓存一次写入、多次查询与连续隐变量滚动共同放大误差。",
+          "跨块响应建模：以未来块注意力响应对缓存扰动的敏感性刻画通道重要性，突破局部、块独立目标对所有通道等同重建的做法，聚焦跨块传播影响。",
+          "低秩校准框架：TRACER作为量化后校准方法，面向不同量化结果引入K/V低秩补偿，并沿自生成轨迹闭式求解修正，使补偿目标对齐实际量化轨迹。"
+        ],
+        "conclusion": [
+          "跨配置一致性：在四个世界模型与四种量化器组合评估中，TRACER均稳定提升视觉质量和视觉合理性，说明收益具有较广的模型与量化方案适用性。",
+          "质量合理并进：在多种模型和量化器下，视觉质量与视觉合理性均获提升，说明TRACER的收益同时体现在画面保真与生成内容可信度两个层面。",
+          "效率收益显著：在W4A8设置下，相对BF16端到端延迟最高降低30.7%，峰值显存降低59.0%，同时视觉质量与合理性提升，验证质量补偿与压缩收益可兼得。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "数值桥：缓解GPU与NPU数值差异",
+      "title": "NumericBridge: Mitigating Numerical Discrepancies in Existing GPU and NPU Stacks at Scale",
+      "authors": "Xinyuan Xie, Zheng Yu, Ruijie Zhang, Yibo Feng, Peizheng Yuan, Yexing Zhang, Xinfei Deng, Shuncai Wang, Liang Zhang, Tian Ding, Xiang Li, Bingyi Jing, Benyou Wang",
+      "url": "https://arxiv.org/abs/2612.41334",
+      "arxivId": "2612.41334",
+      "direction": "infra",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 6,
+          "relevance": 9,
+          "total": 22,
+          "reason": "跨栈数值治理实用，验证偏弱",
+          "direction": "infra"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 32.3
+      },
+      "summary": {
+        "abstract": "论文提出开源框架NumericBridge，用于诊断并缓解大语言模型在GPU与NPU栈之间迁移时产生的数值差异，覆盖推理、监督微调和强化学习。其智能体可根据单条自然语言请求自主适配环境、开展实验、定位原因、实现并验证修复，并起草上游拉取请求。开放社区通过共享案例、测量、测试和修复支持经验复用；截至2026年12月，已积累1,109个案例、677个问题和279项验证修复，并向21个上游项目提交45个请求，其中3个已合并。",
+        "keyTech": [
+          "跨栈诊断：覆盖推理、监督微调与强化学习三类场景，围绕预测变化和参数更新异常开展诊断与缓解，统一处理不同任务中的数值差异问题。",
+          "环境适配：智能体依据单条自然语言请求自主适配GPU与NPU两套环境并运行实验，减少人工配置、跨软件版本复现以及反复比对结果的工作负担。",
+          "修复验证：在识别差异成因后，智能体继续实现并验证修复，同时起草上游拉取请求，把从问题定位到结果确认和对外反馈的环节连贯衔接起来。"
+        ],
+        "innovation": [
+          "端到端代理：将环境适配、实验执行、原因识别、修复实现与验证以及上游请求起草组织为连续自主流程，用户无需逐步指导即可完成复杂排查。",
+          "社区案例库：开放社区允许开发者扩展共享案例，持续补充新的测量、测试和修复，使智能体能在后续调查中复用既有成果，而非每次从零排查。",
+          "跨任务框架：同一开源框架同时面向推理、监督微调和强化学习，兼顾预测漂移与训练参数更新变化，避免把数值问题局限为单一任务或单次部署故障。"
+        ],
+        "conclusion": [
+          "规模验证：截至2026年12月，社区已记录1,109个案例和677个问题，并形成279项经过验证的修复，显示共享案例库已具备较大规模的实践积累。",
+          "上游贡献：贡献者已向21个上游项目提交45个拉取或合并请求，其中3个已经合并，表明社区成果不仅停留在内部案例，也开始进入上游项目的协作流程。",
+          "实际价值：这些成果结合自动化诊断与可复用社区知识，有望缩短跨软件版本排查周期，并为NPU经验有限的用户提供对照GPU基线时的明确改进路径。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "BenchSage：从自然语言请求构建可执行智能体基准",
+      "title": "BenchSage: Building Executable Agent Benchmarks from Plain-Language Requests",
+      "authors": "Yixuan Tang, Yi Yang",
+      "url": "https://arxiv.org/abs/2612.40707",
+      "arxivId": "2612.40707",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 8,
+          "total": 23,
+          "reason": "基准自动构建有新意，细节待核",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 31.2
+      },
+      "summary": {
+        "abstract": "BenchSage是一条将自然语言请求转化为经过验证的可执行智能体基准的自主流水线。它从15个领域的1167篇基准论文和代码仓库中提炼269项可复用技能，并结合四角色协作、构造前独立方案审查与构造后执行验证。面向编程和科学发现基准的评测表明，基线任务过易且模型排序可靠性接近零，而BenchSage在任务区分度、分半信度和LLM评判有效性上均最优。对求解智能体轨迹的分析还揭示了测试通过后提前停止、边界与回归错误，以及跳过数据清洗、结论与输出矛盾等静默失效，说明该框架既能按需生成可靠基准，也有助于定位智能体在新领域的能力短板。",
+        "keyTech": [
+          "技能经验蒸馏：从15个领域的1167篇论文和仓库中提炼经验，整理出269项可复用技能，形成跨领域技能库，为基准规划、任务构建与验证提供可迁移的先验知识。",
+          "四角色流水线：采用四角色流水线分解基准生成过程，在构造前由独立智能体审查方案，在构造后通过执行检验成品任务，降低单一智能体自行设计与自检的不可靠性。",
+          "执行驱动验证：将可执行任务的真实运行纳入验证环节，不局限于文本审查或静态答案匹配，使任务表现与环境反馈相互印证，形成任务构造后再执行验证的质量闭环。"
+        ],
+        "innovation": [
+          "自然语言驱动：用户只需给出自然语言评测需求，流水线即可自动完成知识调用、方案规划、任务构建与验证，产出可执行基准，减少人工搭建和核对真实环境的高昂成本。",
+          "独立双重把关：将计划审查与成品验证分开交由独立智能体承担，避免生成者既设计任务又自行判定合格；前置审查减少方案偏差，后置执行暴露仅凭文本难以发现的问题。",
+          "技能复用构建：把已有基准研究中的分散经验显性化为可调用技能，再与四角色生成流程结合，使新基准不必完全从零设计，而是借助跨领域知识复用提高构建的可靠性。"
+        ],
+        "conclusion": [
+          "基线任务偏易：基线方法生成的任务整体偏容易，多数模型得分超过81%，并导致模型排名可靠性接近零，说明自动构建任务并不天然具备有效的评测与区分能力。",
+          "综合指标领先：BenchSage构建的基准在任务区分度、分半信度和LLM评判有效性三项指标上均取得最高结果，表明其优势同时体现于区分能力、统计稳定性与内容有效性。",
+          "失效轨迹诊断：轨迹分析显示，编程智能体常在现有测试通过后停止，导致边界与回归失败；科学发现智能体则易漏做数据清洗，或得出与自身输出矛盾的结论。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "UniLatent：跨异构VAE潜对齐",
+      "title": "UniLatent: Scalable Latent Alignment Across Heterogeneous Image and Video VAEs",
+      "authors": "Zihao He, Songhua Liu",
+      "url": "https://arxiv.org/abs/2612.40750",
+      "arxivId": "2612.40750",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 6,
+          "relevance": 5,
+          "total": 22,
+          "reason": "潜空间对齐新颖，但偏离大模型训练推理主线",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 27.2
+      },
+      "summary": {
+        "abstract": "针对视觉生成模型因VAE互不兼容，使解码器、超分器、编辑器与扩散Transformer被困在单一tokenizer孤岛的问题，UniLatent提出规范空间潜变量枢纽，通过解析相位核、对称嫁接与离线谱回拉，仅凭锚点元组即可让13个2D与3D VAE及未见tokenizer实现无需像素、无需非锚点配对的互操作。它将各编解码器LoRA折叠进单一冻结骨干以降低存储并保持零合并开销，采用两跳路由在未见过视频上媲美全预算成对桥、编辑指标领先，并在NPU与A800上加速视频处理且支持原生合成。",
+        "keyTech": [
+          "规范空间枢纽：构建统一规范潜空间作为中心化枢纽，让13个2D与3D VAE在不解码回像素的前提下互转，只需锚点元组接入，避免两两全配对桥接的扩展瓶颈。",
+          "相位核与嫁接：以解析相位核刻画各VAE潜空间结构，结合对称嫁接对齐锚点编码，并用离线谱回拉推导新映射，使未见tokenizer无需非锚点配对即可接入规范空间。",
+          "低秩适配折叠：把面向各编解码器的LoRA适配折叠进单一冻结骨干，显著压缩骨干存储并保证合并后零额外开销，在紧凑秩设置下小型独立模型副本体积也近减半。"
+        ],
+        "innovation": [
+          "锚点免全配对：核心突破在于摆脱非锚点配对数据，仅凭锚点元组即可推导任意codec到规范空间的路径，新tokenizer可按需上线，避免为每对VAE单独训练转换桥。",
+          "无像素互操作：提出全程在潜空间内完成的pixel-free互操作范式，无需解码回像素再编码，因而可让解码器、超分器、编辑器与扩散Transformer跨tokenizer直接复用。",
+          "两跳路由合成：设计经规范空间中转的两跳路由机制，在未见过视频上比肩全预算成对桥，并支持原生合成，使跨VAE编辑与视频生成流程可在统一骨干上高效运行。"
+        ],
+        "conclusion": [
+          "转换质量保持：实验显示，两跳路由在未见过视频上的转换质量追平全预算成对桥，跨VAE编辑指标还取得明显dB级领先，说明无需逐对桥接也不牺牲对齐精度。",
+          "存储开销双赢：将各codec的LoRA折入冻结骨干后，骨干存储大幅下降且合并推理零额外开销，紧凑秩下小型独立副本体积也近减半，验证统一主干的部署成本优势。",
+          "多硬件可扩展：在NPU上视频处理获得大幅加速，在A800上所有3D路由均获加速，并覆盖13个2D与3D VAE，验证该枢纽在多硬件与异构tokenizer场景下的可扩展性。"
+        ]
+      }
+    }
+  ]
+}
