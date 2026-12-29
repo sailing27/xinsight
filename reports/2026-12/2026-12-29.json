@@ -7,10 +7,7 @@
     "contact": "sailing27@foxmail.com"
   },
   "summary": [
-    "Non latin:",
-    "行1业2应3将4相5对6更7新8、9长10程11漂12移13和14 [GPU/NPU] 数15值16一17致18性19纳20入21质22量23门24禁25，26以27中28枢29接30口31提32升33异34构35模36型37与38算39力40可41移42植43性44；45研46究47则48须49绑50定51难52度53校54准55、56排57名58稳59定60性61和62端63到64端65验66证67，68方69能70把71效72率73增74益75转76化77为78可79信80基81础82设83施84。85 plus GPU/NPU 7? G P U / N P U =7, total 92. Overall if counting chars: 217+92=309. Too long >300. Should cut ~40 chars. If 字数 as words English words counted 1 and punctuation excluded, likely around 275? Usually Chinese 字数 includes Chinese characters plus English words? We should target safe ~260 visible characters.",
-    "Should shorten F and some earlier. Aim total 275 char incl latin. Cut 35 from F and 10 elsewhere.",
-    "Revised F:"
+    "行业应将相对更新、长程漂移和 [GPU/NPU] 数值一致性纳入质量门禁，以中枢接口提升异构模型与算力可移植性；研究则须绑定难度校准、排名稳定性和端到端验证，方能把效率增益转化为可信基础设施。"
   ],
   "stats": [
     {
