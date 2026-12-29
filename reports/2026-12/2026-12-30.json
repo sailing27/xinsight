@@ -1,0 +1,417 @@
+{
+  "meta": {
+    "title": "投机解码只派一个读者，量化格式再榨一比特",
+    "date": "2026/12/30",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "七项研究指向面向真实部署的系统级协同优化：效率来自计算、存储、交互与改进预算的重配，而非单纯扩大模型或堆叠算力。其一，职责与资源重配：LEND以目标模型远程阅读、草稿模型近端生成，降低超长上下文投机解码成本；微缩放格式在存储不变下借用FP6格点与算术恢复精度；级联路由用上下文bandit动态决定教师调用。其二，统一建模与闭环反馈：全双工语音沿因果时间轴整合感知、生成与委派，路由、自我改进和内核迁移均面向非平稳环境，并受硬件反馈及预算约束。其三，以部署收益校验代理信号：停滞不意味收益枯竭，持续自我改进甚至可能减少正确答案，内核正确初版亦非主要瓶颈。行业评测应转向预算内端到端产出、服务质量与自主性的帕累托权衡，并以软硬协同和真实硬件验证释放既有算力价值。"
+  ],
+  "stats": [
+    {
+      "value": 7,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/30",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "Sand.ai 开源视频生成模型 MAGI-2，放出全套代码与权重",
+      "summary": "Sand.ai 发布并开源新一代视频模型 MAGI-2，同步开放完整代码与模型权重，国产算力已完成快速适配。",
+      "company": "Sand.ai",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/520025.html",
+      "pubDate": "2026-12-29T14:47:36+08:00"
+    },
+    {
+      "type": "news",
+      "title": "OpenAI 新功能支持用 iPhone 直接开发 App",
+      "summary": "OpenAI 推出移动端开发能力，用户可在 iPhone 上直接完成 App 开发流程，编程门槛进一步降低。",
+      "company": "OpenAI",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/520014.html",
+      "pubDate": "2026-12-30T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "蚂蚁灵波完成 60 亿元 A 轮融资，加码具身原生基础模型",
+      "summary": "蚂蚁灵波科技宣布完成 60 亿元 A 轮融资，20 余家机构参投，资金将用于具身原生基础模型研发与商业化落地。",
+      "company": "蚂蚁集团",
+      "source": "每日经济新闻",
+      "url": "https://nbd.com.cn/articles/2026-12-29/4690028.html",
+      "pubDate": "2026-12-29T12:25:49+08:00"
+    },
+    {
+      "type": "news",
+      "title": "谷歌发布 12 月 AI 更新汇总：Gemini Helium、网络安全模型 Gemini Titanium 等",
+      "summary": "谷歌官方发布 2026 年 12 月 AI 汇总，涵盖 Gemini Helium 成本数据、网络安全模型 Gemini Titanium 漏洞发现测试及 MedGemma 2 开源进展。",
+      "company": "谷歌",
+      "source": "Google AI Blog",
+      "url": "https://ithot.news/items/vcvyzlx0z3mi06r52ucummoh2",
+      "pubDate": "2026-12-29T23:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS Bedrock AgentCore 为无人值守智能体提供受控模型访问",
+      "summary": "AWS 演示如何通过 Bedrock AgentCore 网关为每个编码智能体分配短期可撤销的机器身份，基于 OAuth 2.0 客户端凭证实现受治理的模型访问。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/no-human-no-browser-no-problem-governed-model-access-with-amazon-bedrock-agentcore/",
+      "pubDate": "2026-12-29T16:50:05+00:00"
+    },
+    {
+      "type": "news",
+      "title": "WEX 基于 Amazon Bedrock AgentCore 构建身份感知 MCP 网关",
+      "summary": "WEX 与 AWS 专业服务团队在 Bedrock AgentCore 上搭建共享 MCP 网关，为近 6500 名员工及智能体提供经 Okta 认证的企业系统受控访问。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/how-wex-built-a-shared-identity-aware-mcp-gateway-for-people-and-agents-with-amazon-bedrock-agentcore/",
+      "pubDate": "2026-12-28T18:05:17+00:00"
+    },
+    {
+      "type": "news",
+      "title": "2026 大模型赛道转向价值重估：智谱、MiniMax 上市，Anthropic 创最大 IPO",
+      "summary": "大模型行业从比拼融资参数转向业绩兑现，智谱与 MiniMax 完成上市周期，Anthropic 创人类史上最大 IPO，token 经济随智能体爆发增长。",
+      "company": "",
+      "source": "新浪财经",
+      "url": "https://finance.sina.com.cn/roll/2026-12-29/doc-inkfumfs1907611.shtml",
+      "pubDate": "2026-12-29T10:00:00+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "LEND：超长上下文投机解码只需一个读者",
+      "title": "LEND: Ultra-Long-Context Speculative Decoding Needs Only One Reader",
+      "authors": "Xiaolin Lin, Jingcun Wang, Kai-Chiang Wu, Bing Li, Grace Li Zhang",
+      "url": "https://arxiv.org/abs/2612.45079",
+      "arxivId": "2612.45079",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 9,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 26,
+          "reason": "长上下文投机解码新颖，加速结果突出",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 36.1
+      },
+      "summary": {
+        "abstract": "LEND面向超长上下文投机解码，利用目标模型中一组关注答案所在句子的注意力头，为草稿模型提供远距上下文。草稿层只关注近期词元，并通过冻结的注意力头副本读取目标模型的KV缓存，无需改变并行草稿模型的训练流程，也无需长上下文训练。基于DSpark的LendSpark在4K以内长度训练的条件下可处理至1M词元，在Qwen3.5-4B上显著提升接受长度与解码速度，同时保持草稿侧KV缓存规模固定。",
+        "keyTech": [
+          "头组远程阅读：研究发现目标模型的一组注意力头在4K至1M词元范围内，主要关注包含答案的句子，因而可代表已读完全文的目标模型，为草稿模型执行远距上下文读取。",
+          "近读远借机制：LEND采用“近处学习、远处借用”机制，让草稿层直接关注最新词元，同时通过冻结的注意力头副本获取远距信息，从而兼顾局部建模与长程上下文利用。",
+          "定容缓存复用：冻结的注意力头副本直接读取目标模型已有的KV缓存，草稿侧无需保存持续增长的全量远距缓存，既避免滑窗丢弃早期文本，又将草稿KV缓存规模保持固定。"
+        ],
+        "innovation": [
+          "读写职责分离：创新性地将远程上下文读取职责交给已处理全文的目标模型，草稿模型主要负责近端 token 生成与预测，避免草稿层独自承担超长上下文注意力计算及其训练成本。",
+          "无长训外推：无需为草稿模型开展长上下文训练，仅使用最长4K词元的输入进行训练，即可通过单组目标注意力头外推处理至1M词元，上下文长度提升超过200倍。",
+          "兼容并行草稿：LEND不修改DFlash、DSpark等并行草稿模型的原有训练方式，而是作为外部远距读取机制接入，使单个注意力头组成为其唯一远距读者，并实例化为LendSpark。"
+        ],
+        "conclusion": [
+          "接受长度领先：在Qwen3.5-4B上，LendSpark于20个32K至1M长输入集合中平均每步接受4.91个词元，明显高于DSpark的1.87以及采用长上下文训练时的3.73。",
+          "百万外推稳定：在约1M词元输入上，LendSpark的平均接受长度仍达到3.97至4.31，而DSpark仅为1.18至1.62，说明其短训练长度并未阻碍超长上下文下的草稿质量。",
+          "解码加速显著：在SGLang中，LendSpark在32K至1M词元范围内相对目标模型单独解码实现3.1至3.4倍速度，同时保持固定草稿KV缓存，验证了长程生成质量与运行效率可以兼得。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "自适应大模型级联中自主与学习的权衡",
+      "title": "Trading Off Autonomy and Learning with Adaptive LLM Cascades",
+      "authors": "Yilun Hua, Yoav Artzi",
+      "url": "https://arxiv.org/abs/2612.45373",
+      "arxivId": "2612.45373",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 9,
+          "total": 22,
+          "reason": "级联路由结合蒸馏，兼顾性能与隐私",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "ICLR  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 36
+      },
+      "summary": {
+        "abstract": "论文提出一种面向在线部署的自适应双模型级联：大教师与小学生协同处理流式查询，路由器以上下文 bandit 方式决定是否调用教师，并在教师参与时持续蒸馏学生，同时更新路由策略。该非平稳共适应过程在服务性能与小模型自主性（关联计算隐私）之间折中。多种非平稳数据流实验表明，方法可平衡竞争目标、显著提升帕累托效率，且无需教师 logits，兼容 API 模型。",
+        "keyTech": [
+          "上下文路由：将路由形式化为上下文 bandit，在查询流中依据当前上下文决定是否调用教师，并随非平稳数据持续更新策略，降低昂贵大模型调用次数。",
+          "双模型级联：由大教师与小学生组成在线级联，学生优先处理流式查询，路由仅在必要时引入教师，以协调服务质量、教师调用开销与小模型自主处理比例。",
+          "持续蒸馏更新：持续更新路由，并在教师被调用时以其监督信号蒸馏学生，使路由与学生都能随在线查询和非平稳分布不断适应，形成动态演进的双模型系统。"
+        ],
+        "innovation": [
+          "自主性能权衡：将系统整体性能与小模型自主性同时纳入优化目标，把自主性视为计算隐私的代理，明确刻画服务质量与小模型自治之间的动态折中。",
+          "非平稳共适应：不同于静态级联或一次性蒸馏，路由器和学生随数据流持续变化并相互影响，使在线学习机制能够应对分布漂移与不断演化的查询结构。",
+          "黑盒蒸馏适配：方法不依赖教师 logits，仍能通过教师调用产生的信息改进学生与路由，因而可直接用于仅提供 API 的黑盒大模型服务场景。"
+        ],
+        "conclusion": [
+          "帕累托改善：实验表明，该方法能够在多种非平稳数据流分布下有效学习，平衡性能与自主性等相互竞争的激励，显著提升 LLM 服务的帕累托效率。",
+          "非平稳适应：在路由器与学生均持续变化的非平稳系统中，方法仍保持有效，说明在线路由与持续蒸馏能够协同应对多种流式数据分布。",
+          "黑盒可落地：即使无法获得教师 logits、只能调用 API 模型，方法仍表现出有效性，增强了自适应级联在实际大模型服务中的部署适用性。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "LLaDA3.0-Live：实时全双工听说与委派",
+      "title": "LLaDA3.0-Live: Listening, Speaking, and Delegating in Real-Time Full Duplex",
+      "authors": "Haoxing Chen, Kun Chen, Xueyi Chen, Zhiyu Cui, Jinjie Gu, Zhangxuan Gu, Yuge Huang, Yilei Jiang, Zhenzhong Lan, Hao Li, Jianguo Li, Yuke Li, Huabin Liu, Haoxuan Liu, Kaiyang Liu, Jian Liu, Lin Liu, Zihang Liu, Yuxuan Lou, Yuxin Ma, Guobin Ma, Xiusong Sun, Renhe Sun, Ye Tao, Qi Wang, Huanyu Wang, Weiqiang Wang, Lingxiao Wei, Jincenzi Wu, Rumeng Wu, Yipeng Xing, Chenyi Yan, Kai Yang, Yingtao Zhang, Zhihui Zhang, Yuan Zhou, Liwang Zhu, Pengcheng Zhu",
+      "url": "https://arxiv.org/abs/2612.44721",
+      "arxivId": "2612.44721",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 8,
+          "total": 23,
+          "reason": "全双工与解码有创新，评测细节不足",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 35.5
+      },
+      "summary": {
+        "abstract": "LLaDA3.0-Live是开源的全双工语音到语音模型，由流式音频编码器、7.9B混合专家语言骨干Thinker（激活参数1.3B）和流式音频解码器Talker组成。系统沿统一因果时间线对齐感知、生成与委派，以处理停顿、附和与打断；对搜索和计算机操作等高级委派，将对话与后台执行及信息整合解耦。为降低延迟，Thinker在共享骨干中联合优化自回归与块扩散目标以实现自投机解码，Talker首帧延迟约10毫秒，并支持韵律、情感、方言和副语言的细粒度控制。模型在对话动态基准获94.3分，打断与恢复延迟分别为600和990毫秒，Full-Duplex-Bench v3得53分，流式语音合成质量超过GPT-Realtime-2。",
+        "keyTech": [
+          "全双工架构：采用流式音频编码器、7.9B MoE骨干Thinker（仅1.3B激活）与解码器Talker构建开源语音到语音系统，兼顾实时感知与表现力生成。",
+          "自投机解码：Thinker在共享骨干中联合优化自回归与块扩散目标，实现自投机解码，无需外挂草稿模型即可压缩语言生成延迟，支撑实时交互节奏。",
+          "低延迟合成：Talker作为表现力流式音频解码器达到约10毫秒首帧延迟，并支持韵律、情感、方言与副语言线索的细粒度控制，提升合成自然度。"
+        ],
+        "innovation": [
+          "因果时间轴：沿统一因果时间线对齐感知、生成与委派，使同一模型连贯处理停顿、附和与打断等全双工事件，而非依赖外部规则或模块切换。",
+          "对话执行解耦：面向搜索与计算机操作智能体等高级委派，将实时对话与后台任务执行、结果信息整合分离，避免工具调用耗时阻塞听说交流。",
+          "共享骨干加速：把自回归与块扩散两种建模范式放入同一语言骨干联合训练，并以自投机方式复用模型自身预测，面向全双工场景同步追求低延迟与生成质量。"
+        ],
+        "conclusion": [
+          "对话动态领先：在Artificial Analysis对话动态基准取得94.3分，打断与恢复延迟分别为600和990毫秒，Full-Duplex-Bench v3获53分，验证其交互能力。",
+          "合成质量反超：流式语音合成质量超过GPT-Realtime-2，结合约10毫秒首帧延迟与细粒度风格控制，表明Talker在表达力与实时性上可同步占优。",
+          "开源方案验证：结果表明全双工听说、自然表达与工具委派可在单一开源系统中协同实现，为构建低延迟实时语音智能体提供了可复用的技术路径。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "微缩放格式再榨一比特",
+      "title": "Extracting a Bit More from Microscaling Formats",
+      "authors": "Ian Colbert, Ryan Swann, Vage Egiazarian, Erik Schultheis, Alireza Khodamoradi, Nicholas J. Fraser, Dan Alistarh",
+      "url": "https://arxiv.org/abs/2612.45276",
+      "arxivId": "2612.45276",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 9,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 25,
+          "reason": "格式设计新颖，实测充分但收益有限",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 35
+      },
+      "summary": {
+        "abstract": "论文提出MXpand(4,6)权重格式，利用E8M0尺度位选择来自FP6格点的四比特码本，在维持MXFP4的4.25比特每值存储与原生MXFP6执行的同时，兼顾权重驻留、模型精度和推理吞吐。实验覆盖GPTQ量化、MI355X单卡服务及多项微基准，验证了相对MXFP4和MXFP8的质量—效率折中。",
+        "keyTech": [
+          "码本扩展机制：利用权重分组未用满的E8M0尺度位选择不同FP6格点四比特码本，在保持4.25比特每值存储的同时扩展可表示的权重范围。",
+          "原生低位执行：四比特索引在运行时拆包为FP6操作数，利用MI355X上MXFP4与MXFP6峰值吞吐相同的条件执行原生MXFP6计算，兼顾精度与低位算术效率。",
+          "量化码本构建：采用格点约束搜索构造候选码本，并进行分组级码本与尺度选择，结合GPTQ等离线量化方法优化权重映射，使扩展的编码空间更有效地降低量化误差。"
+        ],
+        "innovation": [
+          "格式软硬协同：MXpand(4,6)以MXFP4的存储开销承载FP6格点信息，再借助FP6操作数与原生MXFP6算术执行，把可用算力转化为编码自由度而非单纯提高权重位宽。",
+          "双路拆包策略：比较逐块即时展开与一次解码复用两种路径，前者随计算按瓦片拆包权重，后者预先将四比特码字展开为MXFP6操作数供矩阵乘重复使用。",
+          "尺度位复用：识别LLM权重分组仅使用部分E8M0尺度范围，将冗余尺度位转化为码本选择信息，不增加每值存储开销即可获得额外编码自由度。"
+        ],
+        "conclusion": [
+          "精度恢复提升：在六个Llama3与Qwen3模型、GPTQ量化条件下，平均BF16精度恢复率由MXFP4的97.6%升至98.2%，且权重占用相同、激活精度均为FP6。",
+          "服务部署收益：在MI355X上，MXpand支持单卡运行Llama 3.1 405B；并发度为一时，每GPU输出吞吐达到优化双卡FP8参考方案的1.74倍。",
+          "微基准加速：计入权重解码后，在评测的Llama 3.1 405B投影形状上，相对MXFP8的预填充加速为1.05至1.41倍，解码加速为1.29至1.96倍。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "强化学习可解码：检查点揭示真实奖励对象",
+      "title": "RL Can Be Unscrambled: LLM Checkpoints Show What Was Really Rewarded",
+      "authors": "Ely Sheikh",
+      "url": "https://arxiv.org/abs/2612.45376",
+      "arxivId": "2612.45376",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 24,
+          "reason": "权重审计RL奖励新颖，但依赖检查点",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 34
+      },
+      "summary": {
+        "abstract": "开发者声称自己的语言模型因何获得奖励，外界只能凭信任接受；即便训练日志也可能丢失、不完整或有误。强化学习过程中保存的模型副本提供了第二份记录，而这份记录可以被解码还原。在两个副本之间，训练将成千上万条回复混合为一次权重变化。每条参与训练的回复，若得分高于平均水平，就会推高其词语的出现概率；低于平均水平时则会压低。因此，我们可以将这些回复重新分离出来，看清真正受到奖励的是什么。最清晰的案例是：我们训练了四个 30B 模型，它们对应一份声称施加十二项惩罚的日志，而实际施加的是全部惩罚、不施加任何惩罚或施加半数惩罚。日志无法区分这些情形，权重给出的判断却全部正确，48 项无一失误。这项检验在 8B 数学模型的全参数微调中均成立，涵盖 AdamW、Hybrid Muon、检查点平均和 PPO，但在 Pure",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "恒定份额：计算最优的递归自我改进",
+      "title": "Constant Share: Compute-Optimal Recursive Self-Improvement",
+      "authors": "Erfan Darzi, Aliasghar Pourghani, Shahab Rahimirad, Sheng He",
+      "url": "https://arxiv.org/abs/2612.45343",
+      "arxivId": "2612.45343",
+      "direction": "rsi",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 25,
+          "reason": "预算分配视角新颖，理论扎实但假设较强",
+          "direction": "rsi"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 34
+      },
+      "summary": {
+        "abstract": "论文研究自我改进与部署共享模型调用预算时的停止时机。基于大量GEPA与HyperAgents运行，作者指出完整改进和不进改进均非稳健选择，停滞也不预示收益枯竭；继而以准确率弹性指导改进份额，提出无需观察得分、在耗尽4%调用后停止的常数份额规则，并证明其最坏情况优势与多预算近优表现。",
+        "keyTech": [
+          "预算统一建模：将自我改进与部署作答放在同一模型调用预算下权衡，以提出的重写候选数衡量改进投入，并统一比较不改进、完整运行与停滞即停等基线。",
+          "准确率弹性：用准确率每增加百分之一检查量所获得的百分比提升刻画收益变化，据此确定自我改进应占用的调用份额，把停止决策建立在收益弹性上。",
+          "常数份额停止：设定固定的改进调用占比，份额耗尽即停止改进并转入部署，执行时无需观察得分或判断趋势，具体份额在独立运行上预先确定。"
+        ],
+        "innovation": [
+          "否定停滞信号：基于数百次GEPA与HyperAgents日志，发现停滞运行下一轮可获得的提升与刚改进运行相当，说明进度停滞并不预示后续收益枯竭。",
+          "随机顺序下界：在初始版本在内的各版本按随机顺序到达时，证明等待改进再停止不能胜过最优的固定候选数策略，从而排除依赖改进事件触发的停止方式。",
+          "最坏情况最优：当只掌握弹性所在区间时，证明任何仅观察自身运行的规则都无法在最坏情况下优于某个固定份额，即使它能获得每一步的精确准确率。"
+        ],
+        "conclusion": [
+          "基线可能负益：在大量已记录运行中，完整运行自我改进得到的正确答案数可能少于完全不改进，说明持续改进本身并不保证部署收益提高。",
+          "六预算近最优：份额由独立运行设定且所有调用同价时，该规则在六种总预算下的平均正确答案数，均与事后最优单一份额相差不超过百分之一。",
+          "跨模型泛化：该规则优于不改进、完整运行及基于停滞的规则；换用新模型并采用更长运行时，再次同时击败不改进与完整运行两个基线。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "C2A迁移内核持续演化评测基准",
+      "title": "C2A-Kernel-Bench: Benchmarking Continuous Kernel Evolution for CUDA-to-Ascend Migration",
+      "authors": "Xianpan Zhou, Yin Zhang, Tao Wu",
+      "url": "https://arxiv.org/abs/2612.44332",
+      "arxivId": "2612.44332",
+      "direction": "infra",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 9,
+          "rigor": 8,
+          "relevance": 8,
+          "total": 25,
+          "reason": "昇腾迁移评测实用，但偏芯片系统",
+          "direction": "infra"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 33.8
+      },
+      "summary": {
+        "abstract": "该文研究自主编码智能体在固定时间内借助硬件反馈持续迁移并优化GPU kernel的能力，将这一过程称为持续内核演化。作者指出，从NVIDIA统一SIMT到昇腾Da Vinci解耦矩阵/向量流水线等差异要求算法级重构，并提出含115个真实任务的C2A-Kernel-Bench，支持从CUDA/Triton源码到一块或多块Ascend 910B3 NPU的迁移与优化评测。对十个前沿模型的评估显示，领先智能体能很快首次通过并继续显著提速，但相近通过率下最终kernel性能差异很大。",
+        "keyTech": [
+          "持续演化：将跨架构kernel迁移建模为持续内核演化闭环，在固定墙钟预算内反复进行性能分析、优化实现与硬件验证，并把硬件反馈作为下一轮策略改进依据。",
+          "架构重构：迁移并非语法翻译，而要把NVIDIA统一SIMT执行模型重写为昇腾达芬奇架构的解耦矩阵与向量流水线协同，显式管理片上内存并处理跨流水线同步。",
+          "硬件在环：评测在上游CUDA或Triton源码基础上，于一块或多块Ascend 910B3 NPU真机执行迁移与优化，用可客观测量的迁移时间、正确性和速度反馈驱动迭代。"
+        ],
+        "innovation": [
+          "真实基准：提出C2A-Kernel-Bench，含115个真实任务，智能体须从上游CUDA或Triton源码出发，在固定墙钟预算内于一块或多块昇腾910B3 NPU上迁移并优化kernel。",
+          "演化评测：将持续内核演化作为编码智能体测试床，不仅考查能否写对，更在时间约束下评估其依据硬件反馈持续改进优化策略的能力，且时间、正确性和速度均可客观度量。",
+          "阶段指标：将首次通过耗时、通过后的进一步提速与最终通过率及性能分开考察，使评测能区分快速获得正确解与在剩余预算内深挖性能两类能力，避免单一通过率掩盖优化差距。"
+        ],
+        "conclusion": [
+          "快速首过：四个得分最高的智能体达到首个通过实现的中位时间仅占预算10%-23%，表明对领先模型而言，在目标硬件上获得功能正确初版已不是主要瓶颈。",
+          "余量显著：在最终通过的任务上，领先智能体后续实现相对各自初始通过版本取得2.41x至4.05x几何平均加速，说明首次通过后的剩余预算蕴含很大性能收益。",
+          "性能分化：领先智能体通过率虽都在91%-97%，最终kernel性能却差异悬殊；正确性只是起点，优秀迁移智能体须在剩余预算内持续开展硬件感知的反馈优化。"
+        ]
+      }
+    }
+  ]
+}
