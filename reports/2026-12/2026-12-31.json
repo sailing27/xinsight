@@ -1,0 +1,435 @@
+{
+  "meta": {
+    "title": "静态仿射中继：跨模型桥接迈向自主生成",
+    "date": "2026/12/31",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本轮洞察显示，大模型竞争正由参数扩张转向表征先验、系统效率与可信运行的全栈协同。共同方向有三：以显式先验替代蛮力扩展，点图将度量三维几何注入VLA，输入二阶矩预条件改善Muon与AdamW，静态仿射中继则以冻结主干实现跨家族模型的生成式连接；面向真实智能体联合优化性能、成本与延迟，双重局部性共置降低调用时延，多模态代理借运行时控制提升政策遵循并逼近商业API表现；安全治理由集中离线走向分布式协同，激活统计护栏在数据不可集中时逼近集中训练效果。但无关事实即可改变答案，说明高分不等于可靠。行业落地应统一评估扰动鲁棒性、政策遵循、成本与时延，并以可复用表征和局部性感知设施降低交付成本。"
+  ],
+  "stats": [
+    {
+      "value": 9,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "12/31",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "国产GPU高光时刻：纯国产晶圆加持，10余款新品齐发、开发者破百万",
+      "summary": "国产GPU厂商集中发布10余款新品，采用纯国产晶圆制造，开发者生态突破100万，国产算力供给能力再上新台阶。",
+      "company": "",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/520127.html",
+      "pubDate": "2026-12-30T19:51:56+08:00"
+    },
+    {
+      "type": "news",
+      "title": "小米发布 Xiaomi-Robotics-2：面向真实世界开箱即用的通用机器人基座模型",
+      "summary": "小米发布国内首个主打真实场景开箱即用的通用机器人基座模型，推动机器人大模型走向实际部署。",
+      "company": "小米",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/520099.html",
+      "pubDate": "2026-12-31T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "高德发布具身仿真平台 ABot-Sim 0，打通具身仿真训练全链路",
+      "summary": "阿里巴巴旗下高德发布具身仿真平台 ABot-Sim 0，覆盖仿真训练全链路，真机补拣货成功率超90%。",
+      "company": "阿里",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/520106.html",
+      "pubDate": "2026-12-31T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "蚂蚁灵波完成60亿元A轮融资，押注具身原生基础模型",
+      "summary": "蚂蚁集团旗下具身智能企业蚂蚁灵波完成60亿元人民币A轮融资，20余家机构参投，资金主要用于具身原生基础模型研发与商业化落地。",
+      "company": "蚂蚁集团",
+      "source": "联合早报",
+      "url": "https://www.zaobao.com.sg/news/china/story20261229-10218690",
+      "pubDate": "2026-12-29T13:43:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "阿里云百炼2027年3月下线批次12月30日起停止新购，豆包1024K主力模型扩容",
+      "summary": "阿里云百炼对2027年3月1日停止服务的模型批次于12月30日起停止新购；字节火山方舟同步更新模型列表，豆包 Coding & Agent 主力模型扩至1024K上下文。",
+      "company": "阿里云",
+      "source": "主流大模型每日速报",
+      "url": "https://cnesa.cn/13192.html",
+      "pubDate": "2026-12-30T09:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "元点机器人完成全球首个5000台消费级人形机器人量产交付",
+      "summary": "乐享科技旗下元点机器人在苏州举行M1人形机器人5000台量产下线交付仪式，并首次开放消费级人形机器人量产工厂。",
+      "company": "",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/520116.html",
+      "pubDate": "2026-12-30T18:13:28+08:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS Bedrock AgentCore 支持无人值守智能体的受控模型访问",
+      "summary": "AWS 发布基于 Amazon Bedrock AgentCore 网关与 OAuth 2.0 客户端凭证的方案，为无人值守的编码智能体提供短期、可撤销的机器身份与受治理的模型访问。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/no-human-no-browser-no-problem-governed-model-access-with-amazon-bedrock-agentcore/",
+      "pubDate": "2026-12-29T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "Senpex 基于 Amazon Bedrock AgentCore 构建物流 MCP 智能体",
+      "summary": "北美末端配送平台 Senpex 在 Amazon Bedrock AgentCore 上构建自助物流智能体，调度员用自然语言查询实时运营数据，司机绩效报告自动生成。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/how-senpex-built-a-logistics-mcp-server-on-amazon-bedrock-agentcore/",
+      "pubDate": "2026-12-30T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "烯牛数据：2026年国内AI融资6287亿元，五家头部大模型公司合计融资2970亿元",
+      "summary": "烯牛数据统计显示2026年国内AI领域融资约6287.79亿元、占一级市场披露总额52.24%，DeepSeek、月之暗面、智谱AI、阶跃星辰、MiniMax五家合计融资2970.25亿元，资金加速向头部集中。",
+      "company": "",
+      "source": "烯牛数据",
+      "url": "https://www.csaimall.com/yqb/02513/yuqing/3947667.html",
+      "pubDate": "2026-12-30T10:00:00+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "PointmapVLA：基于机器人中心点图的规模化机器人学习",
+      "title": "PointmapVLA: Scaling Robot Learning with Robot-Centric Pointmaps",
+      "authors": "Dongyoon Hwang, Dongjin Kim, Byungkun Lee, Kyungmin Lee, Dohyun Lee, Hojoon Lee, Minho Park, Jaegul Choo",
+      "url": "https://arxiv.org/abs/2612.43639",
+      "arxivId": "2612.43639",
+      "direction": "embodied",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 7,
+          "total": 25,
+          "reason": "点云表征与联合预训练新颖，验证较充分",
+          "direction": "embodied"
+        },
+        "citationCount": 0,
+        "venue": "ICLR  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 37.1
+      },
+      "summary": {
+        "abstract": "论文针对VLA缺乏度量三维几何观测而难以精细操作的问题，提出PointmapVLA。该方法在机器人中心点图上开展大规模预训练，并联合点图增强机器人演示与三维空间VQA，补足VLM骨干的点图解释先验。配套语料包含21.03万条演示和1070万条VQA样本，模型在LIBERO系列、RoboCasa及多种真机泛化条件下取得领先结果。",
+        "keyTech": [
+          "点图输入表征：以机器人中心点图作为预训练输入，为策略提供环境的度量三维几何信息，弥补纯图像观测难以直接支持精确空间定位的不足，并服务于三维理解与动作生成。",
+          "联合预训练：面向预训练VLM骨干缺少点图解释先验的问题，在点图增强机器人演示和三维空间VQA上联合训练，使模型在获得动作能力的同时学习解读几何输入。",
+          "空间监督任务：将三维目标定位、度量位置估计和空间关系推理设为显式监督任务，并与动作预测共同训练，为精细操作建立可迁移的空间推理能力。"
+        ],
+        "innovation": [
+          "首个点图预训：首次在机器人中心点图上对VLA进行大规模预训练，把三维空间理解与机器人控制纳入同一模型训练过程，形成显式利用度量几何的VLA技术路线。",
+          "先验缺口弥合：通过点图演示与三维空间VQA的协同预训练，主动弥补VLM骨干的点图解释先验缺口，让语义空间知识、度量定位监督与动作学习在同一训练中衔接。",
+          "配对语料构建：构建包含21.03万条机器人演示和1070万条三维空间VQA样本的点图配对语料，为联合学习精细控制与多层次空间推理提供大规模监督基础。"
+        ],
+        "conclusion": [
+          "仿真基准领先：在LIBERO、LIBERO-Plus和RoboCasa上分别达到99.0%、92.4%和78.2%，并在LIBERO-Plus与RoboCasa上超过近期最先进的VLA和WAM方法。",
+          "真机全面胜出：在真实世界操作任务中，PointmapVLA在每一项任务上都优于全部对比基线，说明规模化点图预训练带来的空间能力能够转化为实体机器人的操作收益。",
+          "环境泛化增强：在未见目标高度、光照和相机视角条件下仍优于对比基线，表明模型并非只适应固定操作场景，而具备对空间条件和观测变化进行迁移的能力。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "伪证：无关事实改变模型答案",
+      "title": "False Witnesses: When Irrelevant Facts Change Transformer Answers",
+      "authors": "Xianquan Yan, Kehan Liu, Hakan Akgün, Kenji Kawaguchi, Ching Hua Lee",
+      "url": "https://arxiv.org/abs/2612.47085",
+      "arxivId": "2612.47085",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 6,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 22,
+          "reason": "揭示无关事实干扰机制，证据较充分",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "ICLR  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 36
+      },
+      "summary": {
+        "abstract": "关于错误实体的真实事实，可能会引导 Transformer 得出错误答案。我们在一个受控的两步推理任务中研究这一失败现象，该任务由两个相互独立的随机函数组合而成。第一个函数将所查询的实体映射到一个中间值，第二个函数将该中间值映射到最终答案。提示中可选的建议会给出一个中间值。我们将关于另一实体且与错误建议相符的真实第一步关系称为“伪证人”（false witness）。我们的等函数测试（equal-function test）改变该关系是否存在，同时保持每个实体的正确最终答案不变。在 16 个使用不同随机种子训练、并在训练中途进行测试的两层 Transformer 上，加入一个伪证人会使遵循错误建议的平均比例上升，从 20.1% 提高到 4",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "Toner：基于输入几何改进 Muon 与 AdamW",
+      "title": "Toner: Improving Muon and AdamW with Input Geometry",
+      "authors": "Mohamad Amin Mohamadi, Kaiyue Wen, Tianhao Wang, Zhiyuan Li",
+      "url": "https://arxiv.org/abs/2612.47176",
+      "arxivId": "2612.47176",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 24,
+          "reason": "预条件创新，预训练实证较充分",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 34
+      },
+      "summary": {
+        "abstract": "Toner利用各层运行输入二阶矩进行轻量预条件，在输入更良态的变换坐标中构造更新，再映射回原始权重。其应用于Muon形成MuonT，通过非对称内外指数解耦取得更优效果；同一规则以等指数扩展至AdamW形成AdamT。在Marin与modded-nanoGPT预训练中，两者均匹敌或优于基线，大批量下收益更明显，且额外训练开销较低。",
+        "keyTech": [
+          "二阶矩预条件：利用每层运行输入二阶矩构造逆幂因子，在输入更良态的变换坐标中生成更新，再映射回原始权重空间。",
+          "双因子预条件：在正交化前后分别施加内、外预条件因子，并由外因子塑造权重衰减，形成适用于MuonT的具体更新规则。",
+          "优化器通用扩展：同一输入几何预条件思路可迁移至AdamW形成AdamT，采用内外等指数配置，并保持较低的额外训练开销。"
+        ],
+        "innovation": [
+          "输入几何建模：显式利用各层输入的二阶统计刻画各向异性，不再默认各方向同等重要，弥补Muon与AdamW对输入几何考虑不足的缺陷。",
+          "内外作用分工：指出坐标推导采用等指数不代表两侧作用相同，内因子主要重定向更新，外因子则沿各输入方向调节输出变化。",
+          "非对称指数解耦：打破内外指数必须相等的限制，让内层预条件强于外层，实证表明这种非对称配置明显优于对称设计。"
+        ],
+        "conclusion": [
+          "规模收益验证：在Marin与modded-nanoGPT预训练中，MuonT扩展至1.2B、AdamT扩展至520M均匹敌或优于基线，且批量越大收益越明显。",
+          "令牌效率提升：1.2B模型在4M与8M令牌批量下分别估计节省13.0%和22.5%的令牌，4M批量时额外训练时间不足2%。",
+          "更新效率优势：在130M规模、相同令牌预算下，MuonT减少三分之一的更新次数仍优于Muon，体现出显著更高的更新效率。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "HyperCLOVA X OMNI：为现实服务编排实用可靠的智能体",
+      "title": "HyperCLOVA X OMNI: Orchestrating Helpful and Reliable Agents for Real-World Services",
+      "authors": " NAVER CLOUD HyperCLOVA X Team",
+      "url": "https://arxiv.org/abs/2612.43893",
+      "arxivId": "2612.43893",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 9,
+          "rigor": 7,
+          "relevance": 8,
+          "total": 23,
+          "reason": "落地性强，创新中等，自有基准偏多",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 34
+      },
+      "summary": {
+        "abstract": "HyperCLOVA X OMNI是面向真实服务代理任务的多模态模型，可接收文本、图像、视频和音频，并输出文本回复与工具调用，设计目标是实用、低成本且可控。其采用高效混合专家架构和视觉输入方式，在韩国24个真实网站的692项内部网页代理任务中，视觉模式完成率达88.3%，仅落后所比较的最佳商业API模型3.9个百分点；按GPU租用价格计算，单任务成本为0.46美分，在六个实测模型中最低。在相近级别开放模型中，它在12个韩语基准中的10个、10个工具使用基准中的6个得分最高。论文指出，仅靠提示词中的政策不足以约束十个受测模型，因此将控制机制嵌入运行系统与编排框架，并在先陈述请求事实后，将政策遵循率由34.4%提升至47.2%。该框架还能让模型领导工作代理团队，完成长视频摘要和多无人机搜索。紧凑边缘模型Edge在小型开放模型的空间与具身感知上平均成绩最佳，其Edge Decisions变体不生成文本而直接返回决策，速度提升数倍。作者还总结了上下文示例使用、长输入处理与定位分数预测效力三项经验，将训练优化贡献给开源项目，其中十二个基准为自建，并计划把模型用于NAVER服务及NAVER CLOUD业务。",
+        "keyTech": [
+          "多模态代理：统一接收文本、图像、视频与音频信息，以文本回复和工具调用完成任务，面向网页操作及真实服务流程，兼顾实用性、经济性和可控性。",
+          "混合专家：采用高效混合专家架构，并配合视觉方式接收服务界面，减少推理资源消耗，在六个实测模型中实现最低单任务成本。",
+          "运行时控制：不只依靠提示词声明政策，而把操作边界嵌入运行系统和代理编排框架，同时要求先明确请求事实再执行，以增强约束的可执行性。"
+        ],
+        "innovation": [
+          "系统级可控：通过自建伴随基准揭示十个模型的提示约束均不充分，再将控制落实到运行系统与框架，使事实先置条件下的政策遵循率明显提高。",
+          "团队编排：代理框架支持模型担任领队并组织多个工作代理协作，将单体工具调用扩展为团队任务执行，覆盖长视频摘要和多无人机搜索等行业场景。",
+          "无文本决策：Edge Decisions变体跳过文本生成而直接输出决策，在保留边缘模型感知能力定位的同时实现数倍提速，适合对延迟敏感的服务环节。"
+        ],
+        "conclusion": [
+          "网页执行：视觉模式在692项真实网站任务上完成率达88.3%，距最佳商业API模型仅3.9个百分点，同时单任务成本为0.46美分，体现性能与成本兼顾。",
+          "提示约束不足：十个模型仅靠提示中的政策都无法可靠守界；嵌入系统控制并先陈述事实后，遵循率由34.4%升至47.2%，但绝对水平仍有限。",
+          "实证经验：使用上下文示例的能力需要专门训练；长输入更适合检索搜索而非直接通读；模型一旦具备定位能力，定位分数便不再能预测任务完成率。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "Cast：局部性感知共置的高效多智能体LLM服务",
+      "title": "Cast: Locality-Aware Co-location for Efficient Multi-Agent LLM Serving",
+      "authors": "Seungjae Lim, Sukmin Cho, Sumin Lee, Youngjin Kwon",
+      "url": "https://arxiv.org/abs/2612.46239",
+      "arxivId": "2612.46239",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 10,
+          "total": 23,
+          "reason": "协同优化KV复用与放置，验证略显不足",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 33.9
+      },
+      "summary": {
+        "abstract": "本文提出面向多智能体大模型服务的局部感知共置系统Cast。多智能体系统反复调用可识别的智能体且上下文持续增长，带来前缀键值复用机会，但能否转化为缓存命中取决于哪些智能体共享服务实例：其键值流量决定前缀存活，未命中前缀引入的预填充会延迟共置解码；在混合专家模型上，分组还决定专家权重共享。Cast利用基于可复用智能体画像的成本模型，联合预测前缀保留、未命中预填充需求与共享步长时间，确定服务级智能体分组，并在运行时随工作负载变化调整放置，同时保留可复用键值缓存。在四个多智能体工作流上，相对Agentix，平均调用延迟最多降低44%，平均作业完成时间最多降低42%。",
+        "keyTech": [
+          "联合成本模型：以可复用的智能体画像为基础，联合预测前缀保留、未命中预填充需求与共享步长时间，将缓存命中与执行开销统一为可优化的放置成本。",
+          "局部感知共置：根据各智能体的键值缓存流量决定服务级分组，使共享实例内前缀更易存活，同时减少未命中预填充对同实例解码请求的干扰与延迟。",
+          "动态放置调整：运行时随工作负载变化调整智能体放置，在迁移分组时保留仍可复用的键值缓存，避免重放置引发缓存清空而抵消共置带来的收益。"
+        ],
+        "innovation": [
+          "双重局部性：指出同一分组既决定前缀键值复用，又在混合专家模型上决定专家权重共享，把智能体放置同时连接到系统必须完成的工作量和执行成本。",
+          "复用画像输入：把可复用的智能体画像作为成本模型的统一输入，让同一画像支撑前缀保留、预填充需求与共享步长时间预测，服务多次放置决策。",
+          "保留式重放置：自适应重放置不以清空缓存为代价，强调在调整分组的同时保留可复用键值缓存，使负载变化下的持续优化与已有复用收益相互兼容。"
+        ],
+        "conclusion": [
+          "调用延迟降低：在四个多智能体工作流上，相对Agentix平均调用延迟最多降低44%，表明局部感知的共置能直接改善智能体单次调用的响应表现。",
+          "完成时间缩短：同一组实验中，平均作业完成时间相对Agentix最多降低42%，说明缓存复用与干扰减少的收益可转化为端到端任务完成效率提升。",
+          "放置价值印证：结果印证键值流量决定前缀存活、未命中预填充拖延共置解码的分析，说明智能体放置是服务系统性能与执行成本的关键杠杆。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "AI安全训练民主化：语言模型联邦护栏框架",
+      "title": "Democratizing AI Safety Training: A Framework for Federated Inference Guardrail Deployed on Language Models",
+      "authors": "Akshit Srivastava, Pin-Yu Chen",
+      "url": "https://arxiv.org/abs/2612.47121",
+      "arxivId": "2612.47121",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 9,
+          "rigor": 7,
+          "relevance": 9,
+          "total": 24,
+          "reason": "新颖实用，威胁模型与验证仍需加强",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 33
+      },
+      "summary": {
+        "abstract": "论文提出面向分布式大模型推理的联邦推理护栏（FIG）框架。各部署端贡献有害与良性数据的激活统计而非提示词，以单轮、闭式方式构建共享护栏，无需迭代优化。实验显示，其效果可匹配集中训练探针，优于单端护栏和专用防护模型且延迟更低；一次性加噪还能以很小性能损失逼近强隐私DP-SGD。",
+        "keyTech": [
+          "激活统计：各部署端在推理时统计有害与良性数据对应的模型激活信息，并将这些统计量用于协作，不直接交换用户提示词或集中原始标注数据。",
+          "闭式构建：框架依据各端提交的分类激活统计，以闭式形式直接求出共享护栏，省去迭代优化过程，也无需进行多轮训练优化。",
+          "单轮聚合：各部署只需在一轮中贡献并汇总统计量，即可完成共享护栏构建，减少跨机构协作的通信与训练负担，适用于原始数据难以汇聚的场景。"
+        ],
+        "innovation": [
+          "分布式构建：将护栏训练从依赖集中标注数据的离线过程，转变为利用多部署推理期激活统计的协同过程，使数据不能集中时也能共享跨端安全知识。",
+          "免提示共享：协作不要求提示词离开各部署端，通过贡献统计量而非原始样本缓解隐私与数据共享约束，为医院病区、多智能体等隔离环境提供协作路径。",
+          "轻量护栏：针对专用防护模型过大、难以与本地小模型同时运行的问题，FIG不在推理端附加大型防护网络，而以统计构建的护栏降低额外部署与运行开销。"
+        ],
+        "conclusion": [
+          "效果逼近集中：在两个模型家族和三项安全任务上，FIG整体能够匹配使用全部数据集中训练的探针，表明分布式激活统计聚合可逼近集中式训练的防护效果。",
+          "性能延迟兼顾：相较单一部署独自构建的护栏，FIG的AUPRC最高提升2.6倍；其防护效果还优于专用防护模型，同时额外延迟比后者低40倍以上。",
+          "隐私效率兼得：对共享统计量一次性加噪后，在强隐私条件下，FIG的AUPRC与DP-SGD相差不超过0.015，且仅需一轮，而DP-SGD约需1200轮训练。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "合成胼胝体：生成仿射中继越柏拉图与世界秩",
+      "title": "Synthetic Corpus Callosum: Generative Affine Relays Beyond Plato's Key and the Rank of the World Conjecture",
+      "authors": "Zida Liang, Wencai Ye, Wenjin Wu, Peng Jiang",
+      "url": "https://arxiv.org/abs/2612.47086",
+      "arxivId": "2612.47086",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 6,
+          "rigor": 7,
+          "relevance": 8,
+          "total": 22,
+          "reason": "跨模型嫁接新颖，落地与验证待加强",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 30
+      },
+      "summary": {
+        "abstract": "论文提出Synthetic Corpus Callosum，一种生成式仿射中继：用单一静态仿射映射把一个冻结语言模型的早期层接到另一个冻结模型的上层，结合严格因果的跨分词器对齐与经冻结读取器的全词表KL蒸馏，在不更新任何主干的情况下桥接跨家族、跨分词器、跨注意力架构及最高31B规模的模型。中继可自主生成并接近原生推理质量，框架包含Plato's Key为特例，并通过低秩瓶颈与方向性、任务分层秩分析提出Rank of the World猜想。",
+        "keyTech": [
+          "仿射中继桥接：以单一静态仿射映射连接供体早期层与受体上层，两个主干全程冻结不更新，实现跨模型家族、分词器、注意力架构及最高31B参数规模的端到端连接。",
+          "跨分词器对齐：采用严格因果的跨分词器对齐方式，处理不同词表与切分差异，使供体隐状态与受体计算位置对应，为跨模型仿射映射的训练提供可靠监督。",
+          "全词表蒸馏：通过冻结的受体读取器进行全词表输出KL蒸馏，而非只优化困惑度或选择题评分，使中继保留完整输出分布，支撑自主长序列生成与推理。"
+        ],
+        "innovation": [
+          "生成式中继：把模型间桥接从评分式评估推进到自主生成，在同一静态仿射框架内贯通跨模型迁移、事实回忆重定向与低秩表示分析，且不依赖局部探针集合。",
+          "柏拉图钥特例：框架将Plato's Key包含为单一位置的特殊情形，无需替换监督即可零样本重定向事实回忆，显示局部干预机制与全局中继之间的统一联系。",
+          "因果秩工具：把仿射映射直接当作因果仪器，结合方向性与任务分层的秩分析，用可控瓶颈实验量化共享表示的可压缩程度及其跨模型可迁移性。"
+        ],
+        "conclusion": [
+          "近原生生成：中继在30B规模GSM8K达82.2%，跨规模MATH-500达75.8%，GPQA Diamond达42.9%并匹配31B供体单序似然准确率，且零样本泛化至跨语言与视觉输入。",
+          "低秩可迁移：秩64瓶颈仅占2560隐藏宽度的2.5%，端到端重嵌入在同族匹配划分上仍达SQuAD 66.4%与GSM8K 58.6%，表明紧凑子空间已承载大量可迁移信息。",
+          "世界秩猜想：提出Rank of the World猜想，认为世界结构的共享柏拉图式表示即使本质非线性，也能线性嵌入紧凑、任务分层的线性环境子空间，并实现跨模型迁移。"
+        ]
+      }
+    }
+  ]
+}
