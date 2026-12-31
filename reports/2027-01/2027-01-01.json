@@ -1,0 +1,437 @@
+{
+  "meta": {
+    "title": "查询级衰减按需遗忘，最近原型圈定编辑边界",
+    "date": "2027/1/1",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "大模型训练与推理技术领域最新研究进展和技术突破，涵盖多维度技术趋势分析、重点论文核心观点和实验成果，以及产业化应用现状和未来发展方向。"
+  ],
+  "stats": [
+    {
+      "value": 9,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "1/1",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "阿里发布 Qwen-Image-3.5：支持多轮编辑与透明图像生成",
+      "summary": "阿里12月30日推出图像生成模型 Qwen-Image-3.5，支持文生图、图生图与多轮编辑，可保留手写字、人脸与背景，并通过千问平台与阿里云百炼开放 API。",
+      "company": "阿里",
+      "source": "Qwen 官方博客",
+      "url": "https://newaimodelstracker.com/",
+      "pubDate": "2026-12-31T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "阿里发布新一代语音模型 Qwen-Audio-4 系列",
+      "summary": "阿里12月30日发布 Qwen-Audio-4 系列，涵盖实时交互（Live）、语音合成（TTS）与语音识别（ASR）三款模型，部分后训练在自研平头哥真武 AI 芯片上完成，TTS 以 1370 Elo 登顶 Artificial Analysis 语音榜。",
+      "company": "阿里",
+      "source": "每日经济新闻",
+      "url": "https://www.nbd.com.cn/articles/2026-12-30/4691203.html",
+      "pubDate": "2026-12-30T11:41:45+08:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS SageMaker HyperPod 集群上线生成式 AI 推理推荐功能",
+      "summary": "AWS 宣布 SageMaker 推理推荐能力扩展至 HyperPod 集群：推荐任务会在集群中新增节点，基于用户真实流量对候选服务配置进行基准测试，并输出可直接部署的 Kubernetes 清单排序结果。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/amazon-sagemaker-optimized-generative-ai-inference-recommendations-are-now-available-on-your-amazon-sagemaker-hyperpod-clusters/",
+      "pubDate": "2026-12-30T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS 推出 EBS Adaptive Volumes：块存储按实际数据量计费",
+      "summary": "AWS 发布 EBS Adaptive Volumes（gp3a/io2a），按实际存储数据量而非预置容量计费，配合 AWS Transform 可在迁移评估中为工作负载推荐合适的卷类型，降低上云存储成本。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/reduce-block-storage-costs-with-amazon-ebs-adaptive-volumes-and-aws-transform/",
+      "pubDate": "2026-12-31T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "物流企业基于 Amazon Bedrock AgentCore 构建 MCP 智能体服务",
+      "summary": "北美最后一公里配送平台 Senpex 基于 Amazon Bedrock AgentCore 搭建自助物流智能体，调度员可用自然语言查询实时运营数据，多数查询60秒内返回，司机绩效报告实现自动生成。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/how-senpex-built-a-logistics-mcp-server-on-amazon-bedrock-agentcore/",
+      "pubDate": "2026-12-30T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "具身智能模型实现 200+ 任务零样本泛化，效率达 GPT-Ada 的 89 倍",
+      "summary": "最新具身智能模型在 200 多项任务上实现零样本泛化，推理效率据称达到 OpenAI GPT-Ada 的 89 倍，具身大模型能力显著跃升。",
+      "company": "",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/520277.html",
+      "pubDate": "2027-01-01T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "国产 GPU 集中发布：纯国产晶圆落地，开发者突破 100 万",
+      "summary": "国产 GPU 厂商一次发布 10 余款新品，并展示纯国产工艺晶圆，生态开发者数量突破 100 万，国产算力从'跑通'迈向规模化应用。",
+      "company": "",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/520127.html",
+      "pubDate": "2027-01-01T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "Sand.ai 视频模型 MAGI-2 实现本地部署 Day-0 支持",
+      "summary": "威云创达宣布对 Sand.ai 新一代视频生成模型 MAGI-2 提供 Day-0 本地部署支持，加速 AI 视频创作技术在企业侧落地。",
+      "company": "Sand.ai",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/520260.html",
+      "pubDate": "2026-12-31T11:16:53+08:00"
+    },
+    {
+      "type": "news",
+      "title": "Artificial Analysis：前沿模型几乎全部由近一个月新发布模型占据",
+      "summary": "Artificial Analysis 12月31日发布分析：Intelligence Index 与单位任务耗时帕累托前沿几乎被12月新模型（Claude Opus 5.6、GPT-6.3 Astra、Gemini Helium 等）垄断，模型迭代节奏持续加速。",
+      "company": "Artificial Analysis",
+      "source": "Artificial Analysis",
+      "url": "https://ai.lzw.me/best-blogs/article/2138440325429616781",
+      "pubDate": "2026-12-31T09:01:00+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "Switch路由",
+      "title": "When a Load-Balancing Loss Rewards Dead Experts: Sharp Global Geometry of Switch Routing",
+      "authors": "Kehan Liu, Zhaoyun Chen, Jingxi Wu, Xinqi Chen, Xianquan Yan",
+      "url": "https://arxiv.org/abs/2612.49105",
+      "arxivId": "2612.49105",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 9,
+          "practicality": 7,
+          "rigor": 9,
+          "relevance": 10,
+          "total": 25,
+          "reason": "揭示负载均衡损失缺陷，理论严谨，应用较间接",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "ICLR  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 40
+      },
+      "summary": {
+        "abstract": "Top-1 混合专家路由器通常采用 Switch 辅助损失 [formula] 进行正则化，该损失将硬专家频率 [formula] 与平均软路由概率 [formula] 耦合在一起。人们普遍认为，该损失在均匀路由下取得最小值 1。我们证明这一说法是错误的。我们证明了其最优下确界为 [formula]。将所有 token 大致均匀地分配给约一半的专家，并弃用其余专家，即可逼近这一下界。对于每个 token，其路由概率趋近于在其所分配专家与所有未使用专家上的均匀分布，而所分配的专家仍是唯一的 Top-1 选择。我们刻画了所有极值硬负载，并证明：当损失趋近其下确界时，硬负载向量必定趋近于这一“半数专家失活”族。我们还",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "长上下文中学习何时遗忘",
+      "title": "Learning When to Forget at Long Contexts",
+      "authors": "Jatin Prakash, Aviv Bick, Luke McDermott, Rajesh Ranganath, Albert Gu, Nimit Sohoni",
+      "url": "https://arxiv.org/abs/2612.49109",
+      "arxivId": "2612.49109",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 10,
+          "total": 24,
+          "reason": "动态衰减兼顾局部建模与远程回忆",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": true,
+        "notableAuthors": [],
+        "notableInstitutions": [
+          "MIT"
+        ],
+        "weightedScore": 36
+      },
+      "summary": {
+        "abstract": "该文针对衰减式位置编码的近因偏置导致远程遗忘、无位置编码又损害语言建模的困境，提出查询依赖衰减（QDecay）：在注意力读取时由轻量控制器为每个查询决定保留或移除衰减，并直接复用已保存全部历史的缓存。应用于ALiBi后，困惑度在训练长度16倍范围内保持稳定；RULER回忆任务在32K与64K至少领先所有基线17个绝对点，扩展至128K后召回率超过最强基线的两倍，短上下文表现不损且优于RoPE。方法增参不足0.1%，兼容FlashAttention类快速算法，并提供高效内核。",
+        "keyTech": [
+          "查询依赖衰减：控制器为每个查询单独设定注意力衰减强度，在保留近因衰减与完全移除衰减之间切换，使模型读取缓存历史时按当前查询需求决定遗忘多少。",
+          "编码权衡困境：ALiBi与FoX的下权重衰减带来近因偏置，有利语言建模和超训练长度外推，却遗忘远端信息；NoPE保留可达性却失去近因偏置，RoPE外推又较弱。",
+          "读时调节机制：由于注意力缓存本就保存全部历史词元，QDecay无需重算或删减记忆，只在读取注意力时由查询控制衰减，因而能按词元差异选择局部或远端上下文。"
+        ],
+        "innovation": [
+          "查询级衰减：将衰减从全局固定的位置编码超参数转为查询级、读取时的决策，同一模型中不同查询可分别保持近因偏置或恢复NoPE，直接对应不同检索需求。",
+          "两者兼得路径：不同于在ALiBi、RoPE与NoPE中整体二选一，QDecay按查询组合它们的优点，让需要局部的查询保持衰减，让需要远端的查询可达全部历史。",
+          "轻量高速集成：新增参数不足0.1%，并完全兼容FlashAttention风格的快速算法，作者还提供高效内核，使逐查询衰减能在现有推理栈中低开销落地。"
+        ],
+        "conclusion": [
+          "超长外推稳定：将QDecay用于ALiBi后，困惑度在训练长度的16倍范围内保持稳定，而所有其他受测位置编码均出现退化，体现近因偏置与远端可达的可控兼顾。",
+          "回忆任务领先：在RULER回忆任务上，32K与64K长度均至少领先所有基线17个绝对点；上下文扩展至128K后，召回率较最强基线提升一倍以上。",
+          "短程表现不损：短上下文场景中，QDecay与受测最佳编码表现相当并优于RoPE，说明长程外推和回忆收益不以牺牲局部建模为代价，整体在不同上下文长度下都稳健。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "元评分标准：部署中发现以高效适配任务",
+      "title": "Meta-Rubrics: Learning to Discover Rubrics at Deployment for Efficient Task Adaptation",
+      "authors": "Anikait Singh, Chelsea Finn, Aviral Kumar, Rémi Munos",
+      "url": "https://arxiv.org/abs/2612.49083",
+      "arxivId": "2612.49083",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 7,
+          "relevance": 9,
+          "total": 22,
+          "reason": "奖励发现较新颖，实用性与验证范围受限",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "ICLR  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 36
+      },
+      "summary": {
+        "abstract": "论文针对开放式部署环境中任务目标欠规范、缺少任务专用评估器的问题，提出Meta-Rubrics，将策略适应表述为奖励发现。该框架由准则生成器推断自然语言评价标准，并由LLM评判器给出标量分数与逐条准则反馈；两者通过分支轨迹上的强化学习联合优化，使评分恢复留出轨迹的oracle奖励排序。部署时，推断奖励可用于候选响应排序或轻量策略强化学习。在Human-LM用户模拟和固定微调预算下为未见任务策划数据两个场景中，均优于所列非oracle适应基线。",
+        "keyTech": [
+          "准则生成评判：准则生成器根据环境信息推断任务专属评价标准，LLM评判器依据标准对候选轨迹给出标量分数与准则级反馈，形成可供部署使用的奖励信号。",
+          "分支轨迹优化：生成器与评判器在分支展开轨迹上通过强化学习联合优化，训练目标促使两者诱导的分数恢复留出轨迹中的oracle奖励先后顺序。",
+          "部署适配机制：部署时可将推断奖励直接用于候选回答排序，也可将其作为轻量强化学习的优化信号，以较低策略调整成本支持任务适应。"
+        ],
+        "innovation": [
+          "奖励缺口构建：针对开放式任务中验证未必比生成容易的困难，论文不预设已有验证生成差距，而是让代理在部署时借助少量交互主动构造或扩大该差距。",
+          "自然语言准则：将奖励函数表示为任务专属的自然语言准则，而非仅输出固定黑箱分数，使评判同时提供总分与逐准则反馈，为信用分配和策略改进补充细粒度信息。",
+          "排序监督联合：以留出轨迹的oracle奖励顺序作为监督联合学习生成与评判，重点恢复奖励排序关系，使学习出的评分更直接服务于后续比较、选择和策略优化。"
+        ],
+        "conclusion": [
+          "超越强基线：在Human-LM用户模拟与固定微调预算的数据策划任务中，Meta-Rubrics均优于文中所列表现最高的非oracle适应方法，体现跨两类部署用途的效果。",
+          "基线覆盖较广：对比对象不仅包括上下文学习，还涵盖进化搜索与基于准则的微调整类方法，因此收益并非仅相对简单提示基线成立，但结论边界仍是非oracle方法。",
+          "适应信号有效：实验结果共同支持恢复出的排序型奖励能够承担部署适应信号，既支持候选回答排序，也为轻量策略优化提供可用奖励，展示了部署时奖励发现的可行性。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "文本与视觉数据构建",
+      "title": "The Data Foundations of Multimodal Intelligence: Part 1 Constructing Text and Visual Data for Pretraining and Mid-training",
+      "authors": "Di Yin, Junru Lu, Xinyi Dai, Lingfeng Qiao, Yunjia Xi, Qinglong Zhang, Yun Liu, Haoyu Cao, Zhijun Chen",
+      "url": "https://arxiv.org/abs/2612.39124",
+      "arxivId": "2612.39124",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 9,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 24,
+          "reason": "系统综述预训练数据，实践价值高",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 34.7
+      },
+      "summary": {
+        "abstract": "该综述研究同一来源如何因抽取、格式化和训练目标不同而形成不同监督，系统梳理文本与视觉数据在预训练及中训练（含持续预训练、退火）中的构建方式。文本部分涵盖网页、专业文档、书籍、代码、合成语料及多语言对齐、长上下文和交互轨迹；视觉部分关注交错文档与视频的采集，以及说明文字、空间标注和多图像任务的派生。论文通过区分源材料与方法复用、重构处理流程并比较目标与验证程序，指出语料统计无法单独回答合成数据独立性、评测排除、再分发许可和模态暴露等问题。",
+        "keyTech": [
+          "文本语料构建：覆盖网页、专业文档、书籍、代码与合成语料，并讨论多语言对齐、长上下文样本和交互轨迹的构造，说明持续预训练与退火阶段的数据选择如何改变监督信号。",
+          "视觉数据派生：梳理交错文档与视频的采集流程，比较图像说明、空间标注和多图像任务如何从原始材料推导，强调目标形式与验证流程会决定视觉监督的内容与可靠性。",
+          "中训练适配：将持续预训练和退火纳入统一视角，考察长上下文与交互轨迹等样本的使用方式，区分把材料放入上下文与要求模型预测目标之间的差异。"
+        ],
+        "innovation": [
+          "双重复用区分：在每个类别中分别追踪源材料复用与方法复用，避免把相同来源等同于相同数据，也避免将沿用处理流程误判为语料内容或训练监督一致。",
+          "流程目标对照：重构常见处理步骤，并对照各数据集的训练目标与验证程序，将数据建设从来源罗列推进到可比较的生产链条与质量监督分析。",
+          "监督视角分析：以监督信号如何形成作为主线，借助表格转散文和智能体上下文等例子，说明格式保留、任务目标与上下文保留并不自动等价。"
+        ],
+        "conclusion": [
+          "同源异监督：来自同一来源的语料仍可能提供不同监督：表格写成散文可保留数值却丢失单位，智能体上下文保留搜索结果也不意味着训练其预测。",
+          "统计证据有限：语料规模、分布等统计本身不能证明合成文本带来独立证据，也不能证明评测数据已被排除，需结合处理来源、目标与验证过程判断。",
+          "分发与暴露：能否再分发与模型对各模态的实际暴露都是数据使用结论的一部分，仅凭语料统计无法回答，应结合许可、处理链路和训练阶段核查。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "，他们眼睛看的是中文长度；ENCORE作为名称通常被忽略或算1个",
+      "title": "ENCORE: Training-Free Few-Step Diffusion Sampling with Terminal Moment Correction",
+      "authors": "Jinwoo Jung, DongHoon Lim, Joon-Hyuk Chang, Defang Chen",
+      "url": "https://arxiv.org/abs/2612.47778",
+      "arxivId": "2612.47778",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 7,
+          "relevance": 6,
+          "total": 23,
+          "reason": "方法新颖实用，但与LLM主题偏弱",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "ICLR  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 34.1
+      },
+      "summary": {
+        "abstract": "本文针对扩散模型少步采样质量下降问题，指出即使采用优化的ODE求解器，生成结果仍相对多步采样出现跨频带功率损失和特征空间均值偏移两类分布偏差，且单条轨迹难以准确测量与校正。作者提出免训练后处理校正方法ENCORE，复用相邻去噪输出之差，在S2M流程中先做频带幅度补偿，再以岭回归在预训练特征空间重对齐样本质心。该方法无需额外网络评估，可在像素、图像潜空间和音频潜空间扩散模型上提升质量并叠加采样器优化。",
+        "keyTech": [
+          "差分复用机制：直接复用相邻去噪步输出之差，这些差异原本会被采样器丢弃，借此估计并修正偏差，全程无需额外调用昂贵去噪网络。",
+          "谱均值流水线：采用S2M后处理顺序，先对生成结果做分频带幅度缩放以补偿功率损失，再在预训练特征空间中通过岭回归对齐样本质心。",
+          "后处理校正：校正放在采样完成后执行，与具体采样器和ODE求解器解耦，可作为即插即用模块叠加到已有加速方案上，几乎不增加运行开销。"
+        ],
+        "innovation": [
+          "双偏差发现：指出少步采样即便配合优化ODE求解器，仍相对多步结果出现跨频带功率下降与特征空间均值偏移两类系统性分布偏差。",
+          "单轨迹局限：论证上述偏差属于分布层面性质，单条采样轨迹中样本方差会掩盖整体均值偏移并扭曲频谱测量，因此必须面向分布统计量校正。",
+          "零训练重对齐：无需辅助训练网络即可后验重对齐，用频谱校正先行、均值校正随后的设计解耦两类偏差，并与采样层优化形成互补增益。"
+        ],
+        "conclusion": [
+          "多域质量提升：在像素空间、图像潜空间与音频潜空间扩散模型上均提升生成样本质量，说明校正机制不局限于单一数据模态或模型架构。",
+          "开销近乎忽略：因不引入额外网络评估，也不依赖辅助训练，校正带来的计算与延迟开销可忽略，适合作为低成本后处理环节部署。",
+          "叠加采样优化：由于作用在采样之后，方法可与现有快速求解器等采样器级优化叠加，在已有加速收益基础上进一步改善质量并保持模块化。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "是11汉字，主标题8汉字，加标点3个 =22字符，汉字19。汉字19≤",
+      "title": "Shared Weights, Uneven Forgetting: Unlearning in Looped Language Models",
+      "authors": "Tongyao Zhu, Wai Hong Teh, Timothy Baldwin, Min-Yen Kan",
+      "url": "https://arxiv.org/abs/2612.49111",
+      "arxivId": "2612.49111",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 24,
+          "reason": "揭示跨循环遗忘不均并提出缓解方法",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 34
+      },
+      "summary": {
+        "abstract": "循环语言模型通过重复应用同一组Transformer层来扩展测试时计算，但权重共享并不意味着遗忘效果在各循环间一致。论文发现，模型可通过减少或增加循环次数回忆看似已遗忘的事实；在TOFU上，NPO能使Ouro-2.6B被监督的循环遗忘，却无法让四个循环同步遗忘，且该现象在四种遗忘目标、五个模型家族中的四个以及预训练知识上均得到观察。受控实验揭示，权重共享促进跨环迁移，而Ouro的末环遗忘还随更新模块被连续施加而累积。为此，论文提出LoopNPO，对选定循环的NPO损失取平均：它在Ouro-2.6B的全部四个循环实现一致遗忘，并在TOFU保留集上优于末环NPO；在Huginn上，仅监督第1、2、4、8环即可使全部64环遗忘，并较第32环监督节省62%的GPU时间。作者建议监督少数早期环和一个深环，并逐环评估用户可查询的循环。",
+        "keyTech": [
+          "跨环遗忘评估：在TOFU上分别监督特定循环并逐环测试遗忘，结合注入事实与预训练知识，以四种目标检验不同循环下的可回忆性，并覆盖五个模型家族。",
+          "环间迁移分析：通过受控实验区分权重共享带来的跨环迁移与循环反复施加造成的累积效应，追踪仅在第四环注入并遗忘的事实在其他环的可访问性。",
+          "多环损失平均：LoopNPO对选定循环的NPO损失取平均，而非只监督最后一环；在Huginn中仅监督第1、2、4、8环即可使全部64环产生遗忘。"
+        ],
+        "innovation": [
+          "遗忘环间不均：提出并系统验证循环位置会影响遗忘效果，模型即使权重完全共享，仍可通过减少或增加循环次数回忆起表面已遗忘的事实，且现象扩展到预训练知识。",
+          "监督位置机制：受控实验表明，权重共享促进跨环迁移，但在Ouro上末环遗忘还依赖更新模块被连续多次施加而累积，揭示跨环迁移与循环内累积并存。",
+          "少环监督策略：将单环NPO扩展为选定循环的损失平均，并提出监督少数早期环加一个深环、测试所有用户可查询循环的统一训练与评估原则。"
+        ],
+        "conclusion": [
+          "权重共享局限：在Ouro-2.6B上，NPO只使其被监督的循环遗忘；即使只在第4环注入并遗忘事实，第1环仍可能访问，类似现象也见于五个模型家族中的四个。",
+          "均匀遗忘方法：LoopNPO在Ouro-2.6B的四个循环均实现一致遗忘，并在TOFU保留集上优于末环NPO，说明同时约束不同深度的循环比单点监督更可靠。",
+          "监督成本下降：在Huginn上，监督第1、2、4、8环相较第32环的NPO节省62%的GPU时间，因此应结合早期环与深环监督，并逐环评估用户可访问的循环。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "基于最近原型的引导与认证编辑",
+      "title": "Steering and certified editing with nearest prototypes",
+      "authors": "Akshay Balsubramani",
+      "url": "https://arxiv.org/abs/2612.49148",
+      "arxivId": "2612.49148",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 24,
+          "reason": "认证编辑新颖，免训练且适用面较广",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 33
+      },
+      "summary": {
+        "abstract": "论文提出基于最近原型的模型引导与认证编辑方法。事实编辑通过在表示空间保存主语原型和新答案向量，仅在文本表示接近原型时施加最近原型对应的向量，并将原型半径设为到最近受保护参考文本距离的一半，无需训练或调节，也不修改模型权重。通过一次运行未编辑模型识别编辑可达的提示，其余提示可获得预测不变认证，从而只需复测部分样本。在CounterFact、Llama-3-8B-Instruct及多个混合专家模型上，该方法展现出有竞争力的编辑效果。对于类别引导，作者以类别平均隐状态为原型，用文本到原型的距离预测保持标签不变的最强推动，再结合模型置信度扩大无害干预范围。",
+        "keyTech": [
+          "最近原型编辑：仅当文本表示接近存储原型时才加入编辑向量，并采用最近原型对应的向量；事实编辑通过保存主语原型与诱发新答案的向量来定位修改范围。",
+          "半径自动设定：每个原型的半径设为它与最近参考文本距离的一半，这些参考文本的预测必须保持不变；半径无需训练或调节，也不通过修改模型权重实现约束。",
+          "一次预筛认证：用一次未编辑模型运行识别会被编辑到达的提示，其余提示在舍入意义下获得预测保持认证；后续测试只需覆盖被到达的提示，从而压缩验证范围。"
+        ],
+        "innovation": [
+          "认证最近原型：把最近原型触发、参考文本距离半径与预测不变认证组合成统一机制，将事实编辑的影响限制在可计算邻域内，并把必须复测的样本缩小到编辑可达集合。",
+          "免改权重编辑：方法只存储少量表示空间中的点与向量，在推理表示上选择性施加干预而不更新权重；既追求与强编辑器竞争的效果，也减少权重编辑可能带来的额外改动。",
+          "距离预测推力：针对类别引导，将原型定义为各类平均隐状态，用文本到这些原型的距离估计维持原标签的最大推动；该局部几何指标可作为模型置信度之外的安全干预依据。"
+        ],
+        "conclusion": [
+          "编辑效果竞争：在CounterFact上，Llama-3-8B-Instruct经编辑后，在改写问题中表现出对新答案的偏好，而相关主体问题分数只下降两个百分点，说明新事实偏好与原有知识保持可以较好兼顾。",
+          "基线对比：所比较的已发表编辑器中仅有两个同时匹配上述两项分数，并且它们都修改模型权重；该方法还以非权重编辑方式在三个混合专家模型上取得有效编辑结果。",
+          "引导组合增益：在两个7B模型上，原型距离给出的推力上限与模型置信度联合使用，比单独使用置信度允许更多不改变标签的推动；结果支持将局部几何信息用于提高无害引导量。"
+        ]
+      }
+    }
+  ]
+}
