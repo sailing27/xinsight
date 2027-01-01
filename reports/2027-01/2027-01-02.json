@@ -1,0 +1,411 @@
+{
+  "meta": {
+    "title": "分段压缩破上下文瓶颈，视频想象促自我进化",
+    "date": "2027/1/2",
+    "org": "老许 AI 研究室",
+    "footerText": "本报告基于 arXiv 最新论文与当日工业界新闻自动生成",
+    "contact": "sailing27@foxmail.com"
+  },
+  "summary": [
+    "本轮洞察聚焦大模型由“高指标”走向可验证的长程自主能力，主线是上下文与记忆治理、自生成信号驱动的自进化，以及面向真实行为的评测。智能体以分段压缩、纠错与共享记忆主动管理交互历史，但长输入亦可静默抹去本地模型的安全规则，说明上下文扩展同时是能力与安全前沿。OmniPlex-RL以原生全模态感知统一多类证据，DreamOne则以自奖励视频想象把可生成的未来转化为动作泛化，展现降低人工标注与模态中介依赖的潜力。黑盒重建应用和蒸馏一致性研究进一步表明，局部精度、端到端闭环与训练排序保真并不等价。行业评估应从结果分数扩展到执行、泛化、一致性与长输入安全，并为自奖励和记忆共享配置独立验证、审计与上下文预算。"
+  ],
+  "stats": [
+    {
+      "value": 9,
+      "label": "工业界动态"
+    },
+    {
+      "value": 7,
+      "label": "核心论文"
+    },
+    {
+      "value": 8,
+      "label": "关注方向"
+    },
+    {
+      "value": "1/2",
+      "label": "报告日期"
+    }
+  ],
+  "sections": [
+    {
+      "type": "banner",
+      "icon": "🏭",
+      "title": "大厂动向",
+      "subtitle": "近24-48小时大厂模型发布、商业化与训推基础设施动态"
+    },
+    {
+      "type": "news",
+      "title": "xAI 在美国时间 2026 年最后一天开放 Grok 5 测试版",
+      "summary": "SpaceX 旗下 xAI 于 12 月 31 日面向企业限量开放 Grok 5 测试版，第三方评测综合分暂列第 6，混合定价每百万 token 3 美元。",
+      "company": "xAI",
+      "source": "SW Architect / BenchLeader",
+      "url": "https://www.swarchitect.net/zh/ai-launches-2027-01/",
+      "pubDate": "2027-01-01T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "River AI 发布 2.66 万亿参数开放权重基础模型 River-1",
+      "summary": "River AI 于 12 月 31 日发布未经对话调校的基础模型 River-1-Base，参数规模 2.66 万亿，开放权重，第三方评测结果尚待出炉。",
+      "company": "River AI",
+      "source": "SW Architect / BenchLeader",
+      "url": "https://www.swarchitect.net/zh/ai-launches-2027-01/",
+      "pubDate": "2027-01-01T08:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "谷歌 Gemini 3.8/3.6 Flash API 价格 1 月 1 日起翻倍",
+      "summary": "Gemini 3.8 Flash 和 3.6 Flash 首发优惠价结束，每百万输入 token 从 0.75 美元涨到 1.50 美元，输出从 3.75 涨到 7.50 美元，与 12 月发布的新模型 Gemini Helium 定价持平。",
+      "company": "谷歌",
+      "source": "SW Architect",
+      "url": "https://www.swarchitect.net/zh/ai-launches-2027-01/",
+      "pubDate": "2027-01-01T00:00:00+00:00"
+    },
+    {
+      "type": "news",
+      "title": "OpenAI 将于 1 月 14 日从 API 移除 gpt-4o 与 gpt-4.1 系列",
+      "summary": "OpenAI 弃用公告显示 gpt-4o、gpt-4o-mini、gpt-4.1、gpt-4.1-mini 及带日期版本将于 1 月 14 日下线，推荐替代模型为 gpt-6-luna，开发者需在此前完成迁移。",
+      "company": "OpenAI",
+      "source": "SW Architect",
+      "url": "https://www.swarchitect.net/zh/ai-launches-2027-01/",
+      "pubDate": "2027-01-01T00:00:00+00:00"
+    },
+    {
+      "type": "news",
+      "title": "腾讯云 WorkBuddy 新年限免三款 Flash 模型",
+      "summary": "腾讯 WorkBuddy 宣布 Hy4.1 flash 限时免费至 2027 年 1 月 31 日，DeepSeek-V4.1-Flash、GLM-5.3-Flash 同步开启两周限免至 1 月 14 日。",
+      "company": "腾讯",
+      "source": "IT之家/新浪科技",
+      "url": "https://finance.sina.com.cn/tech/digi/2026-12-31/doc-inkfyxmh8944503.shtml",
+      "pubDate": "2026-12-31T10:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "DeepSeek 元旦更新 DSH v0.4.1-alpha.2，V4.1 Pro 仍未发布",
+      "summary": "DeepSeek Harness 发布 v0.4.1-alpha.2，新增以文搜图/以图搜图、会话删除与侧栏文件编辑功能；市场期待的 V4.1 Pro 正式版未能赶在 2026 年内发布。",
+      "company": "DeepSeek",
+      "source": "快科技/新浪AI热点",
+      "url": "https://cj.sina.cn/articles/view/7857201856/1d45362c001908yc2d?froms=ggmp",
+      "pubDate": "2027-01-01T20:00:00+08:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS SageMaker 生成式 AI 推理推荐登陆 HyperPod 集群",
+      "summary": "AWS 宣布 SageMaker 优化推理推荐能力可直接在用户 HyperPod 集群上运行，基于真实流量对候选 Serving 配置做基准评测，并输出可直接部署的 Kubernetes 清单排序结果。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/amazon-sagemaker-optimized-generative-ai-inference-recommendations-are-now-available-on-your-amazon-sagemaker-hyperpod-clusters/",
+      "pubDate": "2026-12-30T23:30:18+00:00"
+    },
+    {
+      "type": "news",
+      "title": "AWS 推出 EBS Adaptive Volumes 按实际存储量计费",
+      "summary": "AWS 发布 gp3a/io2a 自适应卷，块存储按实际存放数据量而非预置容量计费，配合 AWS Transform 在迁移评估中为工作负载推荐合适的卷类型以降低存储成本。",
+      "company": "AWS",
+      "source": "AWS ML 官方博客",
+      "url": "https://aws.amazon.com/blogs/machine-learning/reduce-block-storage-costs-with-amazon-ebs-adaptive-volumes-and-aws-transform/",
+      "pubDate": "2026-12-31T17:56:15+00:00"
+    },
+    {
+      "type": "news",
+      "title": "清华系团队发布时空稀疏视觉大模型 XeeAGI",
+      "summary": "清华三兄弟团队推出时空稀疏视觉大模型 XeeAGI，主打具身场景下的高效视觉推理，团队称 Skydive 类模型仍需更本质的创新。",
+      "company": "",
+      "source": "量子位",
+      "url": "https://www.qbitai.com/2026/12/520348.html",
+      "pubDate": "2027-01-01T08:00:00+08:00"
+    },
+    {
+      "type": "banner",
+      "icon": "📚",
+      "title": "论文精选",
+      "subtitle": "arXiv 最新论文 · 按加权质量分取前 7 篇"
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "原生全模态智能体强化学习的上下文压缩",
+      "title": "OmniPlex-RL: Context Compaction for Native Omni-Modal Agentic Reinforcement Learning",
+      "authors": "Haoran Luo, Shangyang Wu, Ziyue Zhu, Qika Lin, Jiapu Wang, Siqiang Luo, Luu Anh Tuan",
+      "url": "https://arxiv.org/abs/2612.50992",
+      "arxivId": "2612.50992",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 9,
+          "total": 23,
+          "reason": "压缩与记忆机制新颖，实验覆盖较广",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "ICLR  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 37
+      },
+      "summary": {
+        "abstract": "OmniPlex-RL是一种通过单轨迹强化学习训练的原生全模态智能体，面向文本语料、知识库、长文档及音视频流等证据源。该方法在上下文窗口填满前按片段压缩上下文，利用带原始媒体重开调用的全模态超图记忆保存观察，并将各片段作为独立样本、结合分模态移动批次基线进行信用分配。在十二个基准上，该方法全部领先，平均F1为27.0，比八个基线中的最强者高4.5点。",
+        "keyTech": [
+          "分段压缩：将轨迹划分为若干片段，在上下文窗口填满前主动压缩历史，而非等待窗口饱和或调用预算耗尽，从而延缓上下文瓶颈并控制长程交互的上下文占用。",
+          "超图记忆：将每次观察写入全模态超图记忆，同时保存可重新打开原始媒体的调用信息，使压缩后仍能重新获取像素、页面、视频帧或声音等原始证据。",
+          "分段归因：在单轨迹强化学习中，把每个片段视为独立训练样本，并采用按模态统计的移动批次基线，缓解多次上下文压缩折叠造成的信用分配困难。"
+        ],
+        "innovation": [
+          "原生感知：智能体直接以像素、页面、视频帧和声音读取证据，统一处理文本、多模态与全模态任务，避免将不同证据源都归结为单一文本阅读过程。",
+          "可回溯压缩：将提前分段压缩与可重开原始媒体的超图记忆结合，兼顾上下文容量和证据可恢复性，针对窗口提前饱和及压缩后证据丢失两类问题。",
+          "单轨迹训练：在一次完整交互轨迹中切分多个片段样本进行策略学习，并引入分模态移动批次基线，形成兼顾跨折叠信用分配的上下文压缩训练方案。"
+        ],
+        "conclusion": [
+          "全面领先：在覆盖文本、多模态与全模态的十二个基准上，OmniPlex-RL均取得最高成绩，平均F1达到27.0，优势不局限于单一模态或特定任务类型。",
+          "泛化稳健：十二个基准中有五个未参与训练，模型仍在整体测试设置下保持全部领先，说明其表现并非仅来自对已见训练基准的拟合，具备一定迁移能力。",
+          "显著增益：相比八个基线中的最强方法，平均F1提高4.5点，提升幅度较为明显；作者同时公开软件与数据，为结果复现和进一步验证提供了条件。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "黑盒交互下编程智能体重构应用评测",
+      "title": "webProgramBench: Can Coding Agents Reconstruct Live Applications from Scratch via Black-Box Interaction?",
+      "authors": "Xuanwang Zhang, Yuteng Han, Xinyu Liu, Junze Zhu, Kaiyuan Peng, Yumeng Zhang, Kunze Meng, Yanquan Chen, Mingyu Pei, Zheng Ma, Lewei Lu, Zhen Wu, Xinyu Dai",
+      "url": "https://arxiv.org/abs/2612.44359",
+      "arxivId": "2612.44359",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 7,
+          "relevance": 7,
+          "total": 22,
+          "reason": "评测设计创新，但非训练推理方法",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "ICLR  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 35.9
+      },
+      "summary": {
+        "abstract": "webProgramBench是首个通过黑盒交互评估大模型从零重建真实在线应用的执行式基准。代理需主动探索无源代码的参考应用并实现可部署版本；跨层协议联合验证界面、服务与持久化行为，以防前端模拟捷径。基准包含六个领域的40个应用，自动流水线生成14,302个可执行测试和526,229条断言。五个领先模型均未在任何应用上达到接近完整重构所需的95%测试通过率。",
+        "keyTech": [
+          "黑盒探索重构：代理仅通过与运行中的参考应用交互主动探索行为，不接触源代码，再据此实现可部署版本，考察从行为理解到系统实现的端到端闭环能力。",
+          "跨层验证协议：评估同时核验界面、服务和持久化行为，要求实现各层协同工作，而非只模拟页面效果，从机制上抑制纯前端伪造等投机解法。",
+          "自动测试生成：自动化流水线生成并验证可执行测试，形成大规模、可重复的执行式评估流程，以海量断言细致覆盖应用行为并支撑规模化评测。"
+        ],
+        "innovation": [
+          "评测范式革新：提出首个从黑盒交互出发重建完整在线应用并以真实执行结果评分的基准，区别于需求生成、截图克隆或依赖模型主观判断的既有评估。",
+          "跨层防伪设计：以界面、服务、持久化三层联合验证替代单纯视觉相似度或少量功能检查，使只做前端模拟的方案难以通过，有效压缩投机解题空间。",
+          "大规模自动化：覆盖六个领域的四十个真实应用，参考实现达18510582行代码，并自动产出14302个验证测试与526229条断言，兼顾真实性和规模。"
+        ],
+        "conclusion": [
+          "端到端差距大：尽管模型在修错和既有仓库功能开发上进步明显，完整重建真实应用仍远未解决，说明局部代码能力与自主闭环软件工程能力存在显著落差。",
+          "达标率为零：五个领先模型在全部四十个应用上都未达到95%的测试通过率，而该阈值被视为接近完整重构，表明当前系统普遍存在明显功能缺口。",
+          "基准严谨有效：webProgramBench以可执行测试和大规模行为断言提供统一标尺，能够严格衡量模型的自主闭环软件工程能力，并为后续改进提供清晰目标。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "遗忘容易，持续学习需纠错与共享记忆",
+      "title": "Forgetting Is the Easy Part: What Continual Learning Actually Requires, from Corrections to Shared Memory",
+      "authors": "Oliver Zahn",
+      "url": "https://arxiv.org/abs/2612.51103",
+      "arxivId": "2612.51103",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 8,
+          "rigor": 9,
+          "relevance": 9,
+          "total": 25,
+          "reason": "持续学习对比充分，结论具启发性",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 34
+      },
+      "summary": {
+        "abstract": "已部署的语言模型保持不变，而它训练所依据的库和事实却持续变化。我们研究的是：基于版本化事实库进行持续训练时，训练内容必须包含什么，才能使模型保留先前知识、认识到事实已经改变，并应用这一变化。在我们的测试中，保留先前知识是最易实现的要求。当重放覆盖早期事实时，在我们尝试的所有基座模型上——从 7B 模型到 397B 混合专家模型——遗忘率均从无论重放时的 50%–94% 降至有重放时的 4%–18%（在这些实验中，重放会逐字重复第一阶段的训练行）。在一项评测中，通过未见过的模板将事实库中的当前事实渲染生成的数据行，使遗忘率与保留行重放之间的差距控制在预注册的 5 个百分点以内（5.0% 对 3.1%），并恢复了先前的……",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "静默截断：长输入抹去本地模型安全规则",
+      "title": "Cut without warning: long inputs erase safety rules in local language model programs",
+      "authors": "Stanley Nwakamma",
+      "url": "https://arxiv.org/abs/2612.50961",
+      "arxivId": "2612.50961",
+      "direction": "serving",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 9,
+          "rigor": 9,
+          "relevance": 9,
+          "total": 25,
+          "reason": "聚焦本地推理截断，实验充分且可落地",
+          "direction": "serving"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 34
+      },
+      "summary": {
+        "abstract": "在本地运行语言模型的开发者会将安全规则写入系统提示词，置于输入的开头。当输入长度超过上下文窗口时，一些程序会截去开头部分，然后照常作答。我们测试了六款本地程序如何处理超长提示词，并测量了这种截断对小模型规则遵循能力的影响。在默认设置下，对于采用与其模型库下载版本相同打包方式的模型，当某条消息过长时，Ollama 0.40.26 会静默删除系统提示词中的全部规则。KoboldCpp 1.127.1 也会静默删除这些规则，而 llama.cpp、LM Studio、llama-cpp-python 和 vLLM 则返回错误。在基于八个对话模型（参数规模为 30 亿至 140 亿）、十二条规则和真实文档开展的测试中，Ollama 的截断使规则违反率从 45% 升至 93%，上升 48 个百分点（95% 区间：33 至",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "DreamOne：纯视频想象实现统一世界动作模型自进化",
+      "title": "DreamOne: Video-Only Dreaming Enables Self-Improving Unified World-Action Models",
+      "authors": "Junyu Zhang, Mingtong Zhang, Runpei Dong, Xialin He, Edison Zhu, Yuchen Zhou, Saurabh Gupta, C. Karen Liu, Dhruv Shah, Huan Zhang, Jiayuan Mao",
+      "url": "https://arxiv.org/abs/2612.51192",
+      "arxivId": "2612.51192",
+      "direction": "rsi",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 8,
+          "total": 23,
+          "reason": "视频自奖励想象有新意，机器人验证较充分",
+          "direction": "rsi"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 33.4
+      },
+      "summary": {
+        "abstract": "本文提出 DreamOne，一种面向世界—动作模型的测试时自我提升框架，利用统一模型的视频生成与理解能力开展自奖励视频想象。它面向未见任务生成未来轨迹，以视频理解评估并筛选成功结果，再将所选视频用于测试时微调，无需额外动作示范或物理交互。仿真与真实 Franka 实验显示其提升未见任务泛化并保留已有能力，迭代改进还能进一步增益。",
+        "keyTech": [
+          "自奖励想象：在测试阶段面向未见任务生成多条未来视频轨迹，借助模型自身的视频理解能力判断成败，筛选更可能成功的结果，将其作为后续微调的训练信号。",
+          "视频选择微调：将筛选出的成功视频纳入测试时微调，以想象视频及其评价结果驱动模型适配，不引入额外动作示范，也不依赖真实机器人执行或物理交互。",
+          "统一能力复用：复用世界—动作模型已有的视频生成、视频理解和语言接地能力，让同一模型承担轨迹生成、质量评判与适配学习，以内部能力闭环减少外部监督需求。"
+        ],
+        "innovation": [
+          "想象带动动作：提出成功视频想象与动作预测改善之间的正向联系，不直接搜寻或标注动作，而是先优化可生成的视频未来，再把其中知识迁移到未见任务的动作输出。",
+          "视频替代动作：把动作正确性判断转为视频正确性评估，利用多模态理解直接检查想象轨迹，避开动作评价依赖物理执行或真实结果的问题，降低自我监督难度。",
+          "迭代自主进化：将视频生成、自我评价、样本筛选和视频微调组织为闭环，并允许多轮重复执行，使模型在测试时依靠自身产物持续改进，同时兼顾原有任务能力。"
+        ],
+        "conclusion": [
+          "泛化显著提升：在仿真环境和真实 Franka 操作任务中，DreamOne 展现出对未见任务的明显泛化提升，并能保留原有能力，说明自奖励视频训练的收益可落实到机器人动作。",
+          "迭代带来增益：多轮迭代自我改进能够带来进一步收益，表明筛选后的想象视频不仅是单次微调的数据来源，也可在反复生成与评价过程中持续支持模型适配。",
+          "视频扩展潜力：纯视频训练表现出有利的扩展规律，并且不依赖动作标签也能实现高效适配，说明该思路可能超越世界—动作模型，服务于更广泛的通用多模态模型。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "探寻数据集蒸馏中丢失的一致性",
+      "title": "In Search of Lost Consistency in Dataset Distillation",
+      "authors": "Dingcheng Duan, Haoyang Liu, Weichen Zhou, Kaijie Zhu, Yilin Xia, Nuno Vasconcelos, Yijiang Li",
+      "url": "https://arxiv.org/abs/2612.43762",
+      "arxivId": "2612.43762",
+      "direction": "llm",
+      "quality": {
+        "score": {
+          "innovation": 7,
+          "practicality": 7,
+          "rigor": 9,
+          "relevance": 5,
+          "total": 23,
+          "reason": "一致性视角新颖严谨，与大模型关联弱",
+          "direction": "llm"
+        },
+        "citationCount": 0,
+        "venue": "ICLR  2027",
+        "isTopVenue": true,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 33.3
+      },
+      "summary": {
+        "abstract": "论文指出，数据蒸馏不能仅以准确率判断价值，还需考察其能否像完整数据一样为超参数和架构排序。作者构建覆盖13种方法、5个数据集的数据蒸馏测试床，发现蒸馏数据尚不能替代完整数据，但作为廉价搜索代理具有潜力，并据此提出两阶段搜索策略和更严格的评估协议。",
+        "keyTech": [
+          "一致性评估：以合成数据对训练超参数和卷积架构的排序能否复现完整数据结果为指标，用Spearman相关性量化一致性，从而补充单一准确率评价。",
+          "测试床构建：搭建DataDistillBed，覆盖13种数据蒸馏方法、最多延伸至ImageNet-1K的5个数据集，以及多样超参数配置和卷积架构。",
+          "两阶段搜索：将蒸馏数据用作廉价的第一阶段代理，围绕候选训练配置开展筛选，并与完整数据搜索基线比较，以控制模拟搜索成本。"
+        ],
+        "innovation": [
+          "评价范式拓展：把一致性确立为与准确率并列的评估维度，重点检验蒸馏数据是否保留排序信息，而非只检验其能否带来较高的最终精度。",
+          "统一协议设计：提出在共同且随机抽取的训练配置下比较不同蒸馏方法的协议，同时报告一致性和准确率，减少训练配置差异造成的比较偏差。",
+          "设计回溯验证：通过使用蒸馏数据重溯ConvNeXt与EfficientNet设计过程的案例研究，实证展示数据蒸馏用于模型设计搜索的实用性与边界。"
+        ],
+        "conclusion": [
+          "替代能力有限：在训练预算相匹配时，蒸馏数据尚不能取代完整数据集，说明其报告的高准确率并不等价于对完整训练过程的全面替代。",
+          "排序表现分化：蒸馏数据对训练超参数的排序大体接近完整数据，每个类别50幅图像时中位Spearman相关性为0.83，但对架构仅为0.52。",
+          "低成本有效：两阶段策略以约一半的模拟搜索成本达到最强完整数据基线；一致性还涉及准确率、压缩率、训练成本与单个超参数，需联合考察。"
+        ]
+      }
+    },
+    {
+      "type": "paper",
+      "chineseTitle": "RLVR符号对称扰动信用：免奖励中立与冲突推理",
+      "title": "Sign-Symmetric Perturbation Credit for RLVR: Reward-Free Neutrality and Conflict Reasoning Without CoT Grading",
+      "authors": "Ziyang Xu, Haitian Zhong, Hao Zhou, Hao Qin, Chenhan Jin, Shengze Xu, Tieyong Zeng",
+      "url": "https://arxiv.org/abs/2612.51113",
+      "arxivId": "2612.51113",
+      "direction": "posttraining",
+      "quality": {
+        "score": {
+          "innovation": 8,
+          "practicality": 7,
+          "rigor": 8,
+          "relevance": 10,
+          "total": 23,
+          "reason": "理论新颖，但跨模型增益不够稳定",
+          "direction": "posttraining"
+        },
+        "citationCount": 0,
+        "venue": "",
+        "isTopVenue": false,
+        "hasNotableAuthor": false,
+        "hasNotableInstitution": false,
+        "notableAuthors": [],
+        "notableInstitutions": [],
+        "weightedScore": 33
+      },
+      "summary": {
+        "abstract": "采用可验证奖励的结果监督强化学习（RLVR）无需 critic 即可提升推理能力，但在前提受到扰动时，均匀信用分配会因将与提示耦合的步骤同模板化套话混为一谈，并引发负样本熵爆炸而失效；而对思维链（CoT）评分则存在混淆风险。我们提出两项紧密关联的贡献。第一，我们证明“零奖励无偏定理”（Zero-Reward-Free-Bias Theorem）：在奖励不依赖于结果时，符号对称性是条件优势中性的充要条件，并使进入优化器前的在策略梯度期望为零（离策略 PPO 截断会破坏这一性质），同时揭示了两个模型族中达 150 倍/158 倍的不对称噪声 KL 散度爆炸。第二，我们引入符号对称的冻结参考扰动信用分配方法，并以前提编辑将其实例化为 Premise-",
+        "keyTech": [],
+        "innovation": [],
+        "conclusion": []
+      }
+    }
+  ]
+}
